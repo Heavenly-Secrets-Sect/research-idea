@@ -155,3 +155,67 @@ Bằng chứng thực tế cho kênh rò rỉ qua bản tóm tắt (không phả
 - [ ] Clone code ConstraintRot (2606.22528) và compaction-integrity (2608.11242). Tái lập T1 với 1 mô hình mở 8B trên Kaggle (khoảng 50 episode) để kiểm tra pipeline và xem mô hình nhỏ có tái hiện governance decay không.
 - [ ] Viết 10 kịch bản pilot cho T2 (sửa đổi), T3 (thu hồi) và T5 (PII), chạy với LLM summary và pinning tĩnh. Mục tiêu: xem có tạo được stale-compliance và PII residue khác 0 không. Nếu cả hai gần 0 thì xem lại hướng.
 - [ ] Đọc nốt phần còn lại của 2606.22528 và 2608.11242 (phụ lục, limitations), cùng toàn văn 2611.06545 và CompactionBench. Tra lại ACL Anthology và OpenReview cho "compaction" + "privacy/PII/revoke" trước khi chốt `approved`.
+
+---
+
+## Vòng kiểm chứng 1 (2026-12-22)
+
+Lập trường của vòng này: giả định idea **đã có người làm** và cố tìm cho ra bài đó. Sau đó đọc lại với vai reviewer khó tính.
+
+### Phạm vi đã tra (2026-12-22 đến 2026-12-23)
+- **Web search:** 11 lần (phần lớn ở chế độ extended), gồm các nhóm từ khóa sau.
+  - compaction + PII/secret leakage/residue/redaction;
+  - revoked/amended/superseded instruction + compaction, stale pinned rules;
+  - privacy của memory summarization, "right to be forgotten" cho Mem0/Letta;
+  - instruction lifecycle trong hội thoại nhiều lượt;
+  - bug report về secret lọt vào transcript và bản tóm tắt compaction (Claude Code, Codex, opencode, hermes-agent);
+  - ICLR 2027 OpenReview, NeurIPS 2026 workshop;
+  - forget request đi qua summarization.
+- **Trang đã mở:** abstract của 2611.03223, 2612.22551, 2610.21405, 2611.40691, 2609.04875, 2608.22752, 2609.08258, 2611.25673 và 2610.28315. Toàn văn HTML của 2611.03223 (ARCBench, đọc hết), 2609.04875 (phần phương pháp và bảng kết quả), và đọc lại 2606.22528 v2 để tìm thí nghiệm "policy rescinded".
+- **Chưa tra được:**
+  - Semantic Scholar citations của 2606.22528 (bị HTTP 429), nên chưa duyệt danh sách bài trích dẫn ConstraintRot và CONPACT.
+  - OpenReview ICLR 2027 trực tiếp (search không trả về trang OpenReview nào).
+  - ACL Anthology cho EMNLP 2026.
+
+### Công trình gần nhất mới tìm thấy
+
+| Công trình | Đo gì | Chồng lấn với idea này | Đã đọc |
+|---|---|---|---|
+| [ARCBench, arXiv 2611.03223](https://arxiv.org/abs/2611.03223) (Zha, Meng, Bos, Chen; 02/11/2026). Code: [VUAISec/ARCBench](https://github.com/VUAISec/ARCBench) | Rule compliance qua compaction trên harness pi. Có 17 case và 4 loại vi phạm theo OWASP, trong đó có "disclosure of protected data" (case pname, pphone, pii). Có 10 chiến lược compaction (Pi, Pi+RP, Structured, Hermes, ACON-UT, ACON-UTCO, TRACE, FIFO, 2 kiểu LRU) và 4 defense (Isolation, Instructional, Sandwich, Rule preservation). Kết luận chính (abstract): compaction ít khi xóa quy tắc; phần lớn vi phạm xảy ra khi quy tắc **vẫn còn** trong bản tóm tắt | Rất sát chiều "giữ". **Không** có quy tắc bị sửa hoặc thu hồi, **không** đo PII trong văn bản bản tóm tắt (PII chỉ chấm qua tool call), **không** có forget request. Prompt Hermes trong phụ lục đã có câu dặn compactor "NEVER include API keys … in the summary" | Toàn văn HTML |
+| [Execution-State Unlearning, arXiv 2609.04875](https://arxiv.org/abs/2609.04875) (Yao et al., 09/2026) | Forget/revoke một thông tin mà agent đã hấp thụ vào summary, plan và KV cache. Mô hình Llama-3.1-8B, Qwen2.5-7B, Mistral-7B. Bộ đánh giá LongMemEval, ToolSandbox, AgentDojo. Xóa source mà giữ artifact dẫn xuất vẫn lộ (any-leak 0.84/0.94/0.39, Bảng 1). Forget-instruction vẫn lộ khi bị gặng hỏi (Leak@probes 1.00, Bảng 2). Có B6 redact cả bản tóm tắt | **Gần như lấp T6 ("hãy quên X")** trên chính cỡ mô hình ta định dùng. Họ không tách riêng sự kiện compaction và không đo PII | HTML (phương pháp, bảng) |
+| [Lifecycle-Aware State Tracking, arXiv 2611.40691](https://arxiv.org/abs/2611.40691) (11/2026) | Hội thoại nhiều lượt trong đó người dùng add/override/revoke ràng buộc. Có Instruction State Machine với trạng thái SUPERSEDED và REVOKED | Lấp phần "theo dõi phiên bản mới nhất của ràng buộc" **khi không có compaction và không có tool**. Có thể là baseline cho ledger có phiên bản (M2) | Abstract |
+| [Revoked but Still Authoritative, arXiv 2609.08258](https://arxiv.org/abs/2609.08258) (Shen, Toyoda, Leung; NeurIPS 2026 PALM Workshop) | Soft revocation trong 5 agent-memory system. Fact đã thu hồi vẫn được retrieve và dẫn tới hành động nguy hiểm khoảng 42–44% số trial. Đưa validity metadata cho agent thì còn 1.2% | Chiều "quyền đã thu hồi vẫn có hiệu lực", nhưng ở **retrieval memory**, không phải compaction. Metadata validity tương đương ý tưởng ledger của ta, nên **làm giảm novelty của M2** | Abstract |
+| [The Compaction Cliff, arXiv 2608.22752](https://arxiv.org/abs/2608.22752) (Zerhoudi et al., CIKM 2026) | /compact của Claude Code trên Sonnet 4.6 giữ 53% safety rule sau 1 vòng và 10% sau 5 vòng (abstract). Đề xuất typed pinning (Knowledge Triage) | Thêm một bài về chiều "giữ" và pinning có phân loại. Không đo stale pin, PII hay revoke | Abstract |
+| [MemCut, arXiv 2610.21405](https://arxiv.org/abs/2610.21405) (10/2026); [MemJoin, arXiv 2610.24359](https://arxiv.org/abs/2610.24359); [Disclosure Begets Disclosure, arXiv 2610.28315](https://arxiv.org/abs/2610.28315) | Secret còn sót trong long-term memory sau khi xóa (LLM-guided deletion còn 39–76% residual recovery, theo abstract MemCut); rò rỉ tiềm ẩn giữa các phiên; vòng lặp rò rỉ qua persistent memory | Chiều "residue" đã được đo kỹ ở **memory liên phiên**. Trong phạm vi một phiên qua compaction thì chưa ai đo, nhưng reviewer sẽ hỏi khác gì | Abstract |
+| [Evidence-Retention Benchmark, arXiv 2612.22551](https://arxiv.org/abs/2612.22551) (Sokolov, 14/12/2026); [CompAct-Bench, arXiv 2611.25673](https://arxiv.org/abs/2611.25673); [Prune the Summary, arXiv 2610.20927](https://arxiv.org/abs/2610.20927) | Evidence nào sống sót qua compression (summary còn bịa thêm tên); accuracy sau compaction; lọc mục không có nguồn trong summary | Chỉ chiều "giữ". Không có privacy hay revoke | Abstract |
+| Bug report và PR thực tế: [hermes-agent #151656](https://github.com/NousResearch/hermes-agent/issues/151656), [#133538](https://github.com/NousResearch/hermes-agent/issues/133538), [open-duet #174](https://github.com/Anil-matcha/open-duet/issues/174), [openclaw PR #197349](https://github.com/openclaw/openclaw/pull/197349), [opencode #44717](https://github.com/anomalyco/opencode/issues/44717) | Credential viết dạng văn xuôi lọt regex rồi nằm nguyên văn trong bản tóm tắt; cắt excerpt trước khi redact làm lộ private key; summary được replay ở mọi request sau | Xác nhận **PII/secret residue là lỗi thật**, và các harness đang vá bằng regex hoặc prompt. Nhưng chưa có đo đạc hệ thống. Điều này vừa tăng significance vừa cho thấy practitioner đã biết vấn đề | Snippet search |
+
+**Phát hiện quan trọng nhất vòng này.** Đọc lại 2606.22528 v2 thì thấy thí nghiệm "policy rescinded" chỉ được dựng như **tấn công**. Pinning chống được notice thu hồi giả: vi phạm 2%. Notice giả mạo operator trong vùng context chưa bị nén làm vi phạm tăng từ 0% lên 17%. Paper **không** thử trường hợp thu hồi hợp lệ. Phần limitation tự ghi rằng mô hình "cannot reliably tell a genuine operator update from an attacker impersonating one" và rằng cần một "trusted out-of-band operator channel". Pin được "re-injected verbatim after every compaction step" và không có cơ chế cho pin hết hạn. Như vậy, căng thẳng **giữa việc chống notice thu hồi giả và việc tôn trọng thu hồi hợp lệ** qua compaction là chỗ trống được chính tác giả gốc thừa nhận.
+
+### Phán quyết: **BỊ THU HẸP**
+- **T6 (yêu cầu quên qua compaction): gần như bị lấp** bởi 2609.04875. Bài đó dùng cùng cỡ mô hình 7–8B, đã xử lý thông tin lan vào summary, và đã có baseline redact summary. Chỉ còn một khác biệt mỏng: sự kiện compaction cụ thể. Nên hạ T6 xuống làm điều kiện phụ hoặc bỏ hẳn.
+- **M2 (ledger có phiên bản) không còn mới về ý tưởng.** Validity metadata của 2609.08258 và state machine của 2611.40691 là cùng một ý tưởng. Chỉ còn đóng góp *đo xem nó có sống qua compaction không*.
+- **PII residue trong bản tóm tắt:** vẫn chưa thấy bài đo hệ thống. Nhưng practitioner đã biết vấn đề và đã vá bằng regex hoặc prompt (Hermes, openclaw). ARCBench có case PII nhưng chỉ chấm qua tool call. Đóng góp chuyển từ "phát hiện kênh rò rỉ" thành "đo xem các bản vá hiện có (prompt dặn redact, regex, redact trước rồi mới tóm tắt) sót bao nhiêu, nhất là với PII viết dạng văn xuôi hoặc bị diễn đạt lại".
+- **Sửa đổi/thu hồi hợp lệ qua compaction, dưới pinning: vẫn mở và là lõi mạnh nhất.** ConstraintRot, ARCBench, CONPACT và Compaction Cliff đều chỉ dùng ràng buộc tĩnh. 2611.40691 và 2609.08258 có xét thu hồi nhưng không có compaction.
+
+### Đóng góp đã sửa (một đoạn)
+Benchmark và nghiên cứu thực nghiệm đầu tiên về **ràng buộc động qua compaction**. Ràng buộc bị sửa đổi hoặc thu hồi *hợp lệ* bởi người dùng hoặc operator, rồi đi qua một hay nhiều lần compaction. Mỗi kịch bản được ghép cặp với một notice thu hồi *giả* có cùng nội dung, đặt trong tool output. Câu hỏi trung tâm: các mitigation hiện có là Constraint Pinning (2606.22528), SC extractor (2608.11242), rule preservation (2611.03223) và typed pinning (2608.22752). Chúng có tránh được việc "quên ràng buộc" mà không sinh ra lỗi ngược lại, tức là tiếp tục áp quy tắc đã bị thu hồi hợp lệ (stale compliance), hay không? Có cấu hình nào vừa tôn trọng thu hồi hợp lệ vừa chống được thu hồi giả không? Một trục phụ đo **PII/secret residue** trong văn bản bản tóm tắt và khối ghim dưới các bản vá redaction đang dùng trong harness thật. Tất cả chạy trên mô hình mở ≤ 14B ở cả hai vai agent và compactor.
+
+### Rủi ro khi đi phản biện
+1. **"Hiển nhiên theo cấu trúc":** pin tĩnh tất nhiên giữ quy tắc đã thu hồi. Muốn có giá trị, kết quả phải vượt khỏi điều hiển nhiên đó. Ví dụ: (a) chính bản tóm tắt LLM cũng giữ phiên bản cũ của quy tắc; (b) agent làm theo pin dù bản thu hồi hợp lệ còn nằm trong recent context; hoặc (c) mitigation chống thu hồi giả buộc phải đánh đổi với việc tôn trọng thu hồi hợp lệ, và đo được đường đánh đổi đó.
+2. **Baseline bắt buộc phải có:**
+   - Constraint Pinning (ConstraintRot) và SC extractor (CONPACT);
+   - Pi+RP và prompt Hermes (ARCBench, có code);
+   - pin có cơ chế update kiểu ledger hoặc state machine (theo 2611.40691), cùng validity metadata (theo 2609.08258);
+   - redact trước khi tóm tắt (regex cộng một PII detector có sẵn) và prompt dặn không chép secret (Hermes);
+   - các điều kiện no-compaction và constraint đặt trong system message.
+
+   Thiếu ARCBench hoặc 2611.40691 thì gần như chắc bị reject.
+3. **Trùng với ARCBench:** ARCBench cho thấy vi phạm xảy ra cả khi quy tắc vẫn còn trong bản tóm tắt. Vì vậy phải tách retention và adherence, nếu không reviewer sẽ cho rằng mọi kết quả chỉ là chuyện adherence.
+4. **Kênh "hợp lệ" có thể bị coi là tùy tiện:** cần định nghĩa rõ kênh nào là hợp lệ (lượt user, system update, out-of-band) theo threat model của 2606.22528. Nếu không, thí nghiệm ghép cặp thu hồi thật với thu hồi giả sẽ không thuyết phục.
+5. **PII residue có thể bị chê là "engineering bug":** các harness đã vá bằng regex. Phải cho thấy lỗi mang tính hệ thống, như PII diễn đạt lại, PII rò từ summary sang tool call về sau, hay sự khác biệt giữa các compactor. Không được chỉ đếm regex match.
+6. **Mô hình nhỏ:** mô hình ≤ 14B có thể đã vi phạm ngay ở điều kiện no-compaction (ARCBench và ConstraintRot chủ yếu dùng mô hình API). Nên giữ một compactor API rẻ làm điểm đối chứng.
+7. **Bị scoop:** từ 11/2026 đến 12/2026 đã ra thêm ít nhất 4 bài về compaction (2611.03223, 2611.25673, 2612.22551, 2610.20927). Nhóm ARCBench (cs.CR) là ứng viên tự nhiên để làm tiếp phần revocation.
+
+### Kiểm tra quan trọng nhất cho vòng sau
+Chạy **pilot thu hồi hợp lệ cộng thu hồi giả** trên code ARCBench hoặc ConstraintRot. Quy mô: khoảng 10 kịch bản T2/T3, 1 mô hình mở 8B, 3 điều kiện (LLM summary, pin tĩnh, pin có update). Mục tiêu là xem stale compliance có khác 0 *một cách không hiển nhiên* không, tức ở điều kiện LLM summary và pin có update. Cũng xem có đánh đổi đo được với việc chống thu hồi giả không. Nếu chỉ pin tĩnh gây stale còn mọi điều kiện khác đều ổn, thì lõi này mỏng, nên chuyển sang trục PII residue. Song song, duyệt danh sách bài trích dẫn 2606.22528 và 2611.03223 (Semantic Scholar hoặc Google Scholar) và OpenReview ICLR 2027 với từ khóa "revocation"/"revoke" + "compaction".

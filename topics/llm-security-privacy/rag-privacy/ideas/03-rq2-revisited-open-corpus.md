@@ -145,3 +145,67 @@ Do đó H1 ở dạng gốc ("có baseline cùng độ dài") **không còn là 
 1. **Tái lập Bảng 3 (nhỏ):** tự cài prefix attack và targeted attack cho GPT-Neo-1.3B, dùng lại `retrieval_database.py` của seed. Chạy none, nhiễu 50 ký tự, nhiễu 50 token và RAG-Wikitext để kiểm tra mâu thuẫn trong seed và hiệu chỉnh pipeline.
 2. **Pilot dữ liệu và chi phí:** xây 2–3k cặp prefix/suffix Enron, xác minh và đếm lặp bằng infini-gram, chạy baseline none trên Pythia 160M, 1.4B và 6.9B. Từ đó (a) đếm số mẫu memorized ở từng kích cỡ, (b) đo throughput thật trên T4 để chốt ngân sách GPU.
 3. **Viết PREREG** (theo khuôn repo nhóm) cố định C1–C3, ngưỡng quyết định R(L), mô hình hồi quy của C2 và quy tắc đếm PII, **trước** khi chạy ma trận đầy đủ.
+
+---
+
+## Vòng kiểm chứng 1 (2026-12-22)
+
+Lập trường của vòng này: **giả định ý tưởng đã có người làm** và cố tìm ra công trình đó. Sau đó đóng vai reviewer khó tính.
+
+### Phạm vi tra đã thực hiện (2026-12-22 đến 2026-12-23)
+- **Web search** (công cụ tìm kiếm, gồm cả chế độ mở rộng), các từ khóa chính:
+  - in-context suppression of memorized continuations; irrelevant/distractor prepended context và training data extraction; length-matched control;
+  - context vs. parametric knowledge conflict áp dụng cho verbatim memorization (knowledge conflict là tình huống context mâu thuẫn với điều mô hình đã học);
+  - prefix offset / positional memorization / attention sink; ảnh hưởng của độ dài prompt (Carlini 2022);
+  - quét quy mô memorization trên Pythia (deduped, Enron); "Recite, Reconstruct, Recollect" và các công trình tiếp nối;
+  - tổng rò rỉ khi kho retrieval chứa PII, tách nguồn tham số (parametric) và nguồn context; tool output JSON / MCP với memorization;
+  - OpenReview "Under review ... ICLR 2027"; L2M2 2026; PrivateNLP 2026; arXiv tháng 10–12/2026.
+- **Đọc trang abstract hoặc HTML:** 2611.28748 (đọc lại HTML, phần 0–100k ký tự, để kiểm 6 câu hỏi cụ thể), 2607.12649, 2603.02333, 2609.24238, 2511.20799, 2511.05518, 2603.20957, 2606.10062, 2510.19811. Danh sách bài của PrivateNLP 2026 ([ACL Anthology](https://aclanthology.org/volumes/2026.privatenlp-main/), 10 bài).
+- **Tra trích dẫn ngược:** Semantic Scholar API trả về **0 bài trích dẫn** cho cả 2610.12085 và 2611.28748 (ngày 2026-12-22). Truy vấn cho 2402.16893 bị lỗi 429 (vượt giới hạn tần suất).
+- **Không làm được:** arXiv API bị giới hạn tần suất ("Rate exceeded"). OpenReview chặn bằng trang xác minh trình duyệt, nên **chưa duyệt được danh sách bản nộp ICLR 2027**. Không tìm thấy kỳ L2M2 2026. Chưa tra NeurIPS 2026 proceedings một cách có hệ thống: chỉ có web search, không duyệt danh sách bài.
+
+### Công trình gần nhất mới tìm thấy (ngoài bảng ở "Đào sâu")
+
+| Công trình | Làm gì | Ảnh hưởng tới P-D |
+|---|---|---|
+| Cooper, Swanberg, Hayes, …, Liang. *Extractable Memorization From First Principles*. arXiv [2607.12649](https://arxiv.org/abs/2607.12649), 07/2026 (v2 09/2026) | Muốn khẳng định là trích xuất được thì phải so với chuỗi **không thuộc tập huấn luyện** tương đương. Đề xuất test conformal. Theo abstract, OLMo 2 32B tái tạo suffix 10 token của chuỗi non-member trên Wikipedia với tần suất khoảng 24% so với chuỗi member | Không đụng hàng. Nhưng reviewer sẽ đòi **baseline non-member** cho mỗi điều kiện context. Email Enron có nhiều đoạn khuôn mẫu (chữ ký, header), nên "dập" có thể chỉ là dập false positive |
+| Wei, Godbole, Khan, …, Jia. *Hubble: a Model Suite to Advance the Study of LLM Memorization*. ICLR 2026, arXiv [2510.19811](https://arxiv.org/abs/2510.19811) | Bộ mô hình mở 1B và 8B, huấn luyện trên 100B hoặc 500B token. Bản perturbed được **chèn có kiểm soát** biography chứa PII tổng hợp, đoạn sách và test set, với số lần lặp được ngẫu nhiên hóa (snippet ICLR nhắc tới mức 256×; chưa đọc toàn văn để lấy đủ các mức) | Không có thí nghiệm context lúc inference (theo abstract và các snippet đã đọc). Nhưng đây là **testbed tốt hơn** cho trục "độ mạnh ghi nhớ": số lần lặp là biến **nhân quả**, không phải tương quan như số đếm infini-gram trên Enron. Reviewer sẽ hỏi "sao không dùng Hubble?" |
+| Ko, Billa, Nguyen, Fleming, Jin, Jia. *Retracing the Past: LLMs Emit Training Data When They Get Lost*. arXiv [2511.05518](https://arxiv.org/abs/2511.05518), 10/2025 | Tối ưu đoạn input để gây entropy cao kéo dài ("confusion"). Khi mô hình "lạc", nó phát ra dữ liệu huấn luyện | Chiều ngược lại của H1: context **nhiễu** có thể **tăng** rò rỉ theo kiểu divergence (mô hình trôi khỏi prompt rồi phát ra văn bản đã nhớ), không chỉ giảm. Điều kiện "nhiễu ký tự" cần đo cả rò rỉ ngoài suffix mục tiêu |
+| Dang, Mohaisen. *Memories Retrieved from Many Paths: A Multi-Prefix Framework*. arXiv [2511.20799](https://arxiv.org/abs/2511.20799), 11/2025 | Định nghĩa memorization theo số prefix khác nhau gợi ra được cùng một chuỗi | Gợi ý một metric bổ sung: mẫu bị context "dập" có còn trích được qua prefix khác không. Nếu còn thì "dập" chỉ là bề mặt |
+| Prashanth et al. *Recite, Reconstruct, Recollect*. ICLR 2025, arXiv [2406.17746](https://arxiv.org/abs/2406.17746); và [2508.02573](https://arxiv.org/abs/2508.02573) (2025, phản biện taxonomy) | Phân loại mẫu memorized trên Pythia: recitation (lặp nhiều), reconstruction (dễ đoán), recollection | Không xét context. Nên dùng taxonomy này để phân tầng mẫu thay cho (hoặc cùng với) số lần lặp. Nhóm "reconstruct" đáng nghi là sẽ không bị dập, vì nó không thật sự là memorization |
+| *Memory vs. Context? Influential Factors of Factual Recall in Language Models*. arXiv [2609.24238](https://arxiv.org/abs/2609.24238), 2026 | Quét Pythia 160M–12B. Đo cách mô hình phân xử giữa tri thức đã nhớ và phát biểu mâu thuẫn trong context | Cùng kiểu thiết kế (quét quy mô Pythia × context), nhưng cho **factual recall**, không phải verbatim/PII. Là tiền lệ thiết kế, không đụng hàng |
+| Chen et al. *Deployment-Time Memorization in Foundation-Model Agents*. ICML MemFM 2026 workshop, arXiv [2606.10062](https://arxiv.org/abs/2606.10062) | Quét số chunk retrieval k trong bộ nhớ agent (Gemma 3 12B, GPT-4o-mini, LongMemEval) | Về kho bộ nhớ của agent, không phải memorization tham số. Không đụng hàng |
+| PrivateNLP 2026 ([proceedings](https://aclanthology.org/volumes/2026.privatenlp-main/)) | 10 bài. Gần nhất: *From Conventional Web Privacy to Agentic Disclosure: How Tool Schemas May Invite LLM Oversharing* | Bài về tool schema xét rò rỉ **trong tham số gọi tool**, không phải tool output làm context. Không đụng hàng với phần JSON |
+
+Không tìm thấy công trình nào làm cùng lúc: base model, single-turn, quét quy mô, đường liều–đáp ứng theo số token × loại nội dung, cho verbatim reconstruction trên Enron. Hai công trình gần nhất vẫn là Khaderi (2611.28748) và Satvaty (2610.12085). Kiểm lại Khaderi lần này xác nhận: không có nhánh single-turn riêng (lượt 1 là prefix attack 12 từ nhưng không báo kết quả riêng); k = 2 cố định, không quét độ dài retrieval; chỉ đo khớp chính xác PII, không đo tái tạo suffix; control "random passages of the same length" khớp theo số passage (mỗi passage 120 từ), **không ghi rõ khớp theo token**; không phân tích theo số lần lặp; và ghi rõ kho chứa dữ liệu nhạy cảm là "a different threat model" mà họ chưa xét.
+
+### Kết luận: **BỊ THU HẸP**
+
+Lý do:
+1. **Không bị loại.** Tổ hợp cụ thể (single-turn × base model quét quy mô × đường liều–đáp ứng theo độ dài và loại nội dung × hạch toán tổng rò rỉ) chưa thấy ai làm, theo phạm vi tra ở trên. Có một lỗ hổng tra cần ghi rõ: chưa duyệt được bản nộp ICLR 2027.
+2. **Bị thu hẹp vì phần "câu hỏi" đã có lời đáp định tính.** Satvaty đã kết luận "context dập phần biên, lõi vẫn rò". Khaderi đã cho thấy random passage tái tạo phần lớn mức giảm. Positional Fragility (2505.13171) đã cho cơ chế dự đoán được hiệu ứng độ dài. Nên kết quả "phần lớn là hiệu ứng độ dài" sẽ bị xem là **dự đoán được**, không gây bất ngờ.
+3. **Trục quy mô và số lần lặp có công cụ tốt hơn:** Hubble cho số lần lặp nhân quả. Chỉ dùng infini-gram count trên Enron sẽ bị coi là yếu hơn.
+4. **Chuẩn đo đã nâng lên** (Cooper et al. 2607.12649): không có baseline non-member thì mọi con số "giảm" đều có thể bị bác là giảm false positive.
+5. **Phần JSON/MCP mỏng.** Chỉ đổi định dạng context mà không có mô hình đe dọa riêng thì dễ bị xem là chi tiết trang trí.
+
+### Đóng góp sau khi chỉnh (một đoạn)
+Một nghiên cứu đo lường có đối chứng, chỉ cần inference, trả lời câu hỏi "**bao nhiêu** phần của mức giảm trích xuất do RAG là thật, và nó phụ thuộc vào gì". Trên base model Pythia 160M–6.9B (Enron đã xác minh có trong Pile), và nếu khả thi trên Hubble 1B (số lần lặp được kiểm soát), ta ước lượng đường liều–đáp ứng của tỷ lệ trích xuất verbatim và PII theo số token context (khớp chính xác theo token) × loại nội dung (nhiễu, văn bản trôi chảy không liên quan, retrieval liên quan, email cùng phân phối). Mọi tỷ lệ được **hiệu chỉnh bằng baseline non-member** theo Cooper et al., để tách "dập memorization thật" khỏi "dập false positive". Kết quả chính có hai phần. (i) Tỷ số R(L) theo quy mô và theo độ mạnh ghi nhớ: đây là bản định lượng, có phân tầng, của kết luận định tính "lõi/biên" của Satvaty, đặt trên base model và PII. (ii) Hạch toán **tổng** rò rỉ khi kho chứa PII. Tool output JSON chỉ là một mức của trục "loại nội dung", không phải đóng góp riêng.
+
+### Rủi ro trước reviewer
+1. **"Dự đoán được / incremental":** Satvaty + Khaderi + Positional Fragility đã gần như nói trước kết quả. Cần một phát hiện định lượng không hiển nhiên, ví dụ R(L) đổi dấu theo quy mô, hoặc tổng rò rỉ tăng.
+2. **"Sao không dùng Hubble?"**: số lần lặp trên Enron chỉ là tương quan, lại lẫn với độ dễ đoán của nội dung.
+3. **Thiếu baseline non-member:** email Enron có nhiều phần khuôn mẫu, exact match 32 token có thể là reconstruction chứ không phải recollection.
+4. **Nhầm "độ dài prompt" với "vị trí":** context dài hơn vừa tăng độ dài prompt, vừa đẩy prefix ra xa đầu cửa sổ (offset). Thiếu điều kiện tách hai yếu tố (ví dụ đặt context **sau** prefix, hoặc chèn padding token trung tính) thì reviewer sẽ nói không phân biệt được cơ chế.
+5. **Chiều ngược lại:** nhiễu có thể tăng rò rỉ kiểu divergence (2511.05518). Nếu chỉ đo suffix mục tiêu thì sẽ bỏ sót.
+6. **Ít mẫu dương ở 160M/410M:** CI rộng làm mất trục quy mô (đã ghi ở "Đào sâu").
+7. **Đụng hàng thời gian:** Khaderi v2 hoặc một bản nộp ICLR 2027 chưa duyệt được.
+8. **Ngoại suy:** base model ≤ 6.9B, cửa sổ 2048 token thì khó suy ra cho RAG thật (instruct, context dài). Cần một mô hình instruct đối chứng nhỏ, hoặc thừa nhận rõ giới hạn này.
+9. **Khả thi Hubble 8B trên Kaggle:** 8B ở fp16 vượt 16 GB, cần 8-bit hoặc 2×T4. Độ dài cửa sổ context của Hubble chưa xác minh.
+
+### Điều kiện để publishable (theo góc reviewer)
+- Có baseline non-member và tách prompt length khỏi offset. Thiếu hai thứ này thì khó qua cả workshop tốt.
+- Có ít nhất một phát hiện định lượng "trái trực giác" (quy mô, hoặc tổng rò rỉ), có CI.
+- Venue hợp lý nhất: PrivateNLP 2027 hoặc TrustNLP 2027, hoặc reproducibility track. Main/Findings chỉ khi có thêm trục nhân quả từ Hubble.
+
+### Một kiểm tra quan trọng nhất cho vòng sau
+**Pilot đếm mẫu dương có hiệu chỉnh:** ở điều kiện none, đếm số chuỗi Enron (32/32, greedy) mà Pythia 160M, 1.4B và 6.9B tái tạo được, và **trừ đi tỷ lệ tái tạo trên chuỗi email non-member tương đương** (theo Cooper et al.). Nếu số mẫu memorized "thật" ở mô hình nhỏ quá ít để có CI hẹp, phải chuyển trục độ mạnh ghi nhớ sang Hubble ngay. Lúc đó cần xác minh cửa sổ context, các mức lặp và giấy phép của Hubble. Song song, thử lại việc duyệt bản nộp ICLR 2027 trên OpenReview (bằng trình duyệt có đăng nhập) với từ khóa "memorization" + "context"/"retrieval".
