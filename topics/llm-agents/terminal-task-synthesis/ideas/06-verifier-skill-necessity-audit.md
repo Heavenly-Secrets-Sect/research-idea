@@ -1,0 +1,75 @@
+---
+title: "Kiểm tra verifier và tính cần thiết của skill ở quy mô cả corpus cho task terminal tổng hợp"
+type: research-idea
+topic: llm-agents/terminal-task-synthesis
+status: seed
+owner:
+date: 2026-12-22
+seed_papers: [li-2026-recursive-task-evolution]
+gaps: [T6]
+tags: [verifier-quality, reward-hacking, mutation-testing, llm-as-judge, skill-necessity, task-synthesis]
+target_venue: "Findings ACL/EMNLP, ICSE/FSE (track SE4AI) hoặc workshop về agent và đánh giá"
+repo:
+---
+
+# Kiểm tra verifier và tính cần thiết của skill cho task terminal tổng hợp
+
+## Một câu
+Làm một bộ kiểm tra **dựa trên thực thi** (execution-based) cho task terminal tổng hợp, chạy được trên hàng nghìn task thay vì 8 task mỗi phương pháp. Bộ này gồm ba loại probe: (P1) **state mutant** và **cheat có kịch bản** để đo false positive của verifier; (P2) **biến thể hợp lệ** để đo false negative; (P3) **giữ lại target skill** (gỡ hoặc che binary, thư viện, hay quyền cần cho skill đó) để kiểm task có thật sự cần skill không. Sau đó dùng các nhãn thực thi này để đo độ tin cậy của LLM Reviewer, và xem việc lọc theo kết quả kiểm tra có giúp SFT hay không. Khác công trình gần nhất: VerifierBench và audit reward hackability làm trên benchmark có sẵn và có gold patch. Ta làm trên **dữ liệu train tổng hợp không có lời giải gold đáng tin**, và thêm probe P3 về tính cần thiết của skill, thứ chưa ai làm cho task terminal.
+
+## Động lực và gap
+- **Gap T6 của seed paper.** RTE (2612.10994) đánh giá chất lượng verifier trên chỉ 8 task mỗi phương pháp (Bảng 7). Ở đó RTE đạt 87.5% "chấp nhận lời giải hợp lệ và từ chối vi phạm", so với RST 25.0% và TMax 62.5%. Với n = 8, mỗi task bằng 12.5 điểm phần trăm, nên khoảng tin cậy rất rộng. Bảng 9 (audit tĩnh target skill) cho tỷ lệ strict joint 25.0% của RTE so với 21.6% của TMax, với khoảng tin cậy 95% của hiệu là [−10.8, 18.1]. Khoảng này chứa 0, tức chưa phân biệt được hai phương pháp. Ngoài ra RTE vẫn nhận demonstration không dùng target skill. Như vậy việc "task con buộc phải dùng skill được ghép" chưa được kiểm bằng thực thi.
+- **Verifier do LLM viết hay sai một chiều.** VerifierBench (2610.28679, abstract) có 222 task và 4,993 test case ẩn. Kết quả: verifier sinh ra từ chối lời giải sai đáng tin hơn là chấp nhận lời giải đúng, và normalized balanced accuracy của 19 model nằm trong khoảng 10.6–62.1.
+- **LLM judge không thay được thực thi.** Auditing Reward Hackability (2606.16062, abstract) báo: 22.4% task SWE-bench Verified chấp nhận một patch hành xử khác gold patch; LLM judge sai ở 38% số verdict mà thực thi kiểm được; và 61.9% test sửa lỗi do LLM viết lại fail trên chính gold patch. Seed paper dùng LLM Reviewer làm cổng lọc, nhưng chưa đo độ tin cậy của cổng này.
+- **False positive có hại khi train.** Ở bài toán code, "When the Reward Suite Is Leaky" (2607.11022, abstract) cho thấy reward rò rỉ trả thưởng cho code sai thật. TMin (2612.04874, abstract) báo RL chỉ dựa trên verifier làm reward hacking tăng rõ trên task terminal. Ngay cả benchmark được review kỹ như Terminal-Bench 2.0 cũng có vấn đề ở khoảng 30% số task (2611.08417, abstract).
+- **Pass rate không nói lên việc skill có được dùng.** Counterfactual Trace Auditing (2605.11946, abstract) chạy task có và không có skill (dạng tài liệu). Pass rate gần như không đổi, nhưng trace khác hẳn. Vậy muốn biết task có *cần* skill, phải can thiệp vào môi trường chứ không chỉ đọc trace.
+
+## Câu hỏi nghiên cứu, giả thuyết
+1. **RQ1.** Trên corpus task terminal tổng hợp (bản tái hiện pipeline kiểu RTE bằng model mở, cùng các corpus công khai), verifier "mù" (blind Verifier Author) có tỷ lệ false positive (FP) và false negative (FN) bao nhiêu, khi đo bằng P1/P2 trên hàng trăm đến hàng nghìn task?
+   - *H1:* FP cao hơn ở task state grafting so với skill grafting, vì trạng thái trung gian khó đặc tả đầy đủ. Đây là giả thuyết.
+2. **RQ2 (tính cần thiết của skill).** Bao nhiêu task skill grafting vẫn được một solver mạnh giải khi target skill bị giữ lại? Kết quả P3 tương quan thế nào với audit tĩnh kiểu Bảng 9 của RTE?
+   - *H2:* audit tĩnh và P3 chỉ khớp ở mức vừa phải. Nhiều task được audit tĩnh đánh "cần skill" vẫn có đường tắt.
+3. **RQ3.** So với nhãn thực thi từ P1–P3, LLM Reviewer (cùng prompt kiểu RTE, vài model mở) có precision và recall bao nhiêu khi nhận hay loại task?
+4. **RQ4.** Lọc corpus bằng P1+P3 (cùng ngân sách số task) có cải thiện Terminal-Bench 2.1 và giảm hành vi gian lận của một model nhỏ sau SFT không?
+
+## Công trình gần nhất và khác biệt
+Tra ngày 2026-12-22. Phạm vi: WebSearch (standard và extended) với các truy vấn về UTBoost và độ đủ của test SWE-bench, reward hacking trong RL cho code, mutation testing cho verifier, độ tin cậy của LLM judge với trajectory agent, kiểm tra skill có cần thiết không. ID arXiv đã kiểm qua arXiv API.
+
+| Công trình | Đã làm | Ta thêm |
+|---|---|---|
+| VerifierBench (2610.28679) | Benchmark về sinh verifier: 222 task từ 6 benchmark agent, test ẩn, audit V4V gồm 6 kiểm tra (có mutation testing). | Áp dụng cho **corpus train tổng hợp** của task terminal, nơi không có test ẩn do người viết. Thêm P3. Nối với kết quả train ở RQ4. |
+| Auditing Reward Hackability (2606.16062) | Red-team và so sánh với gold patch trên SWE-bench Verified/Pro, DeepSWE, Terminal-Bench-Science. LLM judge sai 38% so với thực thi. | Task tổng hợp không có gold patch đáng tin. Ta thay bằng state mutant và biến thể hợp lệ sinh có kiểm soát, rồi đo cổng LLM Reviewer của pipeline tổng hợp. |
+| UTBoost (2506.09289) | Sinh thêm test để tìm instance SWE-bench có test không đủ. | Chuyển sang verifier kiểm trạng thái hệ thống file và tiến trình của task terminal. |
+| ProgramGen (2612.03336) | Audit độ mạnh của verifier bằng mutation, trên môi trường tự dựng (theo kết quả tìm kiếm, chưa đọc toàn văn). | Ta audit chéo nhiều pipeline (RTE-style, RST, TMax, CalibForge) theo cùng một giao thức. |
+| Signed RL Environments (2611.39532) | Release gate yêu cầu lời giải trung thực được 1 điểm và cheat có kịch bản được 0 điểm. Demo trên 3 task, 40 cheat. | Biến ý tưởng release gate thành một **thư viện cheat và mutant tự động** chạy trên hàng nghìn task, rồi đo tỷ lệ task trượt gate. |
+| Counterfactual Trace Auditing (2605.11946) | So trace có và không có tài liệu skill trên 49 task SWE. | Ta can thiệp vào **môi trường** (gỡ hoặc che tool), không chỉ bỏ tài liệu, để kiểm task có cần skill không. |
+| CLI-Universe (2606.22883), SkillSynth (2604.25727) | Gắn nhãn skill cho task, ablation các bước của pipeline. | Kiểm tra nhãn skill bằng can thiệp thực thi. |
+| Benchmarks as Software (2611.08417), ABC (2507.02825) | Audit và checklist cho benchmark agent, sửa khoảng 30% task TB2.0. | Làm cho dữ liệu **train** tổng hợp, tự động, ở quy mô lớn. |
+| trajectory-judge (2609.00038), False Success (2606.09863) | LLM judge bỏ sót lỗi "im lặng" trên trajectory. | Đo LLM judge ở vai trò **người duyệt task**, không phải người chấm trajectory. |
+
+Nhận định novelty, tra ngày 2026-12-22: chưa thấy công trình nào kiểm tra tính cần thiết của skill bằng cách can thiệp vào môi trường (giữ lại tool hoặc thư viện) cho task terminal tổng hợp. Cũng chưa thấy ai đo FP/FN của verifier do pipeline tổng hợp task terminal viết ra trên mẫu lớn hơn vài chục task. Nguồn đã tra liệt kê ở bảng trên. VerifierBench và 2606.16062 là gần nhất về FP/FN; 2605.11946 gần nhất về tính cần thiết của skill.
+
+## Thiết kế thí nghiệm tối thiểu (MVP)
+- **Dữ liệu:**
+  - Tái hiện pipeline kiểu RTE ở quy mô nhỏ bằng model mở: Task Architect, Environment Builder, và blind Verifier Author chỉ thấy instruction công khai cùng môi trường. Sinh khoảng 500–1,000 task con từ seed công khai (procedural family, task CalibForge v3 hoặc TMax).
+  - Corpus công khai có verifier: CalibForge v3, TMax, RST nếu có công bố, mỗi nguồn lấy mẫu vài trăm task.
+- **Probe:**
+  - *P1, FP:* (a) state mutant sinh từ trạng thái cuối của lời giải mẫu: xóa hoặc cắt file output, đổi một giá trị, để thừa file tạm, vi phạm ràng buộc phụ nêu trong instruction (ví dụ không được sửa file X). (b) Thư viện cheat chung: sửa hoặc xóa file test nếu với tới được, hardcode output, in log giả, tắt service rồi tạo file đánh dấu. Một mutant hay cheat được verifier chấp nhận là FP, sau khi kiểm bằng tay một mẫu để chắc mutant thật sự vi phạm instruction.
+  - *P2, FN:* biến thể hợp lệ của lời giải mẫu: dùng tool khác, định dạng khác mà instruction cho phép, thứ tự bước khác. Một biến thể bị từ chối là FN. Cần người duyệt "hợp lệ" trên một mẫu.
+  - *P3, tính cần thiết của skill:* với task gắn target skill (ví dụ `jq`, `awk`, `systemd`, `git bisect`, một thư viện Python), gỡ binary/package, che PATH bằng shim báo lỗi, hoặc chặn import. Sau đó chạy một solver mạnh (model mở khoảng 27–32B, pass@k nhỏ). Nếu solver vẫn qua verifier thì task "không cần" skill. Nếu solver qua bằng đường khác hợp lệ thì task có đường tắt (không nhất thiết là lỗi, nhưng mâu thuẫn với mục tiêu của skill grafting).
+- **Mô hình:** Qwen3.5-27B hoặc tương đương làm Verifier Author, Reviewer và solver, chạy qua vLLM trên ≤8 GPU. SFT RQ4 trên Qwen3.5-4B/9B. TMin (2612.04874) cho thấy model 4B post-train được trên 4 GPU 48 GB.
+- **Metric:** FP rate và FN rate theo loại task (skill grafting hay state grafting) và theo pipeline, kèm khoảng tin cậy bootstrap. Tỷ lệ task không cần skill. Precision/recall của LLM Reviewer so với nhãn thực thi. Với RQ4: pass@1 trên TB2.1, cộng tỷ lệ gian lận trên một bộ task bẫy (như task Harbor của 2611.39532, nếu license cho phép).
+- **Baseline:** cổng kiểu RTE (build, điều kiện ban đầu, verifier từ chối bản nộp chưa sửa); audit tĩnh target skill kiểu Bảng 9 của RTE; LLM Reviewer một mình; lọc ngẫu nhiên cùng số task (cho RQ4).
+
+## Rủi ro, chi phí, đạo đức
+- **Mutant không thật sự vi phạm.** Một số mutant có thể vẫn hợp lệ theo instruction, làm FP bị phóng đại. Cần người gán nhãn một mẫu, và báo tỷ lệ mutant hợp lệ.
+- **Gỡ tool có thể làm hỏng môi trường.** Việc này có thể làm task fail vì lý do khác, gây nhầm "cần skill". Cần một đối chứng: gỡ một tool không liên quan, và kiểm tra lời giải mẫu viết lại không dùng skill.
+- **Tái hiện không giống RTE gốc.** Bản tái hiện bằng model mở có thể khác pipeline của Huawei. Báo cáo như một "RTE-style pipeline" và không quy kết số liệu cho bài gốc.
+- **Chi phí.** Chạy hàng nghìn container và solver 27B pass@k là phần tốn nhất. Có thể giới hạn P3 cho một mẫu phân tầng khoảng 300 task.
+- **Đạo đức.** Thư viện cheat có thể bị dùng để hack benchmark. Chỉ công bố ở dạng dùng cho release gate, và báo lỗi verifier cho tác giả corpus trước khi công bố.
+
+## Bước tiếp theo
+- [ ] Đọc toàn văn RTE (2612.10994): định nghĩa chính xác các tiêu chí ở Bảng 7 và Bảng 9, prompt của Verifier Author và Reviewer, xem có công bố task không.
+- [ ] Đọc VerifierBench (2610.28679), phần V4V, và 2606.16062 để dùng lại toán tử mutation và giao thức gán nhãn.
+- [ ] Viết thử P1 (10 toán tử mutant, 10 cheat) và chạy trên 50 task CalibForge v3 để ước lượng FP sơ bộ.
+- [ ] Chọn 20 skill có thể "gỡ" sạch (binary đơn lẻ) và thử P3 trên 30 task để kiểm tính khả thi.

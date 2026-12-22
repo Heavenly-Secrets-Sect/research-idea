@@ -45,3 +45,4 @@ Một idea dính tới nhiều lĩnh vực thì đặt ở lĩnh vực chính, v
 |---|---|---|---|---|
 | llm-security-privacy | [rag-privacy](topics/llm-security-privacy/rag-privacy/README.md) | [Zeng et al., Findings ACL 2024](topics/llm-security-privacy/rag-privacy/papers/zeng-2024-rag-privacy.md) | 6 | Có cả hướng mở rộng sang MCP và agent |
 | llm-agents | [context-harness-engineering](topics/llm-agents/context-harness-engineering/README.md) | Chưa có (bản đồ tài liệu từ lần tra nhanh) | 5 | Compaction, file hướng dẫn, harness, tool budget; nối với rag-privacy |
+| llm-agents | [terminal-task-synthesis](topics/llm-agents/terminal-task-synthesis/README.md) | [Li et al., arXiv 2612.10994 (RTE)](topics/llm-agents/terminal-task-synthesis/papers/li-2026-recursive-task-evolution.md) | 8 | RL từ state grafting, bỏ teacher, audit contamination/verifier, ablation 4–9B, chi phí |
