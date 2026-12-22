@@ -60,7 +60,7 @@ RTE coi việc sinh task huấn luyện cho terminal agent là một phần củ
 
 ## Ablation, phân tích phụ
 - **Không có ablation thành phần:** không có bản chỉ skill grafting, chỉ state grafting, hay chọn parent ngẫu nhiên.
-- **Table 6** chỉ so sánh giữa các generation. Gen 2 vừa có learner mới dẫn hướng, vừa có thêm khoảng 2.300 trajectory, nên không tách được hai hiệu ứng.
+- **Table 6** chỉ so sánh giữa các generation. Checkpoint Gen 2 vừa có task do learner mới dẫn hướng, vừa được SFT trên tập lớn hơn (khoảng 2.300 trong 5.8k trajectory cuối đến từ task Gen 2; paper không nêu số trajectory dùng cho checkpoint Gen 1), nên không tách được hai hiệu ứng. *(Đã sửa 2026-12-23: bản trước viết "Gen 2 thêm 2.300", diễn giải chưa chính xác.)*
 - **Phân tích skill-gap (§5.2)** dùng Qwen3.5-9B với các bộ dữ liệu khác (TMax, SWE-Smith, Terminal-Lego, RST), không dùng dữ liệu RTE. Trong 19 cặp model–task được chọn có chủ đích, 8 cặp lần ra được skill tương ứng.
 
 ## Hạn chế do tác giả nêu

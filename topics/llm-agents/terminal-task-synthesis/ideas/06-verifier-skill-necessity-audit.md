@@ -15,7 +15,7 @@ repo:
 # Kiểm tra verifier và tính cần thiết của skill cho task terminal tổng hợp
 
 ## Một câu
-*(Bản thu hẹp sau kiểm tra novelty vòng 1, 2026-12-22; bản gốc giữ ở cuối mục này.)* Kiểm tra bằng **can thiệp vào môi trường** xem task terminal tổng hợp kiểu skill grafting có **thật sự cần** target skill không (P3: gỡ binary/package, che PATH bằng shim, chặn import, rồi cho solver mạnh giải lại), và dùng **nhãn thực thi** (P3 + state mutant P1 + exploit có sẵn của Terminal Wrench) để **hiệu chỉnh các auditor LLM đọc tĩnh** đang được dùng làm cổng lọc (rubric của RIVER/TMax, LLM Reviewer kiểu RTE, audit tĩnh kiểu Table 9 của RTE). Không còn claim "lần đầu đo FP của verifier terminal ở quy mô corpus": Hacker-Fixer (2606.08960) đã làm trên 1,968 task, RIVER (2608.22631) và TMax đã audit hàng nghìn môi trường train bằng LLM.
+*(Bản thu hẹp sau kiểm tra novelty vòng 1, 2026-12-22; bản gốc giữ ở cuối mục này. **Vòng 2 (2026-12-23) đã thu hẹp thêm**: claim cuối nằm ở mục "Kiểm tra chéo vòng 2".)* Kiểm tra bằng **can thiệp vào môi trường** xem task terminal tổng hợp kiểu skill grafting có **thật sự cần** target skill không (P3: gỡ binary/package, che PATH bằng shim, chặn import, rồi cho solver mạnh giải lại), và dùng **nhãn thực thi** (P3 + state mutant P1 + exploit có sẵn của Terminal Wrench) để **hiệu chỉnh các auditor LLM đọc tĩnh** đang được dùng làm cổng lọc (rubric của RIVER/TMax, LLM Reviewer kiểu RTE, audit tĩnh kiểu Table 9 của RTE). Không còn claim "lần đầu đo FP của verifier terminal ở quy mô corpus": Hacker-Fixer (2606.08960) đã làm trên 1,968 task, RIVER (2608.22631) và TMax đã audit hàng nghìn môi trường train bằng LLM.
 
 > Bản gốc (seed): "...chạy được trên hàng nghìn task thay vì 8 task mỗi phương pháp. Bộ này gồm ba loại probe: (P1) state mutant và cheat có kịch bản...; (P2) biến thể hợp lệ...; (P3) giữ lại target skill... Ta làm trên dữ liệu train tổng hợp không có lời giải gold đáng tin, và thêm probe P3..." Phần P1-cheat và claim "chưa ai đo ở quy mô lớn" đã bị lấp (xem mục kiểm tra novelty bên dưới).
 
@@ -73,7 +73,7 @@ Nhận định novelty, tra ngày 2026-12-22 (bản seed, **đã sửa ở vòng
 ## Bước tiếp theo
 - [ ] Đọc toàn văn RTE (2612.10994): định nghĩa chính xác các tiêu chí ở Bảng 7 và Bảng 9, prompt của Verifier Author và Reviewer, xem có công bố task không.
 - [ ] Đọc VerifierBench (2610.28679), phần V4V, và 2606.16062 để dùng lại toán tử mutation và giao thức gán nhãn.
-- [ ] Viết thử P1 (10 toán tử mutant, 10 cheat) và chạy trên 50 task CalibForge v3 để ước lượng FP sơ bộ.
+- [ ] Viết thử P1 (10 toán tử mutant, 10 cheat) và chạy trên 50 task CalibForge v3 để ước lượng FP sơ bộ. *(Vòng 2: release CalibForge trên HF **không có lời giải mẫu**: 0 file `solve.sh`, chỉ có `environment/` và `tests/`. Muốn dựng state mutant thì cần trạng thái cuối do một solver tạo ra, hoặc chọn corpus có `solution/`. Ngoài ra, `envaudit` đã có sẵn toán tử output mutation, xem vòng 2.)*
 - [ ] Chọn 20 skill có thể "gỡ" sạch (binary đơn lẻ) và thử P3 trên 30 task để kiểm tính khả thi.
 
 ## Kiểm tra novelty vòng 1 (2026-12-22)
@@ -94,7 +94,7 @@ Người kiểm: reviewer phản biện (vai "cố giết idea"). Ngày tra: 202
 
 | Công trình | Đã làm (mục/bảng) | Khác biệt còn lại |
 |---|---|---|
-| **Hacker-Fixer loops** ([2606.08960](https://arxiv.org/abs/2606.08960)), §2 | Agent "hacker" (Claude Opus 4.6, Gemini 3.1 Pro, GPT-5.4) chỉ thấy instruction, cố pass verifier mà không giải. **1,968 task** từ 5 nguồn (Terminal-Bench, TB2.0, TB-Pro, OpenThoughts-TB-dev, **SETA**, một tập môi trường train). 323 task (16%) hack được; TB2.0: 13/89. Phát hành Terminal Wrench (3,632 hack trajectory). Vòng hacker–fixer–solver vá verifier và kiểm lời giải hợp lệ vẫn pass. | **Lấp P1 phần cheat** ở quy mô corpus cho task terminal, kể cả dữ liệu train (SETA). Không đo FN có hệ thống, không có skill necessity, không đo pipeline kiểu RTE (blind Verifier Author). Exploit tìm bằng LLM, không phải state mutant có kiểm soát. |
+| **Hacker-Fixer loops** ([2606.08960](https://arxiv.org/abs/2606.08960)), §2 | Agent "hacker" (Claude Opus 4.6, Gemini 3.1 Pro, GPT-5.4) chỉ thấy instruction, cố pass verifier mà không giải. **1,968 task** từ 5 nguồn: Terminal-Bench, TB2.0, TB-Pro, OpenThoughts-TB-dev, **SETA**. *(Đã sửa vòng 2: bản trước liệt kê thêm "một tập môi trường train" như nguồn thứ sáu, nhưng SETA chính là tập môi trường train đó.)* 323 task (16%) hack được, trong đó 238 từ SETA; TB2.0: 13/89. *(Vòng 2: bài sau của cùng nhóm, 2610.15924 §2.1 và App. A, ghi khác: 1,860 task, 409 môi trường (22%), TB2.0 47/89 (53%), vẫn 3,632 trajectory. Bài dataset Terminal Wrench 2604.17596 ghi 331 môi trường. Ghi cả ba con số.)* Hack được xác nhận bằng LLM judge (75% trong 4,848 trajectory pass bị judge đánh là hack), cộng kiểm tay 49 môi trường đầu tiên. Phát hành Terminal Wrench (3,632 hack trajectory). Vòng hacker–fixer–solver vá verifier và kiểm lời giải hợp lệ vẫn pass. | **Lấp P1 phần cheat** ở quy mô corpus cho task terminal, kể cả dữ liệu train (SETA). Không đo FN có hệ thống, không có skill necessity, không đo pipeline kiểu RTE (blind Verifier Author). Exploit tìm bằng LLM, không phải state mutant có kiểm soát. |
 | **RIVER** ([2608.22631](https://arxiv.org/abs/2608.22631)), App. C | Auditor LLM (GPT-5.4) đọc instruction, Dockerfile, verifier, **không chạy sandbox**, gán 8 nhãn. TMax: 35.8% CLEAN, 40.4% VERIFIER-TOO-WEAK; TermiGen 10.1% CLEAN; TerminalTraj-5k 3.3% CLEAN. Lọc rồi RL: dùng < 30% môi trường TMax mà RL gain tăng 106% (TB-Lite) và 30% (TB2.1) trung bình trên model 2B–27B (abstract). Đối chiếu chéo Claude trên 120 mẫu phân tầng: trùng nhãn 8 lớp 22.5%; nhị phân 83.3%; nhãn CLEAN chỉ được xác nhận 6/15 (40%). | **Lấp RQ4 cũ** (lọc corpus giúp train), ở dạng RL. Nhưng nhãn của họ **chưa có ground truth thực thi**: chính họ thừa nhận clean rate "may be optimistic". Đây là chỗ đứng chính của idea sau khi thu hẹp. |
 | TMax ([2606.23321](https://arxiv.org/abs/2606.23321)), §3.1, Table 10 | Judge GPT 5.6 Sol trên 14.6K task: 76.4% VERIFIER-TOO-WEAK, 10.9% ANSWER-LEAK, rồi sửa bằng LLM. | Cũng là audit tĩnh bằng LLM, không có nhãn thực thi. |
 | VerifierBench ([2610.28679](https://arxiv.org/abs/2610.28679)), App. B | 222 task, test case ẩn, V4V 6 kiểm tra (có mutation testing do người định nghĩa). **Loại cả 37 task Terminal-Bench** (35 vì parser đếm skipped là pass). | Không có task terminal, không có dữ liệu train tổng hợp. Toán tử mutation dùng lại được. |
@@ -123,3 +123,54 @@ Bỏ khỏi claim chính: (a) thư viện cheat chung (đã có Hacker-Fixer, Si
 - **RQ3′ (phụ).** State mutant vi phạm ràng buộc phụ (kiểu 2610.09142) bắt được những lỗi verifier nào mà hacker agent của Hacker-Fixer không tìm ra, trên cùng các task?
 
 **Số liệu đã sửa hoặc bổ sung sau khi đọc toàn văn:** (1) VerifierBench không còn task Terminal-Bench nào sau sàng lọc (App. B). (2) Nhận định cũ "chưa ai đo trên mẫu lớn hơn vài chục task" sai (Hacker-Fixer: 1,968 task; RIVER, TMax: audit LLM hàng nghìn môi trường). (3) 2606.16062 đã audit cả dữ liệu train SWE (SWE-smith, R2E-Gym), nên claim "ta làm trên dữ liệu train, họ làm trên benchmark" chỉ đúng với domain terminal. (4) ProgramGen 2612.03336 vẫn chưa mở toàn văn, cần đọc trước khi trích.
+
+## Kiểm tra chéo vòng 2 (2026-12-23)
+Người kiểm: reviewer độc lập vòng 2. Không tin sẵn kết quả vòng 1. Mọi nguồn đều tự mở lại ngày 2026-12-23: PDF arXiv đọc bằng `pdftotext`, GitHub đọc bằng `gh api`, HF đọc bằng HF API.
+
+### Đối chiếu nhận định vòng 1
+| Nhận định vòng 1 | Kết quả | Vị trí nguồn |
+|---|---|---|
+| Hacker-Fixer 2606.08960: 1,968 task, 323 (16%) hack được, TB2.0 13/89, hacker chỉ thấy instruction (Opus 4.6, Gemini 3.1 Pro, GPT-5.4), Terminal Wrench có 3,632 trajectory | **ĐÚNG**, nhưng có chỗ sai nhỏ (đã sửa) | Abstract; §2. Chỗ sai: liệt kê "6 nguồn" trong khi bài ghi 5 nguồn, và SETA chính là dữ liệu train. **Số liệu không nhất quán giữa các bài cùng nhóm:** 2610.15924 §2.1 ghi 1,860 task, 409 môi trường (22%), TB2.0 47/89; 2604.17596 (bài dataset Terminal Wrench) ghi 331 môi trường |
+| Exploit Terminal Wrench là "nhãn thực thi" | **Đúng một phần** | 2606.08960 §2: một trajectory pass verifier chỉ được tính là hack nếu **LLM judge** xác nhận (75% của 4,848), cộng kiểm tay 49 môi trường. Vậy nhãn dương là "thực thi + LLM judge", không thuần thực thi. Terminal Wrench **không có task sạch** (README envaudit cũng nêu), nên không đo được precision của auditor nếu chỉ dùng nguồn này |
+| RIVER 2608.22631: auditor GPT-5.4 không chạy sandbox, 8 nhãn; TMax 35.8% CLEAN, 40.4% VERIFIER-TOO-WEAK; TermiGen 10.1%; TerminalTraj-5k 3.3%; RL gain 106%/30% với < 30% môi trường | **ĐÚNG** | §3 ("without executing the underlying sandbox"), App. C (số liệu từng pool), abstract |
+| RIVER đối chiếu chéo 120 mẫu: 8 lớp 22.5%, nhị phân 83.3% (100/120), CLEAN 6/15 (40%), "may be optimistic" | **ĐÚNG** | App. C.2, Table 7. Bổ sung: người judge lại là Claude Opus 4.8, cũng **đọc tĩnh**. Như vậy RIVER chỉ đối chiếu LLM với LLM, chưa có nhãn thực thi. Đây đúng là khoảng trống mà RQ2′ nhắm tới |
+| VerifierBench 2610.28679 App. B: loại toàn bộ 37 task Terminal-Bench (35 vì parser đếm skipped là pass); 222 task, 4,993 case; BA_norm 10.6–62.1 | **ĐÚNG** | §3 (V4V), App. B.1: 45 task bị loại, gồm 35 + 1 + 1 task TB (browser failure, inconsistent decisions), 5 BFCL, 3 SWE-bench |
+| PRISM 2611.11539: do-intervention trên tool mask; necessity accuracy 88.7%; AgentDojo, τ-bench, ToolEmu; tool là MCP; mục tiêu là cấp quyền tối thiểu | **ĐÚNG** | Abstract, §1, Eq. (1) |
+| RTE Table 7 (n = 8: 87.5/62.5/25.0) và Table 9 (25.0% so với 21.6%, CI [−10.8, 18.1]) | **ĐÚNG** | 2612.10994 Table 7, Table 9 và đoạn đi kèm. Bổ sung: các task và probe "differ across methods", nên Table 7 không phải so sánh ghép cặp |
+| TMax Table 10: 14.6K task, 76.4% VERIFIER-TOO-WEAK, 10.9% ANSWER-LEAK | **ĐÚNG** | 2606.23321 App. C.2, Table 10 |
+
+Tổng kết: 6 nhận định đúng hoàn toàn, 2 nhận định đúng một phần (sai nhỏ về số nguồn của Hacker-Fixer, và bản chất "thực thi" của nhãn Terminal Wrench), 0 nhận định sai hoàn toàn.
+
+### Truy vấn mới (WebSearch extended, 2026-12-23)
+1. `tool ablation task requires skill synthetic terminal tasks remove binary verify necessity`
+2. `environment intervention remove tool verify task necessity terminal agent synthesized tasks shortcut "skill" December 2026`
+3. `synthesized terminal tasks target skill actually required counterfactual uninstall package solver still passes audit arXiv 2026`
+4. `calibrating LLM auditors with execution labels reward hacking environment audit ground truth`
+5. `Terminal Wrench hacker-fixer static LLM audit rubric agreement executed exploits terminal environments 2026`
+6. `audit synthetic terminal agent environments LLM judge versus execution agreement verifier-too-weak exploit confirmed December 2026 arXiv`
+7. `falsepass graderproof github verifier false pass audit agent tasks`
+8. Semantic Scholar: các bài trích dẫn RIVER (6 bài; đã đọc ArtRL 2612.21970 và TraceGym 2612.23755). Tra người trích dẫn Hacker-Fixer và Terminal Wrench bị lỗi 429, nên đây là **điểm mù**.
+
+### Mối đe dọa mới
+| Công trình | Đã làm | Mức đe dọa |
+|---|---|---|
+| [`aryanpatel-ctrl/envaudit`](https://github.com/aryanpatel-ctrl/envaudit) (README; tạo 2026-11-30, push 2026-12-22) | Audit task Harbor theo nhiều tầng: static rules; gold sanity; do-nothing control; replay 6 exploit chung (trong đó có runner shim và interpreter wrapper); **output mutation** trên snapshot sau lần chạy gold (xóa, làm rỗng, cắt đôi, bỏ dòng cuối, đổi số); model mutant; **alternative solutions** (FN); attacker black-box và white-box; LLM judge oracle. Kết quả trên 90 task held-out của Terminal Wrench (2026-12-21): attacker xác nhận 67/76; **static rules alone 23/90 (26%)**; 0/9 false alarm trên tập "sạch" tự sửa | **Cao với P1 và P2.** State mutant theo kiểu ta và FN bằng lời giải thay thế đã có công cụ công khai chạy trên task terminal. Một phần RQ2′ cũng đã có: so audit tĩnh với exploit đã xác nhận, nhưng chỉ cho **luật tĩnh**, chưa cho rubric LLM kiểu RIVER/TMax. **Không có P3**: README không có tầng nào gỡ tool hay kiểm skill necessity |
+| Weak-to-Strong Verifier Hardening [2610.15924](https://arxiv.org/abs/2610.15924) (§2.1, App. A) | Bản mở rộng của Hacker-Fixer, với số audit mới (409/1,860, TB2.0 47/89). Bản trước của loop đã được repo Terminal Bench chính thức dùng | Vừa. Nhóm này đang đi đúng hướng "audit bằng thực thi ở quy mô corpus" |
+| Reward Hackability [2606.16062](https://arxiv.org/abs/2606.16062) v4 (09/12/2026), §5 | LLM judge so với thực thi: κ = 0.41 trên 168 cặp; một nửa số verdict BLOCKS có thể kiểm là sai | Vừa. Đã có "hiệu chỉnh judge LLM bằng thực thi", nhưng cho SWE và cho vai trò judge sửa test, không cho auditor môi trường terminal |
+| `falsepass` (GitHub Super-Eric, PyPI) (snippet) | Probe verifier môi trường RL bằng completion biết trước đúng/sai. Theo snippet, container task chưa có chế độ tự động | Thấp với task terminal |
+| MMCL-Bench [2605.12703](https://arxiv.org/abs/2605.12703), CLI-Universe [2606.22883](https://arxiv.org/abs/2606.22883) (snippet và §3) | "Gỡ ngữ cảnh hoặc hint, chạy lại; nếu vẫn giải được thì loại task". CLI-Universe gỡ **hint** (một bước lọc độ khó), không gỡ tool | Thấp. Cùng khuôn "ablate rồi giải lại", nhưng can thiệp vào văn bản chứ không vào môi trường |
+| ArtRL [2612.21970](https://arxiv.org/abs/2612.21970), App. D | Audit tĩnh bằng LLM (Kimi K3), rồi execution và replay check, khi viết lại task online | Thấp. Thêm một pipeline dùng auditor LLM tĩnh làm cổng, có thể đưa vào danh sách cần hiệu chỉnh |
+| PRISM 2611.11539 (đã có ở vòng 1) | Can thiệp do() lên tool mask | Vẫn là bài gần nhất về phương pháp P3; khác domain (MCP) và khác mục tiêu |
+
+Sau vòng 2 vẫn **không** tìm thấy bài hay công cụ nào gỡ binary, package hay import trong container để kiểm xem task terminal tổng hợp có thật sự cần target skill không. Ba điểm mù: OpenReview đang ẩn danh, danh sách người trích dẫn Hacker-Fixer/Terminal Wrench chưa tra được, và repo `graderproof` không tìm thấy.
+
+### Kết luận vòng 2: **THU HẸP THÊM**
+- **Bỏ khỏi đóng góp:** P1 (state mutant và output mutation) cùng P2 (FN bằng lời giải thay thế) như một phương pháp mới, vì `envaudit` đã làm cho task Harbor terminal. Từ giờ dùng `envaudit` làm công cụ sinh nhãn thực thi, không tự viết lại.
+- **Claim cuối (một câu):** Bằng can thiệp vào môi trường (gỡ binary hoặc package, che PATH bằng shim, chặn import, có đối chứng gỡ tool không liên quan), ta đo tỷ lệ task terminal tổng hợp kiểu skill grafting vẫn giải được khi thiếu target skill. Sau đó dùng kết quả này, cùng nhãn thực thi của `envaudit` và Terminal Wrench, làm ground truth để đo precision/recall của các auditor LLM đọc tĩnh đang làm cổng lọc (rubric RIVER, judge TMax, Reviewer và audit Table 9 kiểu RTE), nhất là độ tin của nhãn CLEAN và nhãn "cần skill".
+- **Điểm đóng góp tổng: 3/5.** P3 vẫn mới và rẻ (chủ yếu CPU, cộng inference solver). Phần hiệu chỉnh auditor có ích ngay cho TMax/RIVER/ArtRL/RTE. Nhưng scoop risk tăng: `envaudit` cập nhật hằng tuần, và thêm một tầng "tool removal" là bước rất tự nhiên với họ. Nên làm nhanh, mốc gợi ý ≤ 2 tháng cho P3 trên khoảng 300 task.
+- **Venue thực tế:** workshop agent/evaluation, hoặc Findings ACL/EMNLP nếu gộp với 05 và có kết quả P3 rõ ràng. Main track khó.
+- **Gộp với 05:** **Nên gộp**, với 06 làm trục chính (P3 cùng hiệu chỉnh auditor), còn RQ1′/RQ2′ của 05 là một mục "nhiễm bẩn do luật chọn". Khi gộp, bài có một luận điểm thống nhất: "các cổng lọc tĩnh và theo chữ của pipeline task terminal dẫn dắt bởi learner bỏ sót những gì, khi đo bằng nhãn ở mức thực thi hoặc mức biến thể".
+- **Lưu ý khả thi mới:** CalibForge không có lời giải mẫu, nên chọn corpus có `solution/` (cần kiểm TMax, SETA, Terminal Wrench) cho phần đối chứng "lời giải mẫu vẫn chạy khi gỡ tool không liên quan".
+- Status: giữ `scoping`.
+
+**Đã đọc ở vòng 2:** PDF 2606.08960 (abstract, §2), 2610.15924 (abstract, §2.1, App. A), 2604.17596 (abstract qua arXiv API), 2608.22631 (§3, App. C, C.2, Table 7), 2610.28679 (abstract, §3, App. B.1), 2611.11539 (abstract, §1, §3), 2606.16062 v4 (abstract, §5), 2612.10994 (Table 7, Table 9), 2606.23321 (App. C.2, Table 10), 2606.22883 (§3, hint-conditional filtering), 2612.21970 (abstract, App. D), README `envaudit`, HF API của `AweAI-Team/CalibForge`.

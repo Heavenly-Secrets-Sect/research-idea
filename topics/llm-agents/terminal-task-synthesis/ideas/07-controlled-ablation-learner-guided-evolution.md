@@ -17,11 +17,13 @@ repo:
 ## Một câu
 *(Sửa sau kiểm tra novelty vòng 1, 2026-12-22. Bản cũ hứa "ablation từng thành phần + nhiều benchmark, nhiều scaffold"; bản mới thu hẹp, xem mục cuối file.)*
 
+*(Vòng 2, 2026-12-23: thu hẹp thêm. Phép so chính đổi thành "tín hiệu từ chính learner" so với "độ khó do teacher hay solver ngoài hiệu chỉnh" (vì CalibForge 2608.06352). Grafting hạ xuống phân tích phụ. Câu khẳng định cuối nằm ở mục "Kiểm tra chéo vòng 2".)*
+
 Ở learner Qwen3.5-4B (9B chỉ chạy các nhánh chính), với SFT và **cùng số assistant-loss token**, ta đo xem cách chọn parent theo learner của RTE (arXiv 2612.10994) có hơn chọn ngẫu nhiên và chọn chỉ theo độ khó không, toán tử nào (skill grafting hay state grafting kiểu recovery) mang lại mức tăng, và task dẫn hướng bởi learner này có giúp learner khác cỡ như giúp chính nó không. Thiết kế được đăng ký trước, có phân tích độ mạnh thống kê (power), nên một kết quả null cũng báo cáo được.
 
 ## Động lực và gap
-- **T1, không gán được lợi ích cho thành phần nào.** RTE không có ablation skill-only, state-only, random-parent hay bỏ learner guidance, và cũng không có baseline cân bằng lượng dữ liệu. Các phép so sánh gần nhất là base model, RST-27B (khoảng 10.8k mẫu so với 5.8k của RTE) và checkpoint Gen1 với Gen2 (Bảng 2, Bảng 6, §5.1 của RTE; đã kiểm tra trên bản HTML v2 ngày 2026-12-22). Gen1 cho pass@1 49.16, Gen2 cho 62.64 trên TB 2.1 (Bảng 6). Gen2 vừa "tiến hóa thêm một vòng" vừa thêm khoảng 2.300 trajectory (chú thích Bảng 6 của RTE), nên không tách được hai nguyên nhân này.
-- **T8, chỉ một benchmark, một base model, một scaffold.** Đánh giá chính chỉ dùng Terminal-Bench 2.1 (89 task, 4 seed ghép cặp), base Qwen3.5-27B và scaffold Terminus-2 trong Harbor. Các dòng baseline khác trong Bảng 2 lấy từ paper khác, chạy trên scaffold khác (BashAgent, Vanillux2Agent...). Phần về Qwen3.5-9B (§5.2) chỉ là phân tích định tính 19 cặp mô hình–task trên checkpoint **TMax**, không có mô hình 9B nào được huấn luyện bằng dữ liệu RTE.
+- **T1, không gán được lợi ích cho thành phần nào.** RTE không có ablation skill-only, state-only, random-parent hay bỏ learner guidance, và cũng không có baseline cân bằng lượng dữ liệu. Các phép so sánh gần nhất là base model, RST-27B (khoảng 10.8k mẫu so với 5.8k của RTE) và checkpoint Gen1 với Gen2 (Bảng 2, Bảng 6, §5.1 của RTE; đã kiểm tra trên bản HTML v2 ngày 2026-12-22). Gen1 cho pass@1 49.16, Gen2 cho 62.64 trên TB 2.1 (Bảng 6). *(Đã sửa vòng 2.)* Chú thích Bảng 6 ghi khoảng 2.300 trong 5.8k trajectory SFT cuối cùng đến từ task dựng ở Gen2, tức là một tập con của 5.8k, không phải "thêm 2.300 trajectory". Dù vậy, checkpoint Gen2 vẫn vừa có task "tiến hóa thêm một vòng" vừa có nhiều dữ liệu hơn checkpoint Gen1 (số mẫu chính xác của Gen1 chưa kiểm), nên vẫn không tách được hai nguyên nhân này.
+- **T8, chỉ một benchmark, một base model, một scaffold.** Đánh giá chính chỉ dùng Terminal-Bench 2.1 (89 task, 4 seed ghép cặp), base Qwen3.5-27B và scaffold Terminus-2 trong Harbor. Các dòng baseline khác trong Bảng 2 lấy từ paper khác, chạy trên scaffold khác (BashAgent, Vanillux2Agent...). Phần về Qwen3.5-9B (§5.2) chỉ là phân tích định tính 19 cặp mô hình–task (13 task khác nhau) trên các checkpoint 9B fine-tune bằng **TMax, SWE-Smith, Terminal-Lego và RST** *(đã sửa vòng 2; bản cũ ghi chỉ checkpoint TMax)*. Không có mô hình 9B nào được huấn luyện bằng dữ liệu RTE.
 - **Có tiền lệ cho thiết kế cân bằng ngân sách.** RST (2608.05466, §5.6, Bảng 5) cân bằng 36.363.275 assistant-loss token cho sáu bộ dữ liệu trên cùng base Qwen3.5-27B. Kết quả: RST-only 46.82 ± 1.30, các bộ công khai khác 39.70–42.70, base 41.20 ± 1.72 trên TB2. Nhưng RST **không** so dữ liệu đệ quy với dữ liệu một vòng ở cùng ngân sách: Bảng 3 chỉ đo tỷ lệ qua validation. TraceGym (2612.23755, Bảng 3) có control "cùng 225 task nhưng không chỉnh sửa", và tự nhận các chênh lệch của nó "consistent in direction rather than individually significant". Điều này cho thấy ở quy mô này phải chú ý đến phương sai.
 - **Vì sao nhóm đại học làm được.** Muốn trả lời "learner guidance có thật sự cần không" thì không cần quy mô 27B với ngữ cảnh 262k. Câu hỏi là quan hệ nhân quả giữa các thành phần, và ta trả lời được ở 4–9B nếu thiết kế thí nghiệm chặt.
 
@@ -110,14 +112,14 @@ repo:
 | Công trình | Đã làm (mục/bảng) | Khác biệt còn lại |
 |---|---|---|
 | TraceGym 2612.23755 ✓ (đọc cả phụ lục D) | Sinh môi trường từ lỗi của Qwen3.6-27B, RFT rồi curriculum GRPO, không dùng teacher. Control ở Bảng 3: RFT-only 51.9, task gốc không sửa 51.9, uniform curriculum 53.9, so với full 56.2 trên TB2.1. Tác giả nói các chênh lệch nằm trong nhiễu (base một lần thử dao động 46.1–55.1). Qwen3.5-4B học bằng GRPO trên pool dựng từ lỗi của **27B**: 17.2→20.2 (TB2.1), 18.0→22.5 (TW) (Bảng 2, 4). Chỉ một seed huấn luyện, một scaffold (Terminus-2) | RL, không phải SFT. Không có nhánh chọn ngẫu nhiên hay cân bằng token. Không so "pool dựng từ lỗi của 4B" với "pool dựng từ lỗi của 27B", nên chưa trả lời RQ3. Không có state grafting |
-| AutoEnvScaling 2610.14163 ✓ (PDF trên project page microsoft.github.io/Orchard-Agentic; ID arXiv lấy từ emergentmind, chưa mở trang abs) | Proposer đọc rollout của solver để sinh môi trường RL. Bảng 3: cùng số bước huấn luyện, **bỏ solver trajectory khỏi workspace của proposer** làm Qwen3.5-35B-A3B giảm 3.6 điểm (GPT-5.6-sol) và 6.7 điểm (Claude Opus 5), còn 35.3 và 32.6, so với Tmax 34.6 và 35.5. Qwen3.5-9B: base 19.1, Tmax 27.2/29.2, AutoEnvScaling 33.5/36.6 | Đây là **ablation "có/không có phản hồi learner" gần nhất** trong miền terminal, nên H1 không còn hoàn toàn mới. Nhưng: RL, cân bằng theo số bước chứ không theo token, ablation chỉ ở 35B-A3B, không có nhánh chọn ngẫu nhiên hay chỉ theo độ khó, không có toán tử grafting |
+| AutoEnvScaling 2610.14163 ✓ (PDF trên project page microsoft.github.io/Orchard-Agentic; *vòng 2 đã mở trang abs arXiv*: ID đúng, nộp 2026-10-09) | Proposer đọc rollout của solver để sinh môi trường RL. Bảng 3: cùng số bước huấn luyện, **bỏ solver trajectory khỏi workspace của proposer** làm Qwen3.5-35B-A3B giảm 3.6 điểm (GPT-5.6-sol) và 6.7 điểm (Claude Opus 5), còn 35.3 và 32.6, so với Tmax 34.6 và 35.5. Qwen3.5-9B: base 19.1, Tmax 27.2/29.2, AutoEnvScaling 33.5/36.6 | Đây là **ablation "có/không có phản hồi learner" gần nhất** trong miền terminal, nên H1 không còn hoàn toàn mới. Nhưng: RL, cân bằng theo số bước chứ không theo token, ablation chỉ ở 35B-A3B, không có nhánh chọn ngẫu nhiên hay chỉ theo độ khó, không có toán tử grafting |
 | LearnWeak 2605.28775 ✓ (đọc đến khoảng 100k ký tự) | Computer-use (OSWorld), student EvoCUA-8B và OpenCUA-7B. Bảng 6, cùng ngân sách trajectory: zero-shot 40.69, one-shot 48.82, lặp nhưng không có weakness report 45.74, đầy đủ 55.20. Bảng 3: dữ liệu sinh theo lỗi của chính student thắng ở 7/8 so sánh với dữ liệu sinh cho student khác | **Đã trả lời RQ1 và RQ3 ở miền CUA** (có lợi, và có tính đặc thù theo learner). Ở terminal thì chưa ai làm. Khác thêm: họ dùng LoRA, task ngắn, ngân sách rất nhỏ (22–52 trajectory mỗi domain, App. B.3) |
-| AutoMaster 2611.26510 ✓ | Qwen3.5-4B/9B, TB2.1, giữ cố định teacher, pool 1.000 task, 512 trajectory. Bảng 1/A4: 4B base 15.73, Vanilla SFT 22.47, Task-Matched SFT 17.98, AutoMaster 28.09. 9B lần lượt 25.47, 26.59, 27.72, 35.58. CI bootstrap ở mục A.6 | Không sinh task mới, chỉ định hình lại demonstration và chọn trajectory. Cân bằng theo số trajectory chứ không theo token. Nhưng là **điểm tham chiếu tốt cho phương sai ở 4B/9B trên TB2.1** (SD đánh giá khoảng 1–3.4 điểm) |
+| AutoMaster 2611.26510 ✓ | Qwen3.5-4B/9B, TB2.1, giữ cố định teacher, pool 1.000 task, 512 trajectory. Bảng 1/A4: 4B base 15.73, Vanilla SFT 22.47, Task-Matched SFT 17.98, AutoMaster 28.09. 9B lần lượt 25.47, 26.59, 27.72, 35.58. CI bootstrap ở mục A.6 | Không sinh task mới, chỉ định hình lại demonstration và chọn trajectory. Cân bằng theo số trajectory chứ không theo token. Nhưng là **điểm tham chiếu tốt cho phương sai ở 4B/9B trên TB2.1** (SD qua 3 lượt đánh giá trên TB2.1 là 0.65–2.59 điểm theo Bảng 1/A4; *đã sửa vòng 2*, bản cũ ghi "khoảng 1–3.4" mà không thấy con số 3.4 ở các dòng TB2.1) |
 | RST 2608.05466 ✓ (đọc đến khoảng 100k ký tự) | §5.6, Bảng 5: cân bằng 36.363.275 token giữa 6 bộ dữ liệu trên Qwen3.5-27B. Bảng 3 là ablation 2×2 (đệ quy hay không, instruction-first hay solution-first), nhưng chỉ đo tỷ lệ qua validation. Không có so sánh đệ quy với một vòng ở cùng ngân sách huấn luyện. Không có mô hình 4–9B | Xác nhận lại: còn trống phép so "evolve và không evolve trong cùng pipeline, cùng token" |
 | OpenThoughts-Agent 2606.24855 ✓ (đọc đến khoảng 100k ký tự) | Hơn 100 ablation trên Qwen3-8B, 10K trajectory mỗi bộ. §3.3: viết lại, ghép, làm khó task **không hơn** baseline giữ nguyên. §3.4: lọc theo độ khó (số token GPT-5 cần) cho khoảng +3 điểm. §3.6: lọc theo số lượt so với subsample ngẫu nhiên ở cùng khoảng 145M token cho +3.5 điểm | Không có chọn task theo learner. Kết quả §3.3 là bằng chứng ngược với RTE (augmentation không giúp ở 8B), nên đáng đưa vào giả thuyết đối chứng. Nhánh A3 (chỉ theo độ khó) của ta tương ứng với §3.4 |
-| NexForge 2607.14186 ✓ (đọc đến khoảng 100k ký tự) | Ablation cùng 2.000 task, cùng SFT, trên Qwen3.5-35B-A3B (Bảng 5–6): đầy đủ 43.8 ± 4.3, bỏ profile 40.2 ± 5.0, bỏ scenario 42.7 ± 4.2 trên TB2.0 | Không dẫn hướng theo learner. SD khoảng 4–5 điểm cho thấy phải tính power trước |
+| NexForge 2607.14186 ✓ (đọc đến khoảng 100k ký tự) | Ablation cùng 2.000 task, cùng SFT, trên Qwen3.5-35B-A3B (Bảng 6; *đã sửa vòng 2*: Bảng 5 là độ tương thích directive, không phải ablation. Dấu ± được gọi là SD ở chú thích Bảng 3 nhưng là CI 95% ở Bảng 11, paper không thống nhất): đầy đủ 43.8 ± 4.3, bỏ profile 40.2 ± 5.0, bỏ scenario 42.7 ± 4.2 trên TB2.0 | Không dẫn hướng theo learner. SD khoảng 4–5 điểm cho thấy phải tính power trước |
 | Terminal-Lego/EGS 2606.03461 ✓ (đọc đến khoảng 100k ký tự) | Qwen3-8B/32B. Bảng 1: teacher mạnh hơn không cho student tốt hơn. Bảng 5: chọn theo TOR với chọn ngẫu nhiên, 1.1K trajectory: 14.6 so với 13.8 (32B), 7.5 so với 7.1 (8B) | Chọn trajectory theo đặc tính, không chọn task theo learner. Xác nhận teacher phải giữ cố định giữa các nhánh |
-| CoTrace 2610.10426 ✓ (đọc đến khoảng 100k ký tự) | Qwen3.5-4B/9B. Mức tăng SFT phụ thuộc harness: trên TB2.1, checkpoint SFT 18.3 ± 2.5 so với base 18.7 ± 1.5 (§4.3). SWE-bench Lite: SFT 24.7% dưới mini-swe-agent, 35.0% dưới harness đồng tiến hóa, base 37.3% | Làm RQ4 cũ (đổi scaffold) mất tính mới, nhưng là lý do bắt buộc phải báo cáo theo nhiều scaffold |
+| CoTrace 2610.10426 ✓ (đọc đến khoảng 100k ký tự) | Qwen3.5-4B/9B. Mức tăng SFT phụ thuộc harness: trên TB2.1, checkpoint SFT 18.3 ± 2.5 so với base 18.7 ± 1.5 (§4.3). SWE-bench Lite: SFT 24.7% dưới mini-swe-agent, 35.0% dưới harness đồng tiến hóa, base 37.3% (*đã sửa vòng 2*: 37.3% là base cộng harness nó chọn; base dưới mini-swe-agent là 34.7%) | Làm RQ4 cũ (đổi scaffold) mất tính mới, nhưng là lý do bắt buộc phải báo cáo theo nhiều scaffold |
 | Trajectory2Gym 2610.33568 (abs + snippet) | Tool-use, chọn theo cấu trúc so với ngẫu nhiên ở cùng token mục tiêu, 8B, mỗi nhánh chạy một lần | Miền khác |
 | Auditing the Product, Not the Recursion 2610.27610 (abs) | Mã hóa 114 nghiên cứu RSI. Trong 26 nghiên cứu nói "quy trình cải tiến tốt hơn", chỉ 4 nghiên cứu so ở cùng điểm xuất phát và cùng ngân sách | Ủng hộ động lực phương pháp luận của idea này (có thể trích dẫn) |
 
@@ -141,3 +143,79 @@ ID có dấu `?` trước đây, nay đã kiểm trên trang abs arXiv: LearnWea
   4. ~~RQ4~~ → yêu cầu báo cáo (TB2.1, TerminalWorld-Verified, TBLite; Terminus-2 và mini-swe-agent).
 - **Câu khẳng định đóng góp còn lại:** "Thí nghiệm có kiểm soát đầu tiên, cân bằng token, với SFT, về cách chọn parent theo learner và các toán tử grafting của RTE ở learner 4–9B. Gồm phép thử chéo learner trong miền terminal, có đăng ký trước và phân tích power." Câu này đúng tại ngày tra 2026-12-22/23.
 - **Việc cần làm ngay:** (a) kiểm tra RTE có công bố code, thư viện 517 skill, prompt không; nếu không, ghi rõ là tái hiện lại (reimplementation). (b) Tính MDE từ SD đã công bố trước khi chốt số seed. (c) Theo dõi v3 của 2612.10994 hằng tuần.
+
+## Kiểm tra chéo vòng 2 (2026-12-23)
+
+**Người kiểm:** reviewer độc lập vòng 2 (subagent), không dựa vào kết luận vòng 1. **Phạm vi:** trang abs và HTML trên arXiv (mở trực tiếp), web search chế độ extended. Semantic Scholar API trả lỗi 429 khi tra danh sách paper trích dẫn TraceGym, LearnWeak và AutoEnvScaling, nên phần "ai trích dẫn" chỉ tra được qua web search. Với RTE 2612.10994, API trả về 0 citation.
+
+### Kiểm tra số liệu của vòng 1
+| Nhận định vòng 1 | Kết quả | Vị trí nguồn |
+|---|---|---|
+| AutoEnvScaling có ID arXiv 2610.14163 (vòng 1 chưa mở trang abs) | ĐÚNG. Tiêu đề "AutoEnvScaling: Automating the Data Flywheel with Terminal Agents", Yu, Peng, … Gao, nộp 2026-10-09 | arxiv.org/abs/2610.14163 |
+| AutoEnvScaling, Bảng 3: bỏ solver feedback làm 35B-A3B giảm 3.6 và 6.7 điểm, còn 35.3 và 32.6, so với Tmax 34.6 và 35.5. 9B: base 19.1, Tmax 27.2/29.2, AutoEnvScaling 33.5/36.6. Cân bằng theo số bước | ĐÚNG. Full 38.9/39.3, bỏ feedback 35.3/32.6 (avg@5, kèm ±CI). Chú thích ghi "matched training steps", không cân bằng token | Bảng 3, Hình 1, HTML 2610.14163 |
+| LearnWeak, Bảng 6: zero-shot 40.69, one-shot 48.82, lặp không có weakness report 45.74, đầy đủ 55.20, cùng ngân sách trajectory | ĐÚNG. Đáng chú ý: bản lặp không có weakness report (45.74) còn **thấp hơn** bản one-shot (48.82) | Bảng 6, §5; ngân sách 22/52/32/38 trajectory mỗi domain ở App. B.3 |
+| LearnWeak, Bảng 3: dữ liệu từ lỗi của chính student thắng ở 7/8 | ĐÚNG nếu đếm theo ô (2 student × 4 domain; ngoại lệ là EvoCUA-8B trên VSCode: 72.46 so với 73.91). Paper không tự nêu con số đếm này. Nếu đếm theo từng cặp so sánh thì là 13/14. Huấn luyện bằng LoRA (rank 32) | Bảng 3, §5.1, App. B.1 |
+| TraceGym, Bảng 3: RFT-only 51.9, task gốc không sửa 51.9, uniform 53.9, full 56.2; base một lần thử 46.1–55.1; "consistent in direction rather than individually significant" | ĐÚNG, gồm cả câu trích. Trên TerminalWorld-Verified: 46.0, 47.0, không đánh giá, 50.0 | Bảng 3, HTML 2612.23755 |
+| TraceGym: Qwen3.5-4B 17.2→20.2 (TB2.1), 18.0→22.5 (TW); không so pool dựng từ lỗi 4B với pool dựng từ lỗi 27B | ĐÚNG. 4B chỉ học GRPO một vòng, không RFT, trên pool dựng từ lỗi của Qwen3.6-27B | Bảng 2, 4 |
+| CoTrace: phụ thuộc harness; TB2.1 SFT 18.3 ± 2.5 so với base 18.7 ± 1.5; SWE-bench Lite 24.7% / 35.0% / base 37.3% | ĐÚNG một phần. 37.3% là base cộng harness nó chọn; base dưới mini-swe-agent là 34.7%. §4.3 không ghi kích thước mô hình cho phần chuyển giao (mô hình chính là 9B). Đã sửa ở bảng vòng 1 | §4.3, HTML 2610.10426 |
+| AutoMaster, Bảng A4: SD khoảng 1–3.4 | SAI một phần. Trên TB2.1, SD qua 3 lượt đánh giá là 0.65–2.59. Các số trung bình (4B 15.73/22.47/17.98/28.09; 9B 25.47/26.59/27.72/35.58), teacher cố định, 1.000 task và 512 trajectory đều đúng. Đã sửa | Bảng 1, A4, A.6 của 2611.26510 |
+| NexForge, Bảng 5: 43.8 ± 4.3, 40.2 ± 5.0, 42.7 ± 4.2 | Số ĐÚNG, sai số bảng: ablation nằm ở **Bảng 6**. Dấu ± không thống nhất (SD hay CI 95%). Đã sửa | Bảng 5, 6, 11 của 2607.14186 |
+| "Auditing the Product, Not the Recursion" 2610.27610: 114 nghiên cứu, 4/26 so ở cùng điểm xuất phát và cùng ngân sách | ĐÚNG. Nguyên văn: "only 4 compare earlier and later procedures from identical starting artifacts at a matched budget" | Abstract, arxiv.org/abs/2610.27610 |
+| RTE: Gen1 49.16, Gen2 62.64; "Gen2 thêm khoảng 2.300 trajectory" | Số ĐÚNG. Diễn giải SAI: 2.300 là phần trong 5.8k đến từ task Gen2. Đã sửa ở mục Động lực | Bảng 6, HTML v2 2612.10994 |
+| RTE §5.2: 19 cặp trên checkpoint TMax | SAI. Checkpoint 9B fine-tune trên TMax, SWE-Smith, Terminal-Lego, RST; 13 task khác nhau. Đã sửa | §5.2 của 2612.10994 |
+| RTE không có ablation skill-only, state-only hay random-parent, và không ghi có công bố code hay thư viện 517 skill | ĐÚNG (ở bản v2, 16/12/2026) | §5, HTML v2 |
+| RST §5.6, Bảng 5: 36.363.275 token, 46.82 ± 1.30, 39.70–42.70, base 41.20 ± 1.72; Bảng 3 chỉ đo tỷ lệ qua validation | ĐÚNG. Lưu ý thêm: RST tự mâu thuẫn ở SD base trên TB-Hard (±2.52 ở Bảng 4, ±1.53 ở Bảng 5) | §5.6, Bảng 3–5 của 2608.05466 |
+
+**Tổng:** 14 nhận định được kiểm. 9 ĐÚNG, 3 ĐÚNG một phần hoặc sai vị trí (CoTrace, NexForge, AutoMaster), 2 SAI về diễn giải (RTE Bảng 6, RTE §5.2). Không có lỗi nào làm đổi kết luận vòng 1.
+
+### Truy vấn mới (vòng 2, 2026-12-23, extended)
+1. `token-matched SFT ablation learner-targeted synthetic tasks small model terminal agent`
+2. `cross-learner swap synthetic data targeted to student model weakness transfer to other student agent 2026`
+3. `pre-registered study LLM agent training data power analysis seeds Terminal-Bench variance`
+4. `"Recursive Task Evolution" terminal agents reproduction OR ablation OR "skill grafting" December 2026`
+5. `"TraceGym" OR "LearnWeak" terminal agent learner failures synthetic environments follow-up`
+6. `learner-specific vs difficulty-matched task generation terminal agent Qwen3.5-4B 9B SFT controlled comparison random parent`
+7. `arXiv December 2026 terminal-bench task synthesis small models data-matched ablation learner feedback`
+8. `Qwen3.5-4B terminal agent SFT synthetic tasks cost compute budget comparison pipelines December 2026 arXiv`
+9. Semantic Scholar API, danh sách citation của 2612.10994, 2612.23755, 2605.28775, 2610.14163 (chỉ RTE trả kết quả: 0 citation; các ID còn lại bị 429)
+
+**Về RTE:** vẫn chưa có bản tái hiện hay ablation độc lập. Chỉ thấy các trang tóm tắt (aiweekly.co, hyper.ai, bytez, arxivsignals, aipapers.ai, agihunt). TraceGym đã công bố code (github.com/OpenLAIR/TraceGym), có thể dùng lại harness và cách dựng control.
+
+### Mối đe dọa mới
+| Công trình | Đã làm | Mức đe dọa với claim đã thu hẹp |
+|---|---|---|
+| **CalibForge 2608.06352** (v3, 21/12/2026) ✓ (đọc đến khoảng 100k/110k ký tự) | Terminal, SFT đầy đủ trên Qwen3-30B-A3B-Instruct. Bảng 3, mỗi nhánh 1.300 task từ cùng nguồn, số trajectory gần bằng nhau (2.425–2.561): no solver 17.60 ± 0.99, single 23.97 ± 1.98, multi 29.21 ± 1.12, contrastive 30.71 ± 2.28 trên TB2.1 (mean ± SEM, 3 lượt). Solver là **mô hình ngoài** (DeepSeek-V4, GLM-5, Kimi K2.5), không phải student. Paper tự lưu ý ablation chạy trước khi loại 405 task có thể trùng benchmark | **Trung bình–cao với RQ1′.** Paper đã cho thấy, ở SFT terminal và lượng dữ liệu gần cân bằng, hiệu chỉnh độ khó bằng phản hồi solver tạo khác biệt lớn (+13 điểm). Câu hỏi còn lại vì thế hẹp hơn: dùng **chính learner** làm tín hiệu có hơn **solver ngoài hay teacher** (nhánh A3) không? "Có phản hồi hay không có phản hồi" không còn là câu hỏi mới |
+| SENTINEL 2606.12908 (abs; v2 ngày 03/12/2026) | Sinh task nhắm vào điểm yếu hiện tại của policy. Tool-use (τ-Knowledge, τ²-Bench), RL, Qwen3.5-27B | Thấp. Khác miền, RL, 27B. Abstract không cho thấy control ngẫu nhiên cân bằng ngân sách hay phép thử chéo learner. Nên trích như công trình liên quan |
+| Not All Synthetic Data Is Yours to Learn From 2605.31126 (abs) | Self-training không có prompt: dữ liệu tự sinh tốt nhất, cùng dòng mô hình tốt thứ nhì, khác họ yếu nhất | Thấp với RQ3′, nhưng là **giả thuyết đối chứng quan trọng**: một lợi thế "learner-specific" trong ma trận 2×2 có thể đến từ độ tương thích phân phối, không phải từ việc nhắm vào lỗi. Vì 4B và 9B cùng dòng Qwen3.5, ma trận 2×2 không tách được hai giải thích này. Cần thêm một ô dùng student khác họ, hoặc ghi rõ đây là giới hạn |
+| Multiplicity Amnesia 2612.15333, Double Measurement Confound 2609.09218 (snippet) | Đăng ký trước, có phân tích power, trong đánh giá agent | Thấp. Cho thấy "đăng ký trước kèm power" không còn là điểm mới về phương pháp trong cộng đồng agent. Chỉ nên coi đó là chất lượng thực hiện, không phải đóng góp |
+
+### Kết luận vòng 2: THU HẸP THÊM
+- **Lý do.** Chưa ai ablation RTE. Nhưng hai câu hỏi "có cần phản hồi không" và "có lợi ích theo learner không" đã có bằng chứng từ bốn phía:
+  - AutoEnvScaling: terminal, RL.
+  - CalibForge: terminal, SFT, nhưng dùng solver ngoài.
+  - LearnWeak: CUA, có ma trận chéo student.
+  - TraceGym: terminal, các control nằm trong nhiễu.
+- **Khoảng trống còn lại hẹp:** ở SFT terminal, **tín hiệu từ chính learner** có hơn tín hiệu độ khó từ teacher hay solver ngoài khi cân bằng token không, và lợi ích có đặc thù theo learner không.
+- **Thay đổi so với vòng 1:**
+  - RQ1′ đổi trọng tâm. Phép so chính là A6 (learner) với A3 (độ khó do teacher hay solver ngoài hiệu chỉnh, theo kiểu CalibForge), còn A2 (ngẫu nhiên) là control phụ. Trích CalibForge Bảng 3 làm tiền lệ.
+  - RQ3′ giữ làm điểm khác biệt chính, nhưng phải xử lý giải thích "tương thích phân phối" (2605.31126). Hoặc thêm một student khác họ, hoặc thêm control pool dựng từ lỗi của learner B nhưng lọc theo cùng phân bố độ khó.
+  - RQ2′ (các toán tử grafting) hạ xuống phân tích phụ. Chỉ chạy A4 và A5 ở 4B.
+  - Đăng ký trước và tính power giữ nguyên, nhưng không gọi là đóng góp.
+- **Câu khẳng định cuối (đúng tại 2026-12-23):** "Ở SFT cho terminal agent 4B/9B, cân bằng assistant-loss token, ta kiểm tra xem chọn parent theo lỗi của chính learner (như RTE) có hơn chọn theo độ khó do teacher hay solver ngoài hiệu chỉnh và hơn chọn ngẫu nhiên không. Ta cũng kiểm tra bằng ma trận hoán đổi learner × student xem lợi ích có đặc thù theo learner không, hay chỉ là chọn đúng độ khó."
+- **Điểm đóng góp tổng: 3/5.** Hữu ích và làm được. Kết quả null có power vẫn đăng được. Nhưng đây là một nghiên cứu xác nhận, không phải phương pháp mới.
+- **Venue thực tế:** Findings ACL/EMNLP, workshop agent hay data-centric ML (ICLR/COLM workshop), hoặc TMLR nếu kết quả null được làm chặt.
+- **Về việc gộp idea 08:** nên **gộp 08 vào 07** thành một mục, ví dụ "Chi phí và bộ lọc trước khi dựng". Các nhánh A1, A2, A6 đã sinh sẵn log chi phí. Phần còn mới của 08 (bộ lọc trước khi dựng) cần chính dữ liệu pilot của 07. Đứng riêng, 08 không đủ một paper (xem mục vòng 2 trong file 08).
+
+**URL đã đọc ở vòng 2:**
+- arxiv.org/abs/2610.14163, arxiv.org/html/2610.14163
+- arxiv.org/html/2605.28775
+- arxiv.org/html/2612.23755 (cả phần phụ lục)
+- arxiv.org/html/2610.10426
+- arxiv.org/html/2611.26510
+- arxiv.org/html/2607.14186
+- arxiv.org/abs/2610.27610
+- arxiv.org/html/2612.10994
+- arxiv.org/html/2608.05466
+- arxiv.org/html/2608.06352
+- arxiv.org/abs/2606.12908
+- arxiv.org/abs/2605.31126

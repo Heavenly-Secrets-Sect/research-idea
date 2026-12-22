@@ -4,7 +4,7 @@ type: topic
 topic: llm-agents/terminal-task-synthesis
 status: active
 owner:
-date: 2026-12-22
+date: 2026-12-23
 ---
 
 # Tổng hợp task huấn luyện cho terminal agent
@@ -34,21 +34,28 @@ Tra ngày 2026-12-22. ✓ = đã mở trang abs/HTML hoặc kiểm qua arXiv API
 | Verifier, reward hacking | [VerifierBench 2610.28679](https://arxiv.org/abs/2610.28679) ✓, [Reward Hackability 2606.16062](https://arxiv.org/abs/2606.16062) ✓, [UTBoost 2506.09289](https://arxiv.org/abs/2506.09289) ✓, [Signed RL Envs 2611.39532](https://arxiv.org/abs/2611.39532) ✓, [TMin 2612.04874](https://arxiv.org/abs/2612.04874) ✓, [Counterfactual Trace Auditing 2605.11946](https://arxiv.org/abs/2605.11946) ✓ | Audit verifier bằng mutation; LLM judge sai nhiều so với thực thi |
 | Dữ liệu hiệu quả | [LIMI 2509.17567](https://arxiv.org/abs/2509.17567) ✓, [OpenThoughts-Agent 2606.24855](https://arxiv.org/abs/2606.24855) ✓, [Selecting Long-Horizon 2610.05831](https://arxiv.org/abs/2610.05831) ✓, [STITCH 2604.00824](https://arxiv.org/abs/2604.00824) ✓ | Ít mẫu tuyển chọn; ablation data recipe; horizon ngắn hơn có thể tốt hơn |
 
+| *Bổ sung qua vòng 1–2* | [AutoEnvScaling 2610.14163](https://arxiv.org/abs/2610.14163) ✓, [Terminal-RSI 2610.22192](https://arxiv.org/abs/2610.22192) ✓, [Environment Evolution 2609.04128](https://arxiv.org/abs/2609.04128) ✓ | Terminal tự propose, tự solve; tự cải thiện 5 stage; tiến hóa env 15 generation |
+| *Bổ sung qua vòng 1–2* | [Hacker-Fixer 2606.08960](https://arxiv.org/abs/2606.08960) ✓, [RIVER 2608.22631](https://arxiv.org/abs/2608.22631) ✓, [`envaudit`](https://github.com/aryanpatel-ctrl/envaudit) ✓, [`calibforge-decontam`](https://github.com/rdolmedo/calibforge-decontam) ✓ | Hack verifier ở quy mô corpus; auditor LLM tĩnh; mutation và exploit replay; phát hiện biến thể TB 2.1 |
+| *Bổ sung qua vòng 1–2* | [LearnWeak 2605.28775](https://arxiv.org/abs/2605.28775) ✓, [AutoMaster 2611.26510](https://arxiv.org/abs/2611.26510) ✓, [CoTrace 2610.10426](https://arxiv.org/abs/2610.10426) ✓, [2610.23946](https://arxiv.org/abs/2610.23946) ✓, [2610.27610](https://arxiv.org/abs/2610.27610) ✓, [2608.05797](https://arxiv.org/abs/2608.05797) ✓ | Sinh dữ liệu theo điểm yếu; mức tăng SFT phụ thuộc harness; phân bổ ngân sách; chỉ 4/26 nghiên cứu so cùng ngân sách; dự đoán độ khó không cần rollout |
+| *Bổ sung qua vòng 1–2* | [π-Play 2604.14054](https://arxiv.org/abs/2604.14054) ✓, [2610.22512](https://arxiv.org/abs/2610.22512) ✓, [Reach or Solve 2609.19636](https://arxiv.org/abs/2609.19636) ✓, [SPG-Select 2611.18818](https://arxiv.org/abs/2611.18818) ✓, [TMin 2612.04874](https://arxiv.org/abs/2612.04874) ✓, [2610.25812](https://arxiv.org/abs/2610.25812) ✓ | Thông tin đặc quyền; tách Reach/Solve; chọn task không cập nhật trọng số; RL terminal rẻ; GRPO so với RFT trên cùng prompt |
+
 Danh sách đầy đủ hơn (kèm các ID `?`) nằm trong mục "Công trình gần nhất" của từng idea.
 
 ## Gap và idea
-- [gaps.md](gaps.md)
-- Idea:
-  1. [State grafting làm start-state cho RL, đo transfer gap](ideas/01-start-state-rl-transfer.md) (T3)
-  2. [Chọn parent theo learning progress thay vì ngưỡng 1/2](ideas/02-learning-progress-parent-selection.md) (T7)
-  3. [Task evolution không cần teacher: tách curriculum khỏi distillation](ideas/03-teacher-free-task-evolution.md) (T2)
-  4. [Chạy dài nhiều generation: dấu ấn seed, collapse, quên](ideas/04-long-horizon-task-evolution-dynamics.md) (T9)
-  5. [Audit contamination theo cấu trúc và theo phả hệ](ideas/05-structural-lineage-contamination-audit.md) (T4)
-  6. [Audit verifier và tính cần thiết của skill ở quy mô corpus](ideas/06-verifier-skill-necessity-audit.md) (T6)
-  7. [Ablation có kiểm soát, cân bằng dữ liệu, mô hình 4–9B](ideas/07-controlled-ablation-learner-guided-evolution.md) (T1, T8)
-  8. [Chi phí trên mỗi điểm tăng và độ chuyển giao](ideas/08-cost-per-point-construction-transfer.md) (T5, T8)
+- [gaps.md](gaps.md): đã qua 2 vòng kiểm tra đối kháng (2026-12-22, 2026-12-23).
 
-## Gợi ý thứ tự làm
-- **Rẻ, ra kết quả nhanh, không cần nhiều GPU:** 05 và 06 (audit). Chủ yếu chạy verifier và so khớp, kết quả dùng lại được cho mọi idea khác.
-- **Nền móng:** 07. Nếu ablation cho thấy cách chọn theo learner không quan trọng ở 4–9B, các idea 02, 03, 04 cần xem lại.
-- **Có tính mới cao nhưng cần GPU cho RL:** 01, 03.
+| # | Idea (sau khi thu hẹp) | Gap | Status | Điểm | Ghi chú |
+|---|---|---|---|---|---|
+| 07 | [Ablation cân bằng token ở SFT 4–9B: chọn parent theo lỗi learner, theo solver ngoài, hay ngẫu nhiên; ma trận hoán đổi learner × student](ideas/07-controlled-ablation-learner-guided-evolution.md) | T1, T8 | scoping | 3/5 | **Bài chính.** Nhận thêm 03 (2 ô "learner tự giải") và 08 (mục sổ chi phí + bộ lọc rẻ) |
+| 06 | [Can thiệp vào môi trường để kiểm task có thật sự cần skill; hiệu chỉnh auditor LLM tĩnh bằng nhãn mức thực thi](ideas/06-verifier-skill-necessity-audit.md) | T6 | scoping | 3/5 | **Bài audit.** Gộp 05 vào. Rẻ, chủ yếu CPU; cần làm nhanh vì `envaudit` đang tiến tới |
+| 01 | [SFT so với GRPO trên cùng tập start-state lấy từ quỹ đạo learner, tách theo loại state, phân rã Reach/Solve](ideas/01-start-state-rl-transfer.md) | T3 | scoping | 3/5 | Cần GPU cho RL; ReTerm là baseline |
+| 02 | [Sweep có kiểm soát nhiễu cho 6 luật chọn task, dưới SFT và GRPO](ideas/02-learning-progress-parent-selection.md) | T7 | scoping | 3/5 | Có thể chạy chung hạ tầng với 07 và 01 |
+| 05 | [Luật chọn parent có làm tăng biến thể TB 2.1 không; kiểm lại kết luận "trôi xa" của RST](ideas/05-structural-lineage-contamination-audit.md) | T4 | scoping | 2/5 | Thành một mục trong bài 06 |
+| 03 | [Tách lợi ích của chọn task khỏi distillation](ideas/03-teacher-free-task-evolution.md) | T2 | scoping | 2/5 | Thành 2 ô trong 07 |
+| 04 | [Nhiều generation: dấu ấn seed, vòng hở so với vòng kín, quên](ideas/04-long-horizon-task-evolution-dynamics.md) | T9 | scoping | 2/5 | Giai đoạn 2 của 07, chỉ làm nếu 07 dương |
+| 08 | [Chi phí trên mỗi điểm](ideas/08-cost-per-point-construction-transfer.md) | T5 | dropped | 2/5 | Bỏ như idea riêng, thành một mục của 07 |
+
+## Kế hoạch đề xuất (sau 2 vòng)
+1. **Bài A, audit (06 + 05):** làm trước vì rẻ, phần lớn chỉ cần CPU và sandbox, và rủi ro bị scoop đang tăng. Đầu ra (danh sách task có lỗ hổng, task không cần skill) dùng lại được làm bộ lọc cho bài B. Venue: workshop, hoặc Findings nếu kết quả rõ.
+2. **Bài B, ablation (07 + 03 + 08):** đóng góp chính. Kết quả null có đủ power vẫn đăng được (reproducibility track, TMLR, Findings).
+3. **Tiếp theo, tùy kết quả B:** 02 (dùng chung hạ tầng), 01 (cần GPU cho RL), 04 (chỉ làm nếu B dương).
