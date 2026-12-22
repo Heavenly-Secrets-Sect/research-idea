@@ -43,6 +43,8 @@ Danh sách đầy đủ hơn (kèm các ID `?`) nằm trong mục "Công trình 
 
 ## Gap và idea
 - [gaps.md](gaps.md): đã qua 2 vòng kiểm tra đối kháng (2026-12-22, 2026-12-23).
+- [related-work.md](related-work.md): danh mục đầy đủ khoảng 130 công trình, kèm trạng thái kiểm và idea liên quan.
+- [verification-log.md](verification-log.md): quy trình 3 vòng, kết quả kiểm 83 nhận định, các bài đe dọa trực tiếp, điểm mù.
 
 | # | Idea (sau khi thu hẹp) | Gap | Status | Điểm | Ghi chú |
 |---|---|---|---|---|---|
