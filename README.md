@@ -22,7 +22,7 @@ research-idea/
 
 Phân loại hai cấp:
 
-- **Lĩnh vực** (`topics/<linh-vuc>/`): nhóm lớn, ổn định, ví dụ `llm-security-privacy`, `multimodal-lvlm`, `information-extraction`, `nli-semantics`, `sentiment-absa`, `efficient-training`. Chỉ tạo thư mục khi có paper đầu tiên, không tạo thư mục rỗng.
+- **Lĩnh vực** (`topics/<linh-vuc>/`): nhóm lớn, ổn định, ví dụ `llm-security-privacy`, `llm-agents`, `multimodal-lvlm`, `information-extraction`, `nli-semantics`, `sentiment-absa`, `efficient-training`. Chỉ tạo thư mục khi có paper đầu tiên, không tạo thư mục rỗng.
 - **Chủ đề** (`topics/<linh-vuc>/<chu-de>/`): một bài toán cụ thể, ví dụ `rag-privacy`.
 
 Một idea dính tới nhiều lĩnh vực thì đặt ở lĩnh vực chính, và ghi các lĩnh vực phụ ở trường `tags`.
@@ -44,3 +44,4 @@ Một idea dính tới nhiều lĩnh vực thì đặt ở lĩnh vực chính, v
 | Lĩnh vực | Chủ đề | Seed paper | Số idea | Ghi chú |
 |---|---|---|---|---|
 | llm-security-privacy | [rag-privacy](topics/llm-security-privacy/rag-privacy/README.md) | [Zeng et al., Findings ACL 2024](topics/llm-security-privacy/rag-privacy/papers/zeng-2024-rag-privacy.md) | 6 | Có cả hướng mở rộng sang MCP và agent |
+| llm-agents | [context-harness-engineering](topics/llm-agents/context-harness-engineering/README.md) | Chưa có (bản đồ tài liệu từ lần tra nhanh) | 5 | Compaction, file hướng dẫn, harness, tool budget; nối với rag-privacy |
