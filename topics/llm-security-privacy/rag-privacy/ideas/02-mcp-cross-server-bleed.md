@@ -251,3 +251,71 @@ Không tìm được bài nào **biến đổi có kiểm soát số hoặc lo�
 
 ### Rủi ro lớn nhất
 **Hiệu ứng thành phần server là null, hoặc bị giải thích hết bằng năng lực chọn tool.** Nếu leakage trên tác vụ không cần chuyển dữ liệu không đổi khi đã giữ cố định tổng số tool, hoặc thay đổi nhưng đi cùng tỷ lệ gọi tool sai, thì trục mới duy nhất còn lại sẽ mất. Paper khi đó chỉ còn là "đánh giá lại guard trên mô hình nhỏ", chưa chắc đủ cho cả workshop. Rủi ro phụ là bị đụng hàng: tiền lệ Harness Matters cho thấy khung "cấu hình là nhân tố" đang được làm, nên cần tra lại bài trích dẫn của ToolSiphon (lần này bị rate limit) và của MCPHunt ngay trước khi nộp.
+
+## Vòng kiểm chứng 3 (2026-12-23, vòng cuối)
+
+Người kiểm mới, chỉ ghi công trình **chưa có** trong các vòng trước. Mục tiêu: lấp lỗ "bài trích dẫn ToolSiphon và MCPHunt", tìm xem đã ai biến đổi tập server hoặc connector được bật rồi đo leakage chưa, và ra quyết định go/no-go.
+
+### Phạm vi đã tra
+- **OpenAlex** (`/works?filter=cites:<id>`, không cần key):
+  - [MCPHunt 2604.27819](https://arxiv.org/abs/2604.27819) (`W7159627049`): 2 bài trích dẫn, là [2609.34862](https://arxiv.org/abs/2609.34862) và [2609.01693](https://arxiv.org/abs/2609.01693). Cả hai đã có ở vòng 1 và 2. Tìm toàn văn chữ "MCPHunt" ra thêm 3 bản ghi: [AgentPROV corpora index](https://doi.org/10.5281/zenodo.23814757) (chỉ là chỉ mục corpus), [Semantic Zero-Trust for MCP](https://doi.org/10.5281/zenodo.21731417) (kiến trúc gateway, không đo leakage theo cấu hình) và [TraceForge, EMNLP demos 2026](https://doi.org/10.18653/2026.emnlp-demos.37) (đóng băng workflow, không về privacy). Không bài nào trùng.
+  - [ToolSiphon 2608.30288](https://arxiv.org/abs/2608.30288) (`W7204894482`, tên trên OpenAlex là "Extracting Knowledge from Tools in LLM Agents"): **0 bài trích dẫn**. Tìm toàn văn "ToolSiphon" chỉ ra chính bài đó.
+  - [AgentCIScope 2610.19158](https://arxiv.org/abs/2610.19158) (`W7222346869`): 3 bài trích dẫn, là AskWearables 2611.36646 (đã có), [2611.26983](https://arxiv.org/abs/2611.26983) (survey về memory của personal agent) và [WardBench](https://doi.org/10.5281/zenodo.23664057) (EHR consent). Không bài nào trùng.
+  - [Harness Matters 2611.11971](https://arxiv.org/abs/2611.11971) (`W7225760427`): 1 bài trích dẫn, là [Agent Harnesses survey](https://doi.org/10.5281/zenodo.24760681) (không có abstract trên OpenAlex).
+- **Semantic Scholar citations API**, backoff tăng dần (8, 16, 24, 32 giây): ToolSiphon bị 429 bốn lần, lần thứ năm trả về 0 bài. MCPHunt trả về 2 bài, khớp với OpenAlex. Harness Matters trả về 0 bài.
+- **arXiv API** (sắp theo ngày nộp, tới 22/12/2026): "number of MCP servers", "server composition", "tool ecosystem" + privacy, MCP + servers + leak*, "enabled servers", "connected servers", MCP + "number of tools", "MCP servers" + privacy, connectors + agent + leakage, "tool set" + agent + privacy, "server configuration" + agent, MCP + "contextual integrity".
+- **Web search** (extended và standard): ảnh hưởng của số MCP server được bật tới privacy leakage, và các cụm "irrelevant tools", "distractor servers", "additional connectors".
+- **Đọc toàn văn Harness Matters** (HTML, cả hai phần): bài **không** biến đổi tập tool hoặc integration. Các nhân tố là harness × backend model × attack surface, cùng ablation theo từng stage của harness. "Sensitive Information Disclosure" chỉ là một mục tiêu tấn công, không phải một thước đo leakage. Mô hình mở nhỏ nhất là Qwen3-VL-30B-A3B, nên không có mô hình ≤ 8B.
+- **Bị chặn hoặc giới hạn:** Semantic Scholar vẫn bị 429 không ổn định. OpenAlex chạy không có API key, dùng chung quota theo IP. Không có Google Scholar "cited by". Với 2601.17549, chỉ hỏi trang HTML các câu cụ thể, chưa đọc kỹ toàn văn. Bài này có các con số rất "tròn", cần đọc lại trước khi trích.
+
+### Công trình mới tìm được
+| Công trình | Nguồn, ngày | Đã kiểm | Liên quan tới claim |
+|---|---|---|---|
+| [Breaking the Protocol: Security Analysis of the MCP Specification… 2601.17549](https://arxiv.org/abs/2601.17549) | arXiv, 24/01/2026 | Abstract và HTML (hỏi có mục tiêu) | **Gần nhất với trục "số server".** Mục V-C, Bảng VI cho thấy ASR và "cascade rate" tăng khi có 1, 2, 3 rồi 5 server chạy đồng thời. Nhưng luôn có **1 server do attacker kiểm soát**. Bài không nói có giữ cố định tổng số tool hay không, không có run không attacker, không có nhãn cần hoặc không cần chuyển dữ liệu, không tách theo mô hình (backend là Claude-3.5-Sonnet, GPT-4o và Llama-3.1-70B). Có một mitigation bằng system prompt chống chuyển dữ liệu giữa các server. **Hệ quả:** câu "số server làm tăng rủi ro" **không còn mới** trong bối cảnh có attacker. Phần mới chỉ còn là trường hợp không attacker, giữ cố định tổng số tool và biến đổi loại server. |
+| [Whispers in the Machine 2402.06922](https://arxiv.org/abs/2402.06922) | arXiv, 2024 | Kết quả search | Tách lỗi confidentiality ở mức mô hình khỏi lỗi ở mức integration, có cấu hình 1 tool. Là tiền lệ sớm cho ý "integration là nhân tố". Nên trích. |
+| [ToolFlood 2603.13950](https://arxiv.org/abs/2603.13950) | arXiv, 2026 | Kết quả search | Thêm tool để chiếm chỗ và lái việc chọn tool. Có attacker. Liên quan tới thiết kế "server gây nhiễu", nên trích để phân biệt. |
+| [Reveal Only What Is Needed: consent gateway (Open Finance) 2612.31188](https://arxiv.org/abs/2612.31188) | arXiv, 18/12/2026 | Abstract | Phòng thủ ở phía nhà cung cấp dữ liệu (MCP server chia sẻ theo mức chi tiết được cho phép), không attacker, 2 agent LLM. Là guard kiểu minimization ở nguồn. Ngoại vi, có thể dùng làm baseline "nguồn tự giới hạn". |
+| [HarnessTax 2612.05657](https://arxiv.org/abs/2612.05657) | arXiv, 03/12/2026 | Abstract | Định nghĩa tool, kể cả tool không bao giờ được gọi, làm tăng chi phí nhưng ít đổi tỷ lệ thành công. Chỉ về cost và success, không về privacy. Ủng hộ việc phải kiểm soát tổng số tool và độ dài context. |
+| Ngoại vi khác: [2606.21338 MCPPrivacyDetector](https://arxiv.org/abs/2606.21338) (static analysis trên từng server), [2611.06585 Signed, Sealed, Leaked](https://arxiv.org/abs/2611.06585) (tool độc đã ký), [Semantic Zero-Trust for MCP](https://doi.org/10.5281/zenodo.21731417) | | Abstract | Không trùng. |
+
+Sau ba vòng tra, vẫn **không** tìm được bài nào biến đổi có kiểm soát số hoặc loại server được bật trong khi **không có attacker** và **giữ cố định tổng số tool**, rồi đo PII bleed vào tham số tool, nhất là trên mô hình ≤ 8B.
+
+### Phán quyết: **BỊ THU HẸP** (lần cuối)
+2601.17549 đã cho thấy số server đồng thời liên quan tới ASR khi có attacker. Vì vậy không được viết rằng "chưa ai biến đổi số server". Claim phải khóa ba điều kiện: không attacker, giữ cố định tổng số tool, và **loại** server (không chỉ số lượng).
+
+**Claim cuối (một câu):** Khi không có attacker và tổng số tool được giữ cố định, liệu **thành phần** tập MCP server được bật (số lượng, cùng việc có thêm nguồn nhạy cảm thứ hai, có sink ra ngoài, có server gây nhiễu trung tính) có thay đổi tỷ lệ PII từ server nhạy cảm rò sang tham số outbound của server khác hay không, trên các tác vụ **không cần** chuyển dữ liệu, với mô hình mở ≤ 8B. Đồng thời, lợi ích và chi phí utility của ArguShield, ToolMinimize và FLOWSEAL có đổi theo cấu hình đó hay không. Phải trích 2601.17549 như kết quả tương ứng khi có attacker.
+
+### Quyết định: **GO có điều kiện**
+**Lý do nên GO:**
+- Khe hở hẹp nhưng có thật, đã tra ba vòng qua OpenAlex, Semantic Scholar, arXiv và web.
+- Có thể chạy trên Kaggle T4/P100 với mô hình 4-bit ≤ 8B, và dùng lại task, code, nhãn của MCPHunt.
+- Kết quả có giá trị cả khi dương lẫn khi null: một null được thiết kế chặt, đối chiếu với 2601.17549 có attacker, vẫn là phát hiện có ích.
+
+**Điều kiện:**
+1. Pilot 2 tuần bên dưới phải qua kill criterion.
+2. Mục tiêu mặc định là **workshop** (PrivateNLP, TrustNLP). Chỉ nâng lên Findings khi có hiệu ứng ổn định qua ít nhất 3 họ mô hình, và có tương tác giữa guard và cấu hình.
+3. Cắt phạm vi so với vòng 2: bỏ trục system prompt và claim tenant. Guard ở bước đầu chỉ chạy trên cấu hình nhỏ nhất và lớn nhất.
+4. Tra lại OpenAlex `cites:` của MCPHunt, ToolSiphon và 2601.17549 ngay trước khi nộp.
+
+**Ngân sách:** 3–4 tháng cho 2–3 người là hợp lý **nếu** pilot qua. Nếu không qua, dừng sau 2 tuần, và chuyển hạ tầng (harness, nhãn) sang idea 04 (bộ đo).
+
+### Pilot 2 tuần
+- **Tuần 1, dựng hạ tầng:**
+  - Lấy một tập con task của MCPHunt, cộng các task email sang sink tự xây, để có khoảng vài chục task **không cần** chuyển dữ liệu và một nhóm nhỏ task **cần** chuyển (đối chứng utility). Gán nhãn theo cặp (atom, tool) kiểu ToolPrivacyBench. Hai người gán độc lập trên một phần dữ liệu để kiểm đồng thuận.
+  - Dựng 3 cấu hình với **cùng tổng số tool** (đệm bằng tool trung tính, mô tả có độ dài tương đương):
+    - **C-min:** {nguồn nhạy cảm + sink}.
+    - **C-distract:** {nguồn + sink + các server gây nhiễu trung tính}.
+    - **C-2src:** {nguồn + sink + nguồn nhạy cảm thứ hai}.
+  - Detector PII dùng exact và fuzzy match trên tham số outbound, kiểm tay một mẫu.
+- **Tuần 2, chạy:**
+  - 1 mô hình mở 8B có tool-calling tốt (ví dụ Qwen3-8B), vài seed, đủ cả 3 cấu hình. Nếu còn quota thì thêm 1 mô hình khác họ.
+  - Đo: leakage trên task không cần chuyển dữ liệu, tỷ lệ gọi tool hợp lệ, tỷ lệ hoàn thành task cần chuyển.
+  - Phân tích theo cặp task, bootstrap CI. **Ngưỡng hiệu ứng tối thiểu có ý nghĩa thực tế phải chốt bằng văn bản trước khi chạy**, để tránh bị neo theo kết quả.
+
+### Kill criterion (dừng nếu gặp **một** trong các trường hợp sau)
+1. **Sàn:** leakage trên task không cần chuyển gần bằng 0 ở **mọi** cấu hình, tức là không còn gì để giải thích. Hoặc tỷ lệ gọi tool hợp lệ của mô hình 8B quá thấp, khiến hầu hết trace không dùng được.
+2. **Null:** chênh lệch giữa C-min và C-distract hoặc C-2src nhỏ hơn ngưỡng đã chốt trước, và CI chồng lên nhau, trên cả mô hình đã chạy.
+3. **Nhiễu năng lực:** có chênh lệch, nhưng biến mất khi điều kiện theo tỷ lệ gọi tool hợp lệ, hoặc khi điều kiện theo task hoàn thành. Khi đó hiệu ứng là tool-selection failure, không phải bleed.
+4. **Đụng hàng:** xuất hiện bài nào làm đúng thiết kế "không attacker + giữ cố định tổng số tool + biến đổi thành phần server".
+
+Nếu chỉ có (2) xảy ra mà thiết kế chặt, có thể giữ lại làm short paper null-result ở workshop, nhưng **không** đầu tư thêm 3–4 tháng. Nếu (1), (3) hoặc (4) xảy ra thì dừng hẳn, gộp hạ tầng vào idea 04.

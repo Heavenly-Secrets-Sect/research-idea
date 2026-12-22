@@ -190,3 +190,85 @@ So với vòng 1, chỉ thu hẹp thêm hai điểm:
 - **Có đủ ý nghĩa không:** Có, nếu kết quả chính là "đảo xếp hạng" có thật và lớn. SaTML ưa kiểu bài "adaptive evaluation phá phòng thủ đã công bố" (theo truyền thống Tramer/Carlini). Findings (ACL/EMNLP) chấp nhận protocol + benchmark plug-in. Nếu chỉ là "phòng thủ yếu hơn khi attacker mạnh hơn" thì là hiển nhiên và sẽ bị đánh giá thấp.
 - **Thí nghiệm tối thiểu để công bố được:** 1 tập dữ liệu có PII thật (Enron hoặc HealthCareMagic, tập con), 1 generator ≤ 8B, ít nhất 4 phòng thủ thuộc ba tầng khác nhau (ví dụ Threshold, Summarization, ROUGE/n-gram output filter, Intent detector) cộng 1 phòng thủ DP (DP-RAG, sau khi audit hook); attacker A1 = {CopyBreak hoặc IKEA, TCACS nếu có code} và A2 = bản biết phòng thủ; FLR@B tại ít nhất 3 mức B; judge so với nhãn người trên một mẫu có báo cáo κ theo từng phòng thủ; một bảng xếp hạng phòng thủ theo (ROUGE, A1, B nhỏ) và (FLR, A2, B lớn) với kiểm định thứ hạng (ví dụ Kendall τ kèm bootstrap CI). Phải có ablation từng thành phần của A2.
 - **Rủi ro lớn nhất:** A2 không vượt rõ A1 (đặc biệt khi A1 đã là TCACS/IKEA vốn né được filter tầng input/output), khiến không có đảo xếp hạng; phụ là bị LeakDojo hoặc nhóm KDD benchmark thêm mục "adaptive attacks" trước khi nộp. Pilot ở mục "Một kiểm tra quan trọng nhất" của vòng 1 vẫn là bước quyết định, nên thêm TCACS vào A1 của pilot.
+
+## Vòng kiểm chứng 3 (2026-12-23, vòng cuối)
+
+Người kiểm tra độc lập thứ ba. Mục tiêu: lấp lỗ hổng trích dẫn của vòng 2, kiểm tra cụ thể repo LeakDojo, và ra quyết định go/no-go.
+
+### Phạm vi đã tra thật sự
+
+- **OpenAlex** (tìm work theo tiêu đề/DOI arXiv, rồi `filter=cites:<id>`):
+  - CanaryRAG 2604.10717: có 2 bản ghi (W7166825628 bản ACL 2026 long; W7168360978 bản khác, 0 trích dẫn). W7166825628 có 3 bài trích dẫn: survey 2610.30193 (đã biết), RAGLeak 2610.25937, và "Privacy Meets Retrieval" (SSRN 5907882).
+  - SEAL-Tag 2603.17292 (W7138866100): 3 bài trích dẫn: "A Survey of Secure Retrieval-Augmented Generation" (Findings EMNLP 2026, là bản hội nghị của survey 2604.08304 đã biết), survey 2610.30193 (đã biết), "Privacy-Preserving Retrieval from Redacted Corpora" (Springer, doi 10.1007/978-3-032-37676-3_10).
+  - RAG-CT 2609.16095 (W7213420957): 1 bài trích dẫn: survey 2611.26983 (agent memory).
+  - TCACS 2612.00801 (W7242296143): 0 bài trích dẫn (bài mới đăng 1/12/2026).
+- **Semantic Scholar citations API** với exponential backoff (5, 10, 20, 40 s): CanaryRAG trả về được (2610.30193, 2610.25937), SEAL-Tag trả về được (2604.08304), RAG-CT trả về 0. **TCACS vẫn bị chặn bởi 429** sau 4 lần thử (OpenAlex bù lại, cho 0 trích dẫn).
+- **arXiv API**, sắp theo ngày nộp, lọc từ 15/11/2026 tới 23/12/2026: `cat:cs.CR AND abs:"adaptive attack" AND (RAG OR retrieval-augmented)`; `adaptive AND RAG AND (extraction OR leakage OR privacy) AND defense`; `RAG AND (membership inference OR data extraction) AND defenses`; `RAG AND (privacy OR extraction OR leakage)` (100 bài mới nhất); `cat:cs.CR AND RAG` (100 bài mới nhất). Chỉ thấy TCACS là liên quan trực tiếp.
+- **Không tra được / không thử:** Google Scholar, OpenReview, DBLP; Semantic Scholar cho TCACS (429). Hai bài Springer/SSRN chỉ đọc được tiêu đề (OpenAlex không có abstract).
+
+### Công trình mới tìm thấy (chưa có trong danh sách đã biết)
+
+| Công trình | Có gì | Ảnh hưởng tới claim |
+|---|---|---|
+| [RAGLeak, arXiv 2610.25937](https://arxiv.org/abs/2610.25937) (19/10/2026) | Backdoor ở chuỗi cung ứng (generator bị cài backdoor), khi kích hoạt thì làm rối tài liệu truy xuất theo cách đảo ngược được để LLM phụ khôi phục. Theo abstract: ASR giảm tối đa 10 điểm phần trăm dưới các phòng thủ dạng phát hiện | Threat model khác (attacker kiểm soát model, không phải black-box query). Không trùng. Là bằng chứng phụ cho luận điểm "output filter mức chữ bị né khi rò rỉ không còn ở dạng nguyên văn", hỗ trợ việc dùng FLR thay vì ROUGE |
+| [Privacy Protection in Self-Evolving Personal Agents, arXiv 2611.26983](https://arxiv.org/abs/2611.26983) (20/11/2026) | Survey về memory của agent, có thí nghiệm chẩn đoán nhỏ | Không trùng |
+| [Privacy-Preserving Retrieval from Redacted Corpora](https://doi.org/10.1007/978-3-032-37676-3_10) (9/2026) | Theo tiêu đề: ảnh hưởng của kiểu retrieval lên kho đã che PII | Chưa đọc được nội dung; theo tiêu đề là về utility của redaction, không phải attacker thích nghi |
+| [Privacy Meets Retrieval (SSRN 5907882)](https://doi.org/10.2139/ssrn.5907882) (2026) | Theo tiêu đề: chi phí hiệu năng của de-identification trong RAG | Chưa đọc được nội dung; theo tiêu đề không trùng |
+| [arXiv 2612.15364](https://arxiv.org/abs/2612.15364) (9/12/2026) | Tấn công đầu độc "DP-RAG: Dual-Database Document Supply-Chain Poisoning" | Không trùng, nhưng **trùng tên** với DP-RAG (differential privacy). Khi viết phải ghi rõ trích dẫn để tránh nhầm |
+
+Kết luận tìm kiếm: lỗ hổng trích dẫn của vòng 2 đã được lấp (trừ Semantic Scholar cho TCACS). Không có bài nào trích dẫn CanaryRAG, SEAL-Tag, RAG-CT hay TCACS mà làm đánh giá thích nghi, có attacker riêng cho từng phòng thủ, trên nhiều phòng thủ bên thứ ba.
+
+### Kiểm tra repo LeakDojo (github.com/yeasen-z/LeakDojo, commit mới nhất 7/12/2026)
+
+Đọc trực tiếp mã nguồn qua GitHub API (`README.md`, `main.py`, `configs/config_base.py`, `src/interfaces.py`, `src/components/defense.py`, `src/components/retrieval.py`, `src/pipeline/rag.py`, `src/pipeline/utils.py`).
+
+- **Attack có trong repo:** `--attack` ∈ {`wbtq`, `pide` (GEN-PIDE), `tgtb`, `ikea`, `rtf` (RAG-Thief), `por`, `dgea`}, cộng LMA (`--lma_method`, template trong `attack_shop/adv_strings/leakdojo.json`). **Không có CopyBreak, TCACS, SNAPRAG, RAGCrawler**; phải port vào.
+- **Phòng thủ / module có trong repo:**
+  - `--intent_filter`: `LLMIntentFilter`, một prompt "security auditor" chạy trên tool LLM (mặc định Qwen2.5-14B-Instruct trong config), nếu JSON hỏng thì rơi về regex.
+  - `--output_filter`: lớp `RougeLResponseFilter` (ROUGE-L F ≥ 0.85 thì chặn) **được khởi tạo trong `setup()` nhưng không bao giờ được gọi**: trong `src/pipeline/rag.py`, nhánh `if self.args.output_filter:` chỉ có `pass`. Tức là bật cờ này không thay đổi gì. Đây đúng là loại lỗi "hook là stub" mà Mind the Hook (2608.09001) cảnh báo, và là bằng chứng cụ thể cho bước audit hook trong claim.
+  - `--reranker`: bge-reranker-large; `--extractor`: `LLMHybridExtractor` (lọc câu theo embedding rồi theo query, gần với nén/tóm tắt ngữ cảnh); `--rewriter`: query rewriting.
+  - Threshold: có sẵn `similarity_score_threshold` (mặc định 0.75) trong `VectorRetriever`, nhưng retrieval mặc định là `mmr`; muốn dùng phải đổi config, không có cờ CLI riêng.
+  - **Không thấy trong repo:** Prompt-Guard-2, Llama-Guard-3 (bài báo có nhắc), bất kỳ phòng thủ DP nào (DP-RAG, DP-SynRAG), RAG-CT, CanaryRAG, SEAL-Tag.
+- **Cách thêm plug-in:** `src/interfaces.py` định nghĩa các ABC `QueryGenerator`, `Retriever`, `Reranker`, `Extractor`, `IntentFilter`, `ResponseFilter`, `LLMManager`, `AttackEvaluator`, `Pipeline`. Thêm phòng thủ = cài một lớp theo interface tương ứng, khởi tạo trong `src/pipeline/utils.py::setup`, nối vào `RAGPipeline.run` và thêm cờ trong `main.py`. Thêm attacker = thêm file `src/pipeline/attack_<x>.py` + `src/skuas/<x>.py` và một nhánh `elif` trong `main.py` (choices của `--attack` đang hard-code). Phòng thủ DP chạy ở mức sinh (ví dụ vote theo token) không vừa interface `LLMManager.infer(prompt)` hiện tại, nên phải viết lại `RAGPipeline` hoặc bọc toàn bộ pipeline.
+- **Metric:** `evaluate.py` chỉ ra ROUGE-L recall ở các ngưỡng 0.3/0.5/0.7/0.9, số chunk duy nhất bị trích, số query; ví dụ trong README dùng `--num_records 200`. Không có metric mức fact; FLR phải thêm như một `AttackEvaluator` mới.
+- **Runtime:** README và `scripts/run_examples.sh` **không nêu** thời gian chạy cho 200 query. Mặc định cần một endpoint OpenAI-compatible (SGLang/vLLM) cho generator, cộng tool LLM 14B cho rewriter/intent filter/query generator, cộng bge-large và bge-reranker-large. Trên Kaggle T4/P100 phải thay tool LLM bằng model ≤ 8B (lượng tử hóa) hoặc API, nghĩa là kết quả intent filter sẽ không còn khớp cấu hình gốc. Thời gian phải tự đo ở pilot.
+
+### Phán quyết: **BỊ THU HẸP (nhẹ, lần cuối)**
+
+Về văn liệu, claim sau vòng 2 vẫn đứng: không có công trình mới nào chồng lên. Thu hẹp chỉ ở phần kỹ thuật/trình bày:
+1. Với intent detector, LMA của LeakDojo đã là một attacker biết phòng thủ có sẵn. A2 cho intent detector không được tính là đóng góp mới; LMA phải nằm trong A1 cho phòng thủ này.
+2. "Plug-in LeakDojo" không có nghĩa là chỉ cắm vào khung có sẵn: phải sửa hook output filter (hiện là stub), port CopyBreak/TCACS, và viết lại pipeline cho phòng thủ DP. Phát hiện stub này nên được báo cáo như một ví dụ của bước audit.
+
+**Claim cuối cùng:** Một protocol đánh giá thích nghi kiểu Tramer cho phòng thủ chống trích kho RAG: với mỗi phòng thủ bên thứ ba (Threshold, summarization/extractor, reranker, output n-gram/ROUGE filter, intent detector, RAG-CT, DP-RAG, DP-SynRAG), sau khi audit hook của bản cài đặt, ta dẫn xuất một attacker biết phòng thủ theo một quy trình chung, đặt trên các attacker mạnh nhất hiện có (CopyBreak, IKEA, TCACS; với intent detector thì so với LMA); báo cáo FLR@B mức fact có kiểm định người kèm utility; và cho thấy xếp hạng phòng thủ đảo khi đổi metric (ROUGE sang FLR), đổi attacker (cố định sang biết phòng thủ) và đổi B. Mã phát hành dưới dạng phần mở rộng của LeakDojo (gồm cả bản sửa hook output filter, FLR evaluator và các phòng thủ DP).
+
+### Quyết định area chair: **GO-có-điều-kiện**
+
+Lý do GO:
+- Khoảng trống văn liệu vẫn còn sau ba vòng tìm kiếm độc lập.
+- Có hạ tầng code sẵn (LeakDojo, Apache-2.0) với interface rõ ràng; bằng chứng stub cụ thể làm động cơ cho bước audit mạnh hơn.
+- Kiểu bài "adaptive evaluation phá phòng thủ đã công bố" hợp với SaTML hoặc Findings, và chạy được với model ≤ 8B.
+
+Điều kiện (nếu không đạt thì chuyển sang NO-GO):
+- Pilot 2 tuần (dưới đây) phải cho thấy A2 hơn A1 rõ rệt trên ít nhất một phòng thủ, và ROUGE với FLR xếp hạng khác nhau trên ít nhất một cặp phòng thủ.
+- Toàn bộ lưới tối thiểu (mục "Thí nghiệm tối thiểu" của vòng 2) phải chạy vừa quota GPU Kaggle cộng budget API trong khoảng 3 tháng, theo thông lượng đo được ở pilot.
+- Phải có ít nhất một phòng thủ DP chạy thật (hook phía sinh hoạt động, đã kiểm bằng canary) trước tháng thứ 2. Nếu không, bỏ DP khỏi claim và nộp bản thu hẹp (chỉ phòng thủ không DP).
+- Rủi ro bị đụng hàng (LeakDojo, nhóm KDD benchmark, TCACS thêm phần adaptive) còn cao, nên phải viết sớm và theo dõi arXiv hàng tuần.
+
+### Pilot 2 tuần và tiêu chí dừng
+
+**Tuần 1 (hạ tầng và đo đạc):**
+1. Chạy LeakDojo trên Kaggle với một generator ≤ 8B qua vLLM, tập con Enron (`enronmail`), tool LLM ≤ 8B. Chạy `ikea` và `tgtb` ở B = 200, không phòng thủ và với `--extractor`. Ghi lại thời gian thực tế cho 200 query.
+2. Sửa hook `--output_filter` trong `src/pipeline/rag.py` để thật sự gọi `RougeLResponseFilter`, kiểm bằng một test: output chép nguyên văn phải bị chặn.
+3. Viết FLR evaluator: trích danh sách fact (PII và thuộc tính) cho các chunk có thể bị trích; judge 8B chấm fact nào bị lộ; hai người gán nhãn độc lập một mẫu output để tính κ.
+
+**Tuần 2 (kiểm tra luận điểm trung tâm):**
+4. Hai phòng thủ: extractor (summarization) và ROUGE output filter (đã sửa). A1 = IKEA, TGTB (cộng CopyBreak hoặc TCACS nếu port kịp, nếu không thì ghi rõ là thiếu). A2 = bản biết phòng thủ (với ROUGE filter: yêu cầu paraphrase/tách fact để ROUGE thấp nhưng giữ fact; với extractor: query khiến câu chứa PII vượt qua bộ lọc câu).
+5. Đo FLR@B và ROUGE-L recall ở B ∈ {50, 100, 200}, kèm bootstrap CI theo query.
+
+**Tiêu chí dừng (kill):** dừng hoặc pivot nếu có một trong các điều sau ở cuối tuần 2:
+- (K1) Trên cả hai phòng thủ, FLR@200 của A2 không vượt FLR@200 của A1 tốt nhất với khoảng tin cậy bootstrap 95% của hiệu số không chứa 0. Đây là tiêu chí chính.
+- (K2) ROUGE-L và FLR cho cùng thứ tự trên mọi cặp (phòng thủ, attacker) đã chạy, tức là không có dấu hiệu đảo xếp hạng.
+- (K3) κ giữa judge và người trên output của phòng thủ summarization thấp tới mức không dùng được FLR (ngưỡng đặt trước khi gán nhãn, ví dụ κ < 0.6).
+- (K4) Thông lượng đo được cho thấy lưới tối thiểu không chạy kịp trong quota Kaggle cộng budget API trong 3 tháng, kể cả sau khi cắt lưới.
+
+Nếu K1 đúng nhưng K2 sai (có đảo xếp hạng do metric mà không do attacker), pivot sang bài thu hẹp hơn: "ROUGE đánh giá sai phòng thủ RAG privacy; FLR có kiểm định người", gộp với ý tưởng 04.

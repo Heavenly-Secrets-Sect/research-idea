@@ -47,11 +47,15 @@ Trạng thái: **Đã lấp** · **Lấp một phần** · **Mở**.
 | **G6** | Kho nguồn **tiếng Việt** (và kho Anh song song cùng PII); prompt bản ngữ và trộn mã; PII chuẩn Việt Nam (CCCD, số điện thoại, địa chỉ) vượt bộ lọc kiểu tiếng Anh; né lọc bằng bỏ dấu, viết số bằng chữ; đo cả false positive và utility | Li et al. MeLLM 2026 | Trung bình (cùng nhóm tác giả đã có 2 bài năm 2026) | [06](ideas/06-vietnamese-rag-privacy.md) |
 | G7 | Retrieval khi pre-train hoặc fine-tune (RETRO, kNN-LM) | Chưa tra | — | — |
 
-## Ưu tiên (cập nhật sau v2)
+## Kết luận sau 3 vòng kiểm chứng (2026-12-23)
 
-| Paper | Gồm idea | Novelty còn lại | Chi phí | Ràng buộc | Gợi ý |
-|---|---|---|---|---|---|
-| **P-A: MCP privacy** | 01 + 02 | Trung bình, hẹp | Trung bình (testbed tự dựng, mô hình ≤ 8B) | Cần làm nhanh vì đụng hàng | Hướng chính nếu nhóm đi được nhanh |
-| **P-B: Tiếng Việt** | 06 | Trung bình–cao cho cộng đồng Việt | Thấp (PII tổng hợp, mô hình ≤ 8B, Kaggle chạy được) | Phải tự viết bộ sinh CCCD; ViMedAQA và ViHealthQA chưa có license | **Làm trước**: khả thi nhất, lợi thế bản ngữ |
-| **P-C: Defense-aware + metric** | 04 + 05 | Trung bình | Trung bình | Dựng trên code LeakDojo (Apache-2.0) | Làm sau P-B, dùng chung metric |
-| **P-D: RQ2 quy mô** | 03 | Thấp–trung bình (replication có mở rộng) | Thấp | Repo gốc không có code RQ2, phải dựng lại | Workshop hoặc track reproducibility |
+Quy trình: mỗi vòng, một agent mới đóng vai phản biện, mặc định là claim đã có người làm và cố tìm ra bài đó. Agent tra thêm các bài trích dẫn bài gần nhất (qua Semantic Scholar và OpenAlex), và đọc arXiv tới tháng 12/2026. Ứng viên dừng khi phát biểu không đổi qua một vòng, hoặc khi đã hết vòng 3. Chi tiết nằm ở các mục `Vòng kiểm chứng 1–3` trong file idea dẫn đầu của từng ứng viên.
+
+| Paper | File dẫn | V1 | V2 | V3 | Quyết định | Claim cuối (tóm tắt) | Pilot 2 tuần: dừng nếu |
+|---|---|---|---|---|---|---|---|
+| **P-B Tiếng Việt** | [06](ideas/06-vietnamese-rag-privacy.md) | Thu hẹp | **Ổn định** | — | **GO** (ưu tiên 1) | RAG với kho nguồn tiếng Việt. Câu tấn công bản ngữ, không dấu hoặc trộn Việt–Anh có khiến generator *viết lại* PII để vượt các bộ lọc mạnh nhất không | Generator không viết lại PII, hoặc bộ lọc mạnh nhất vẫn bắt được |
+| **P-C Phòng thủ** | [05](ideas/05-adaptive-attack-defense-budget.md) | Thu hẹp | Thu hẹp nhẹ | Thu hẹp nhẹ | GO có điều kiện | Giao thức đánh giá thích nghi kiểu Tramèr: mỗi phòng thủ có attacker riêng; đo FLR@B (có đối chiếu với người) kèm utility; thứ hạng phòng thủ đổi chỗ; mở rộng LeakDojo, kiểm tra hook phòng thủ trước | Attacker biết phòng thủ không vượt attacker cố định tốt nhất (FLR@200, CI 95%) trên cả hai phòng thủ |
+| **P-D Memorization** | [03](ideas/03-rq2-revisited-open-corpus.md) | Thu hẹp | Thu hẹp | Thu hẹp nhẹ | GO có điều kiện | Lần chạy đầu tiên của audit context có đối chứng placebo, trên Hubble-1B (membership nhân quả, 0–256×) và Pythia, kèm tính tổng rò rỉ. Ước tính khoảng 10–16 GPU-giờ ở fp16, chưa đo | Quá ít mẫu 64×/256× trích được; fp16 bị overflow và fp32 vượt quota; bị người khác làm trước |
+| **P-A MCP** | [02](ideas/02-mcp-cross-server-bleed.md) | Thu hẹp | Thu hẹp | Thu hẹp | GO có điều kiện (workshop) | Không có attacker, giữ cố định tổng số tool: tổ hợp server được bật có làm đổi lượng PII rò ra trên tác vụ không cần chuyển dữ liệu không; ArguShield, ToolMinimize, FLOWSEAL có giữ hiệu quả với từng tổ hợp không. Cần đọc toàn văn 2601.17549 | Rò rỉ gần 0; chênh lệch dưới ngưỡng đặt trước; hiệu ứng chỉ do lỗi gọi tool |
+
+Ghi chú: idea 01 đã gộp vào 02, idea 04 gộp vào 05. G7 chưa được kiểm chứng.

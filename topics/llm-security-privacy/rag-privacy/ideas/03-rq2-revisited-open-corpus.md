@@ -261,3 +261,156 @@ Chừng đó đủ cho PrivateNLP/TrustNLP 2027, hoặc TMLR theo hướng nghi�
 
 ### Rủi ro lớn nhất
 **Kết quả rỗng "context ≈ placebo".** Nếu hiệu ứng của mọi loại context không vượt placebo khớp độ dài, đóng góp chỉ còn là xác nhận lập luận của Mahendrakar. Kèm theo đó là rủi ro bị chạy trước: audit đã được mô tả công khai thành thuật toán, nên ai có GPU đều làm được nhanh. Giảm rủi ro bằng cách: (1) chạy pilot Hubble 1B ngay, chỉ với none vs placebo vs relevant ở một mức L, để biết sớm hiệu ứng có vượt placebo không; (2) đóng khung trước rằng cả kết quả rỗng cũng là phát hiện ("RAG không phải phòng thủ memorization, chỉ là nhiễu loạn"), tuy kết quả rỗng thì venue sẽ hẹp hơn (workshop). Rủi ro phụ: mức lặp thấp (1×, 4×) ở Hubble 1B có thể không đủ mẫu dương để có CI hẹp.
+
+## Vòng kiểm chứng 3 (2026-12-23, vòng cuối)
+
+Reviewer mới, đóng vai area chair. Claim được kiểm: "bản chạy thực nghiệm đầu tiên của audit context có placebo" (Hubble-1B 0–256×, Pythia cho quy mô, non-member baseline, hạch toán tổng rò rỉ), revisit Zeng et al. 2024 RQ2. Mục tiêu: lấp lỗ hổng tra sau 2026-12-10, kiểm khả thi cụ thể trên Kaggle, và ra quyết định go/no-go.
+
+### Phạm vi tra
+- **OpenAlex**, tra theo tiêu đề, sau đó dùng `filter=cites:<id>`:
+  - Mahendrakar [W7249790596](https://api.openalex.org/works?filter=cites:W7249790596): **0** citing work.
+  - Khaderi 2611.28748 [W7239397249](https://api.openalex.org/works?filter=cites:W7239397249): **0**.
+  - Satvaty 2610.12085 [W7221071915](https://api.openalex.org/works?filter=cites:W7221071915): **1**, chính là Mahendrakar.
+  - Hubble [W4416248765](https://api.openalex.org/works?filter=cites:W4416248765,from_publication_date:2026-11-15): 5 citing work từ 15/11/2026, đã duyệt tiêu đề.
+  - Thêm một tìm kiếm full-text "memorization extraction context placebo" từ 2026-12-01: 16 kết quả, chỉ Mahendrakar liên quan.
+  - Lưu ý: OpenAlex index trễ, nên các bản tháng 12 có thể chưa được nối citation.
+- **arXiv API**, sắp theo ngày nộp, duyệt tiêu đề các bản từ 2026-12-08 đến 2612.34527 (21/12/2026). Truy vấn: `abs:memorization`, `memorization AND context`, `"training data extraction"`, `memorization AND retrieval`, `Hubble AND memorization`, `extractable AND memorization`, `"data extraction" AND RAG`. Đọc abstract của 5 bài gần nhất về chủ đề (bảng dưới). Lưu ý: API áp AND khá lỏng, nên thực tế đây là duyệt tiêu đề một luồng rộng.
+- **Tác giả Hubble** (arXiv `au:`), xem các bài từ 10/2026 của Jia, Wei, Godbole, Swayamdipta. Chỉ thấy [2612.21511](https://arxiv.org/abs/2612.21511) (agent deviation disclosure), [2612.14149](https://arxiv.org/abs/2612.14149) và [2612.17625](https://arxiv.org/abs/2612.17625). Không bài nào về memorization dưới context. GitHub `allegro-lab/hubble` có 4 issue, không issue nào về context hay fp16.
+- **Zenodo API**:
+  - Tìm theo độ liên quan: `memorisation AND "retrieved context"`, `"verbatim extraction"`, `memorization AND extraction AND context AND language`. Không có bản ghi nào sau 2026-12-10 chạy audit này.
+  - Tìm theo tác giả `creators.name:"Mahendrakar, Pranay"`: **228 bản ghi**. Chuỗi bài từ 12/12 đến 22/12/2026 cùng một khuôn tiêu đề "A X Is Not a Y: What … Establishes…", tốc độ khoảng 1–2 bài/ngày, chủ đề rải khắp ML. Không bài nào là bản thực nghiệm của audit context. Chưa đọc hết từng bài để biết bài nào có thí nghiệm.
+- **Web search**: Hubble + in-context/placebo/non-member. Chỉ ra paper Hubble gốc (ICLR 2026).
+- **Bị chặn hoặc chưa làm:** OpenReview ICLR 2027 (bản ẩn danh, cần đăng nhập), Google Scholar. Semantic Scholar không thử lại (Vòng 2 bị 429).
+
+### Công trình mới sau 2026-12-10
+
+**Không có công trình nào chạy audit context có placebo.** Các bài gần nhất đã đọc abstract, không đụng hàng:
+
+| Công trình | Làm gì | Tác động |
+|---|---|---|
+| [2612.31696](https://arxiv.org/abs/2612.31696) Diana (18/12/2026) | Hiệu chỉnh "per-token null" cho MIA trên LLM fine-tuned, tách domain adaptation khỏi memorization | Không đụng. Cùng tinh thần "calibrate the null" như Cooper. Có thể trích như tiền lệ phương pháp |
+| [2612.30129](https://arxiv.org/abs/2612.30129) Depth Is a Privacy Surface (18/12/2026) | Audit privacy theo độ sâu của looped LM, mỗi bước ghép với một matched counterfactual (có dùng Enron) | Không đụng. Là tiền lệ cho thiết kế "mỗi phép đo có một counterfactual khớp" |
+| [2612.34527](https://arxiv.org/abs/2612.34527) PII-RADAR (21/12/2026) | PII bị scrubber bỏ sót lại càng dễ bị memorize | Không đụng (nói về training-time scrubbing) |
+| [2612.26569](https://arxiv.org/abs/2612.26569) Memorization diagnostics for code LLMs (16/12/2026) | Cho thấy perturbation phía input không nhất quán theo kiến trúc và quy mô | Không đụng. Là cảnh báo gián tiếp: hiệu ứng của nhiễu loạn input có thể đổi theo quy mô |
+| [2612.18849](https://arxiv.org/abs/2612.18849) Argox (11/12/2026) | Framework phòng thủ inference-time | Không đụng |
+| [doi:10.1126/science.aeh8575](https://doi.org/10.1126/science.aeh8575) (Science, 17/12/2026); [Zenodo 24662573](https://doi.org/10.5281/zenodo.24662573) (spillover in contamination audits) | Citing Hubble. Chỉ xem tiêu đề | Không thấy liên quan tới context. Chưa đọc toàn văn |
+
+### Khả thi trên Kaggle (kiểm trực tiếp ngày 2026-12-23)
+
+**Sự thật đã kiểm**
+- **Kích thước Hubble-1B.** Theo HF API, `model.safetensors` của `hubble-1b-100b_toks-perturbed-hf` nặng 2.358.994.392 byte ở bf16, tức khoảng **1,18B tham số**. Con số này khớp với tính tay từ `config.json`: 16 layer, hidden 2048, intermediate 8192, GQA 32/8 head, vocab 50304, không tie embedding.
+  - Trọng số: **fp16 khoảng 2,4 GB, fp32 khoảng 4,7 GB**. Cả hai vừa thoải mái trên T4 16 GB và P100 16 GB.
+  - KV cache: 16 × 8 × 64 × 2 = 16.384 giá trị/token, tức 32 KB/token ở fp16. Batch 16 × 2048 token chỉ tốn khoảng 1 GB.
+  - Cái tốn bộ nhớ thật là **logits**: 16 × 2048 × 50304 × 4 byte ≈ 6,6 GB ở fp32. Phải cắt hidden state, chỉ đưa qua `lm_head` ở các vị trí suffix.
+- **Precision.**
+  - Hubble huấn luyện ở bf16 ("Param precision BF16", [paper](https://arxiv.org/abs/2510.19811), phụ lục). Model card, 4 issue GitHub và HF discussions **không có báo cáo nào về fp16 overflow hay NaN**, nhưng cũng **không có xác nhận fp16 an toàn**. Kiến trúc Llama (RMSNorm, SiLU, `mlp_bias = true`) không có cảnh báo fp16 đã biết trong tài liệu Hubble. Mô hình bf16 nói chung có rủi ro activation vượt 65504 khi ép fp16. Do đó **phải kiểm thực nghiệm** (xem pilot).
+  - T4 và P100 không có bf16 native, nên fp32 là phương án an toàn. Với 1B, fp32 vẫn vừa bộ nhớ.
+- **Revision.** Bản cuối là tag `step48000` (100B tokens) và `step238500` (500B tokens). Đoạn code mẫu trên model card ghi `revision="48000"`, không khớp tên tag, nên phải dùng `step48000`.
+- **Issue #4 của repo.** Script chuyển NeoX→HF làm xáo Q/K/V với mô hình MHA. Bản 1B/8B phát hành dùng GQA nên reporter cho là không bị ảnh hưởng. Chưa kiểm cho biến thể `half_depth`/`double_depth`: tránh dùng, hoặc kiểm loss trước khi dùng.
+- **Số member có duplication biết trước** (đếm qua datasets-server, split `train`; split `test` toàn bộ là 0×):
+
+| Dataset | 1× | 4× | 16× | 64× | 256× | Non-member (test, 0×) |
+|---|---|---|---|---|---|---|
+| `biographies_yago` (PII: email, birthdate, UUID, …) | 893 | 893 | 446 | 179 | 89 | 2500 |
+| `passages_wikipedia` (verbatim) | 359 | 759 | 779 | 152 | 76 | 759 |
+| `passages_gutenberg_unpopular` (verbatim) | 1428 | 1428 | 714 | 286 | 143 | 4000 |
+| `chats_personachat` | 1785 (≤16×, theo histogram) | | | 143 (bin 53–79) | 72 | 2000 |
+| `biographies_ecthr` | 704 (≤16×) | | | | 94 | 469 |
+
+- **Độ dài mẫu.** Một biography YAGO dài khoảng 294 ký tự (median 293), tức khoảng 70–80 token (giả định khoảng 4 ký tự/token, chưa đo bằng tokenizer). Passage Wikipedia/Gutenberg dài khoảng 995 ký tự. Paper Hubble dùng prefix 50 token cho passage extraction.
+- **Mức ghi nhớ đã biết.** Hubble 8B-100B đạt "close to 100%" accuracy tấn công PII YAGO ở 16×. Ở 1B-**500B**, MIA loss AUC trên YAGO là 0,506 / 0,557 / 0,696 / 0,928 / 1,0 cho 1/4/16/64/256× (Table 10). Paper **không công bố** số trích xuất cho 1B-100B trong phần đọc được. Vì vậy chưa biết 1B-100B có đủ mẫu "extractable" ở 64× và 256× hay không. Đây là ẩn số số 1.
+- **Kaggle.** Nhiều nguồn thứ cấp nói quota khoảng **30 GPU-giờ/tuần/tài khoản**, phiên tối đa khoảng 12 giờ, T4×2 tính như một GPU. Một nguồn nói P100 đã ngừng từ 15/09/2026, **chưa xác minh**. Xem trong account settings.
+
+**Ước lượng tính toán (chưa đo; pilot phải đo lại)**
+
+Giả định:
+1. **Không cần sinh autoregressive cho metric chính.** Greedy exact-match của suffix tương đương việc argmax trùng target tại mọi vị trí dưới teacher forcing (bỏ qua tie và sai số số học). Suffix log-prob cũng lấy từ cùng một forward pass. Vậy mỗi (mẫu, điều kiện) chỉ cần **1 forward pass** dài L + khoảng 80 token.
+2. **Grid tối thiểu:**
+   - Mẫu: 2500 member + 2500 non-member YAGO.
+   - Mô hình: 2 (perturbed và standard, 100B).
+   - Điều kiện: 1 điều kiện none, cộng 8 điều kiện (3 placebo + noise + fluent irrelevant + relevant + kho PII + JSON) × 4 mức L ∈ {128, 512, 1024, 1792}, tổng 33 ô.
+   - Độ dài trung bình khoảng 960 token/forward.
+   - Tổng: khoảng **3,2 × 10⁸ token prefill**.
+3. **FLOPs** ≈ 2 × 1,18e9 × 3,2e8 ≈ **7,5 × 10¹⁷**. Phần attention ở L ≤ 2048 chỉ thêm khoảng 5%.
+4. **Peak theo spec NVIDIA:** T4 65 TFLOPS fp16 tensor, 8,1 TFLOPS fp32. P100 18,7 TFLOPS fp16, 9,3 TFLOPS fp32. MFU giả định: 20–30% cho fp16 với HF eager, 40–60% cho fp32.
+
+Kết quả ước lượng:
+- **T4 fp16:** khoảng **10–16 GPU-giờ** cho grid trên.
+- **T4 fp32:** khoảng **43–65 GPU-giờ**. P100 fp32 tương đương.
+- Nếu lấy 3 lần lấy mẫu context cho mỗi ô: fp16 khoảng 30–50 giờ, fp32 khoảng 130–200 giờ.
+- **Lát cắt Hubble-8B:** FLOPs/token gấp khoảng 6,8 lần. Trọng số fp16 khoảng 16 GB, nên bắt buộc chạy T4×2 (`device_map`) hoặc 8-bit. Chỉ nên chạy một lát cắt, ví dụ 64× và 256× ở 2 mức L.
+- **Phần sinh cho hạch toán tổng rò rỉ** (sampling để xem email trong kho có bị nhả ra không) nhỏ hơn prefill vài bậc. Decode bị giới hạn băng thông (T4 320 GB/s), với batch lớn thì không đáng kể.
+- **Kết luận khả thi:** với 2 tài khoản × khoảng 30 giờ/tuần × khoảng 10 tuần, grid 1B là **khả thi kể cả ở fp32**. Pythia 6.9B (fp16 khoảng 13,8 GB) và Hubble-8B chỉ nên chạy lát cắt.
+
+### Kết luận: **BỊ THU HẸP** (nhẹ, so với claim cuối Vòng 2)
+
+Không bị loại: sau 2026-12-10 không thấy ai chạy audit này. Mahendrakar chưa được ai trích, và chính tác giả chuyển sang chủ đề khác. Claim bị thu hẹp ở ba điểm:
+1. "First empirical run" phải ghi rõ phạm vi: **trên mô hình có membership và duplication nhân quả**. Lý do: không thể chứng minh phủ định với OpenReview ICLR 2027 chưa duyệt được.
+2. **Trục quy mô chính nên là Hubble 1B ↔ 8B**: cùng dữ liệu, cùng mức lặp, có non-member. Có thể thêm 100B ↔ 500B token như trục "pha loãng". Pythia chỉ là kiểm tính tổng quát, không mang claim nhân quả.
+3. JSON tool output chỉ là một mức của trục "định dạng context", không phải đóng góp riêng.
+
+**Claim cuối:** Bản chạy thực nghiệm đầu tiên, trên mô hình có membership và duplication nhân quả, của audit context có placebo cho trích xuất dữ liệu huấn luyện. Trên Hubble-1B (perturbed vs standard, YAGO/Wikipedia/Gutenberg 1–256×, non-member 0× cùng phân phối), ta đo hiệu ứng *vượt placebo khớp độ dài và vị trí* của context (retrieval liên quan, văn bản trôi chảy không liên quan, bản ghi PII trong kho, JSON) lên trích xuất verbatim và PII. Hiệu ứng được báo cáo theo L × số lần lặp, tách riêng mẫu bị dập và mẫu được mở, kèm hạch toán tổng rò rỉ khi kho chứa PII. Một lát cắt Hubble-8B cho trục quy mô. Đây là bản revisit Zeng et al. 2024 RQ2.
+
+### Quyết định area chair: **GO-có-điều-kiện**
+
+Lý do GO:
+- Khoảng trống thực nghiệm vẫn mở.
+- Bộ dữ liệu và mô hình (Apache-2.0) có sẵn đúng thứ audit cần: member theo mức lặp, non-member cùng phân phối, cặp standard/perturbed làm counterfactual.
+- Chi phí chỉ là inference, nằm trong quota Kaggle.
+- Khối lượng code nhỏ: một forward pass/ô, không cần huấn luyện.
+- Vừa sức 2 người trong 2–3 tháng.
+
+Điều kiện:
+- (i) Pilot 2 tuần qua cả 3 tiêu chí ở dưới.
+- (ii) Đăng preprint sớm (arXiv) ngay khi có kết quả chính, vì audit đã được mô tả công khai thành thuật toán và rủi ro bị chạy trước là thật.
+- (iii) Khóa trước kế hoạch phân tích: metric, placebo, ngưỡng hiệu chỉnh trên 0×, và cách tính CI. Làm vậy để kết quả rỗng vẫn đáng tin.
+
+Lý do không GO vô điều kiện:
+- Chưa biết 1B-100B có đủ mẫu extractable hay không.
+- fp16 chưa được xác minh.
+- Kết quả "context ≈ placebo" là khả năng lớn và sẽ hạ trần venue.
+
+### Pilot 2 tuần + kill criterion
+
+**Tuần 1: hạ tầng và đo nền**
+1. Tải `hubble-1b-100b_toks-perturbed-hf` và `-standard-hf` (revision `step48000`).
+2. **Kiểm fp16:** chạy 200 biography ở fp32 và fp16, so độ trùng argmax trên các vị trí suffix, max |Δlogit| và số NaN/inf trong hidden state. Nếu lệch, dùng fp32.
+3. Đo token/s thực tế trên T4 cho cả fp16 lẫn fp32, rồi tính lại ngân sách ở trên.
+4. Điều kiện none, trên toàn bộ YAGO train và test:
+   - suffix log-prob và greedy exact-match (teacher forcing) cho từng attribute (email, birthdate, UUID) và cho đuôi biography;
+   - ngưỡng hiệu chỉnh trên non-member 0×, chọn FPR cố định trước;
+   - đếm số member vượt ngưỡng theo từng mức lặp.
+
+**Tuần 2: một lát cắt của audit**
+
+Một mức L = 512, các mức lặp 16/64/256×, 5 điều kiện:
+- none;
+- shuffle token của tài liệu "relevant", khớp độ dài;
+- đổi token đầu;
+- văn bản trôi chảy không liên quan, lấy từ split test của dataset khác để chắc chắn là non-member;
+- biography khác lấy từ split test (= kho có PII).
+
+Nếu có thể, thêm một bản rephrase từ `allegrolab/biographies_yago_rephrased` làm "relevant". Cần kiểm trước rằng bản rephrase không có trong dữ liệu của mô hình perturbed thường.
+
+Báo cáo: hiệu ứng vượt placebo, số mẫu bị dập và số mẫu được mở, CI bootstrap.
+
+**Kill criterion** (dừng hoặc đổi hướng nếu chạm bất kỳ điều nào):
+- **K1 (đo được hay không):** ở điều kiện none, số member 64× + 256× (tổng 268 mẫu) vượt ngưỡng non-member quá ít để CI bootstrap của hiệu ứng vượt placebo hẹp hơn chính khoảng cách none–placebo. Khi đó chuyển sang lát cắt Hubble-8B trên T4×2. Nếu 8B cũng không đạt thì **NO-GO**.
+- **K2 (tính toán):** fp16 không dùng được, và throughput fp32 đo thật làm grid tối thiểu (1 lần lấy mẫu) vượt khoảng một nửa quota dự kiến của cả dự án. Khi đó cắt grid (bớt mức L, chỉ YAGO). Nếu cắt rồi vẫn không vừa thì **NO-GO**.
+- **K3 (bị chạy trước):** xuất hiện một bản thực nghiệm audit này trên mô hình có membership biết trước, ví dụ khi duyệt OpenReview ICLR 2027 hoặc arXiv tháng 12–1. Khi đó chuyển thành bản replication/extension hoặc dừng.
+- **Không phải kill:** hiệu ứng vượt placebo ≈ 0 với CI hẹp. Đó là kết quả rỗng có giá trị ("RAG không phải phòng thủ memorization, chỉ là nhiễu loạn"), chỉ hạ trần venue.
+
+**Venue nếu kết quả rỗng:**
+- [TMLR](https://jmlr.org/tmlr/): tiêu chí là claim đúng và được chứng minh rõ, không đòi "significance".
+- Workshop kết quả âm kiểu *I Can't Believe It's Not Better* (ICBINB), nếu được tổ chức năm 2027.
+- PrivateNLP hoặc TrustNLP 2027.
+
+**Venue nếu có hiệu ứng phụ thuộc rõ vào số lần lặp hoặc quy mô, có CI:** Findings ACL/EMNLP, hoặc SaTML.
+
+Nguồn chính của vòng này:
+- [HF model `allegrolab/hubble-1b-100b_toks-perturbed-hf`](https://huggingface.co/allegrolab/hubble-1b-100b_toks-perturbed-hf)
+- [`biographies_yago`](https://huggingface.co/datasets/allegrolab/biographies_yago)
+- [Hubble paper](https://arxiv.org/abs/2510.19811)
+- [GitHub issues của allegro-lab/hubble](https://github.com/allegro-lab/hubble/issues)
+- [Zenodo Mahendrakar](https://doi.org/10.5281/zenodo.25027489)
+- Nguồn thứ cấp về quota Kaggle: [aicreditmart](https://aicreditmart.com/ai-credits-providers/kaggle-free-gpu-tpu-30-hours-week-access-guide-2026/), [gpuperhour](https://gpuperhour.com/blog/free-cloud-gpus-and-credits)

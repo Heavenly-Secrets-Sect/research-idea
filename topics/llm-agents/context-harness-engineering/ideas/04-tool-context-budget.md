@@ -189,3 +189,65 @@ Người kiểm tra mới, độc lập với vòng 1. Tra cứu trước, chỉ
 ### Việc cần làm ngay
 - [ ] Đọc `project_report.pdf` của count-or-confusability để xác nhận chính xác các điều kiện padding và mô hình, và xem có điều kiện cùng tổng token hay không.
 - [ ] Đọc toàn văn Tool-Prune 2612.12523 và Beyond Plain MCP 2611.19123 để chắc chắn không có deferred do mô hình tự gọi search trên mô hình mở.
+
+## Vòng kiểm chứng 3 (2026-12-23, vòng cuối)
+
+Người kiểm tra mới. Tra cứu trước, chỉ đọc phần vòng 2 của file này để tránh báo trùng.
+
+### Phạm vi đã tra
+- **Repo count-or-confusability:** liệt kê thư mục qua GitHub API, tải `project_report.pdf` và đọc toàn văn bằng `pdftotext` (khoảng 860 dòng: phần giới thiệu, thiết kế, mô hình, bảng thí nghiệm, limitations, future work, phụ lục prompt).
+- **OpenAlex API (không cần key):** tìm ID của LongFuncEval (W4417092559) và RAG-MCP (W4415247744), rồi lọc `cites:` từ 2026-01-01. Có 37 bài trích LongFuncEval và 87 bài trích RAG-MCP (từ 2026). Đã lọc theo tiêu đề rồi lấy abstract qua arXiv API cho khoảng 15 bài khả nghi.
+- **Đã đọc phần phương pháp (HTML, qua agent đọc trang):** 2610.18522, 2612.22756, 2606.15508, 2610.14334. **Chỉ đọc abstract:** 2610.41905, 2606.17519, 2606.16591, 2612.13801, 2608.14943, 2612.08227, 2605.10787, 2605.00334, 2609.00006, 2605.26165, 2609.22218.
+- **Web search (khoảng 9 lần):** "tool search"/deferred loading trên mô hình mở; progressive disclosure/lazy loading; τ/τ²-bench với toolset lớn; ToolRet; "Selection over Injection"; `defer_loading` với Qwen/Llama; OpenReview ICLR 2027.
+- **Bị chặn hoặc chưa tra:** OpenReview ICLR 2027 không tìm được qua search engine (chưa duyệt trực tiếp OpenReview). Bài "Selection over Injection" (ICAIR 2026, DOI 10.34190/icair.7.1.5574) chỉ thấy trong OpenAlex, không tìm được toàn văn. Danh sách citing của OpenAlex có thể chưa đủ (bài tháng 12 có độ trễ). Không duyệt listing arXiv theo ngày. Không đọc mã nguồn τ²-bench.
+
+### Kết quả đọc `project_report.pdf` (count-or-confusability)
+[PDF](https://github.com/Nishaant-Soni/count-or-confusability/blob/main/project_report.pdf), Soni, Bane, Sharma (Northeastern), dạng project report môn học, không peer-review.
+- **Deferred/search tool: không có.** Năm phương pháp chọn gồm: random, full list, retriever top-1, retrieve-then-select (BM25/dense, k ∈ {3, 5, 10}) và oracle shortlist. Không có điều kiện mô hình tự gọi search.
+- **Tham số: không có.** Tác giả viết rõ "We isolate the first step, choosing the tool, and leave argument filling out of scope." Prompt là danh sách `name: description` dạng văn bản, mô hình trả về `{"tool": "<name>"}`. Không dùng native function calling, và tác giả tự liệt kê việc so với native function calling là future work.
+- **Mô hình: không có mô hình mở dense 4–32B.** Gồm Qwen3.8 Flash (API, không công bố kích thước) và Nemotron 3 Nano 30B-A3B / Super 120B-A12B / Ultra 550B-A55B (MoE), tất cả gọi qua OpenRouter. Tổng chi phí báo cáo khoảng vài USD.
+- **Độ dài:** điều kiện padding (N=20 được đệm Wikipedia bằng độ dài N=150) và ablation bốn kiểu mô tả (terse, original, contrastive, examples) ở N ∈ {20, 100}, chỉ chạy trên Qwen. **Không có** điều kiện cùng tổng token bằng cách đổi cặp (N, độ dài mô tả).
+- **Kết luận chính:** số tool trội hơn tool nhiễu gần nghĩa chọn theo embedding (với Nemotron; Qwen chưa kết luận được). Hiệu ứng số tool phần lớn không do độ dài prompt và nặng hơn ở mô hình nhỏ. Shortlist giúp mô hình yếu nhưng có thể hại mô hình mạnh vì bị chặn bởi recall của retriever. Retrieval không phục hồi được phần tổn thất do tool nhiễu.
+- **Hệ quả cho claim:** claim **không chết**. Ba trụ còn lại (deferred, tham số, mô hình mở 4–32B) đều nằm ngoài phạm vi report. Nhưng report đã có sẵn một phát hiện mà decision rule của ta phải tái lập hoặc bác bỏ: "shortlist giúp mô hình yếu, hại mô hình mạnh khi recall < độ chính xác full list". Đây là một dạng điểm hòa vốn eager và top-k, nên phải trích dẫn.
+
+### Công trình mới (chưa có trong danh sách đã biết)
+
+| Công trình | Đã làm | Ảnh hưởng tới claim |
+|---|---|---|
+| [*Lost in Implicit Routing*, arXiv 2610.18522](https://arxiv.org/abs/2610.18522) (đọc phương pháp) | SkillsBench với 0 đến 10.000 skill nhiễu. Executor thấy metadata của mọi skill và **tự quyết định có mở skill hay không** (on-demand), so với LLM preselection, embedding RAG top-5 và hybrid. Recall skill được nạp giảm mạnh và tỷ lệ không nạp gì tăng mạnh khi thêm skill nhiễu, trong khi preselection giữ recall. Mô hình mở cỡ lớn (GLM-5, Kimi K2.5, MiniMax M2.5) cộng ba mô hình đóng. Không chấm tham số, không kiểm soát độ tương đồng | **Gần nhất với phần deferred.** Đây là bằng chứng trực tiếp rằng "mô hình tự nạp" thua "pre-retrieval" ở quy mô lớn, nhưng cho skill (văn bản hướng dẫn), không phải tool schema có tham số, trên mô hình lớn, và executor vẫn thấy toàn bộ mô tả (khác với deferred chỉ có tên + search). Hướng kết quả của ta trở nên **dự đoán được**, và phải trích dẫn như một giả thuyết cạnh tranh |
+| [ToolMenuBench, arXiv 2606.15508](https://arxiv.org/abs/2606.15508) (đọc phương pháp) | Registry 25/100/250 tool, sáu kiểu tool nhiễu (semantic, near-duplicate, schema-compatible wrong, ...), so all-tools với lọc keyword top-k, state-aware và causal filtering, đo token. Bảy backend, mô hình mở duy nhất là GPT-OSS-120B | Có số tool × kiểu nhiễu × chiến lược lọc, nhưng không có deferred, không có embedding top-k ở thí nghiệm chính, không có mô hình 4–32B, không chấm tham số |
+| [*Active Tool Discovery and Retrieval* (ToolDerive), arXiv 2612.22756](https://arxiv.org/abs/2612.22756) (đọc phương pháp; vòng 2 mới đọc abstract) | Agent chủ động tìm tool theo phụ thuộc thực thi, so với MCP-Zero và BRIA. Phát hiện LLM khi được tự quyết hiếm khi tìm đúng capability còn thiếu | Bằng chứng thêm rằng "mô hình tự search" là điểm yếu. Chỉ mô hình đóng, không có điều kiện chỉ-tên, không có eager |
+| [*Which Metadata Matters*, arXiv 2610.14334](https://arxiv.org/abs/2610.14334) (đọc phương pháp; vòng 2 mới đọc abstract) | Can thiệp từng yếu tố metadata MCP (tên, mô tả, parameter schema) với 2/3/5 ứng viên. Parameter schema là yếu tố làm đổi lựa chọn mạnh nhất | Liên quan cơ chế: deferred **giấu schema** lúc chọn, nên có thể mất tín hiệu này. Là một giả thuyết cơ chế đáng kiểm tra; không đụng claim |
+| [*Scaling Enterprise Agent Routing*, arXiv 2606.17519](https://arxiv.org/abs/2606.17519) (abstract) | 584 tool doanh nghiệp, 10 đến 110 agent, tách retrieval gap và confusion gap bằng oracle; embedding shortlisting phục hồi được một phần. Ba mô hình frontier | Cùng loại phân rã oracle như count-or-confusability; không deferred, không mô hình mở |
+| [*Completeness and Cost of Retrieval Structures*, arXiv 2610.41905](https://arxiv.org/abs/2610.41905) (abstract) | Đo completeness@k cho tác vụ nhiều tool (AppWorld, MCP-Bench, ToolRet); recall toàn bộ tập tool cần thiết thấp với retriever thường | Cảnh báo: nếu lát nhiều bước của ta cần nhiều tool, top-k sẽ thua vì thiếu tool, không vì số lựa chọn. Phải tách khi phân tích |
+| [Toollery, arXiv 2609.22218](https://arxiv.org/abs/2609.22218) (abstract), EMNLP 2026 Industry | Nén ứng viên bằng query expansion, top-10, có BFCL-V4 (hơn 440 tool) đo AST accuracy | Thêm một baseline pre-retrieval có tham số; không deferred |
+| [Tool-Schema Compression, arXiv 2605.26165](https://arxiv.org/abs/2605.26165) (abstract) | 14 mô hình cục bộ 1.5B–32B, 28 tool, ngân sách context 8K/16K/32K, nén schema | Trục khác (nén schema). Hữu ích làm baseline "eager nén", có mô hình mở đúng tầm |
+| [ToolRet, arXiv 2503.01763](https://arxiv.org/abs/2503.01763) (abstract), Findings ACL 2025 | Benchmark retrieval 43k tool; retriever IR thường yếu, pass rate giảm khi thay tập tool chuẩn bằng tập retrieve | Hỗ trợ giả định "recall của search là nút thắt". Có thể dùng làm nguồn query cho search tool |
+| Chỉ snippet: [Skill Blocks 2608.14943](https://arxiv.org/abs/2608.14943), [MiniMax Code 2612.13801](https://arxiv.org/abs/2612.13801), [Harness Engineering 2609.00006](https://arxiv.org/abs/2609.00006), [Hermes Agent tool search docs](https://hermes-agent.nousresearch.com/docs/user-guide/features/tool-search), [Gemini tool retrieval / `defer_loading`](https://www.i-scoop.eu/gemini-tool-retrieval/) | Skill loading (không tool); tool_search BM25 phía client trên checkpoint nội bộ; khảo sát mã nguồn cho thấy deferred loading là pattern phổ biến; tài liệu Hermes ghi nhận khi không có danh sách tên thì mô hình dùng tool có sẵn thay thế hoặc nói capability không tồn tại; Gemini thêm `defer_loading` (11/2026) | Xác nhận câu hỏi đúng lúc (cả ba nhà cung cấp lớn và nhiều harness mở đều có deferred). Không có đánh giá có kiểm soát trên mô hình mở 4–32B |
+
+τ/τ²-bench: không thấy biến thể nào có toolset lớn hoặc chế độ tool nhiễu (τ-bench chỉ khoảng 13–15 API mỗi domain). Gecko 2602.19218 chỉ sinh tool mô phỏng, không phải trục số tool. Không thấy bài nào trên OpenReview ICLR 2027 về chủ đề này (qua search engine).
+
+### Phán quyết: **BỊ THU HẸP** (ổn định sau thu hẹp)
+
+Report count-or-confusability không giết claim, vì nó không có deferred, không có tham số, không có mô hình mở 4–32B. Nhưng 2610.18522 cho thấy cơ chế "mô hình tự nạp theo yêu cầu" sụp ở quy mô lớn (với skill, mô hình lớn), cùng với ToolDerive 2612.22756 và Workday. Vì vậy câu hỏi "deferred có thắng không" đã có **giả thuyết mặc định là không, ở N lớn**. Đóng góp chỉ còn đứng được nếu nó là **điểm hòa vốn định lượng** trên mô hình mở nhỏ, với tool có tham số, tách được hai nguồn lỗi của deferred.
+
+**Claim cuối cùng:** Trên mô hình mở 4–32B với tool call có tham số (BFCL cộng nhiễu MCP), chúng tôi đo điểm hòa vốn giữa deferred loading (chỉ tên + search tool), eager và embedding top-k theo số tool, độ dài mô tả và độ tương đồng nhiễu. Chúng tôi tách lỗi của deferred thành (i) không gọi search hoặc search sai (recall) và (ii) chọn sai hoặc điền sai tham số sau khi đã có schema. Từ đó suy ra một decision rule cho harness, có kiểm tra chéo với kết quả "shortlist giúp mô hình yếu, hại mô hình mạnh" của count-or-confusability và hiện tượng routing collapse của 2610.18522. Phân rã count/length/similarity chỉ là công cụ giải thích, coi là replication.
+
+### Quyết định area chair: **GO có điều kiện**
+
+Lý do GO:
+- Ba trụ (deferred do mô hình tự search, tham số, mô hình mở 4–32B) vẫn chưa có ai làm có kiểm soát sau ba vòng tra.
+- Câu hỏi đúng lúc: Anthropic, OpenAI, Gemini và nhiều harness mở (Hermes, NemoClaw) đều đã đưa deferred loading vào sản phẩm, nhưng chưa có bằng chứng cho mô hình nhỏ.
+- Hợp nguồn lực: tác vụ một đến vài bước, mô hình 4–14B chạy được trên T4/P100 (vLLM, có thể cần lượng tử hóa), mô hình 32B qua API rẻ; count-or-confusability cho thấy loại thí nghiệm này rẻ.
+
+Điều kiện:
+1. Pilot 2 tuần (dưới đây) phải qua kill criterion.
+2. Không viết "first", không viết phần phân rã là đóng góp chính; trích dẫn count-or-confusability, 2609.32809, 2610.18522, Workday.
+3. Mục tiêu venue: workshop hoặc Findings/Industry track. Không nhắm main track trừ khi decision rule tổng quát hóa được sang một benchmark nhiều bước.
+4. Rủi ro tranh chấp thời gian: count-or-confusability có thể lên arXiv và mở rộng sang native function calling (họ ghi trong future work). Cần ra preprint trong khoảng 2–3 tháng.
+
+### Pilot 2 tuần
+- **Tuần 1 (dựng):** lấy khoảng 200 query BFCL có tham số (simple/multiple), trộn nhiễu từ một registry MCP công khai. Cài ba harness: eager (toàn bộ schema), embedding top-k (k=5, một embedder mở), deferred (system prompt chỉ có tên tool + một `search_tools(query)` trả về schema đầy đủ của top-k). Hai mô hình: một 4B và một 8B dense (Qwen3 hoặc tương đương), temperature 0. Log: tool acc, arg acc (AST của BFCL), hallucinated tool, tỷ lệ không gọi search, Recall@k của search, token, số lượt.
+- **Tuần 2 (chạy):** N ∈ {20, 200}; nhiễu ∈ {ngẫu nhiên, gần nghĩa}; cộng oracle (schema đúng có trong context). Bootstrap CI theo query. Thêm một mô hình 14–32B qua API nếu còn ngân sách.
+- **Kill criterion (đặt trước):** dừng hoặc chuyển hướng nếu **cả hai** điều sau đúng ở cả hai mô hình: (a) ở N=200, khoảng cách accuracy (tool + arg) giữa deferred và chiến lược tốt nhất còn lại có CI bao 0 **hoặc** deferred thua top-k ở mọi ô; và (b) phần lớn lỗi deferred được giải thích bởi một nguyên nhân tầm thường duy nhất (mô hình không gọi search, hoặc lỗi format khi gọi search) mà sửa prompt một lần là hết. Khi đó không có regime nào để mô tả, kết quả chỉ là "dùng top-k" như 2610.18522 đã gợi ý. Ngược lại, GO tiếp nếu có ít nhất một ô mà xếp hạng ba chiến lược **đổi chiều** giữa N=20 và N=200, hoặc giữa hai mô hình, với CI không bao 0. Đó là mầm của decision rule.
+- **Kiểm tra phụ:** nếu ở pilot accuracy eager ở N=200 vẫn gần trần ở cả hai mô hình (không có gì để cứu), tăng N hoặc dùng nhiễu gần nghĩa mạnh hơn trước khi kết luận.

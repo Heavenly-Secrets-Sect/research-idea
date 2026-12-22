@@ -44,11 +44,13 @@ seed_papers: []
 - Con số "khoảng 20 tool" là gợi ý mềm của OpenAI; tài liệu Anthropic ghi 30–50 tool.
 - 2610.02404 là phương pháp quản lý context cho văn bản dài, không phải bài về compaction của agent.
 
-## Ưu tiên (cập nhật sau v2)
+## Kết luận sau 3 vòng kiểm chứng (2026-12-23)
 
-| Idea | Novelty còn lại | Chi phí | Ràng buộc | Gợi ý |
-|---|---|---|---|---|
-| 04 Tool budget | Trung bình–cao | **Thấp** (chỉ đo bước chọn tool, chạy được trên Kaggle) | Không cần Docker | **Làm trước** |
-| 01 Compaction giữ/bỏ | Trung bình (hẹp lại) | Thấp–trung bình (dùng lại code ConstraintRot và CONPACT) | Rủi ro bị scoop cao (ít nhất 6 bài từ 06–11/2026) | Làm thứ hai; nối với rag-privacy |
-| 02 (+05) File hướng dẫn × ngôn ngữ | Trung bình | Trung bình | **Cần máy có Docker** | Chỉ làm nếu có máy lab |
-| 03 Ablation harness | Thấp–trung bình | Cao | Docker, GPU-giờ | **Hoãn** |
+Quy trình giống chủ đề rag-privacy (xem `../../llm-security-privacy/rag-privacy/gaps.md`). Chi tiết nằm ở các mục `Vòng kiểm chứng 1–3` trong từng file idea.
+
+| Idea | V1 | V2 | V3 | Quyết định | Claim cuối (tóm tắt) | Ràng buộc / pilot |
+|---|---|---|---|---|---|---|
+| **[02](ideas/02-instruction-file-content-ablation.md) (+05) File hướng dẫn** | Thu hẹp | **Ổn định** | — | GO, **cần máy chạy được code** (repo Markdown và Python nhẹ chạy được trên Kaggle T4) | Bỏ từng loại nội dung khỏi file AGENTS.md/CLAUDE.md thật do người viết, thay bằng đoạn đệm cùng độ dài; đo success, vi phạm theo loại và chi phí trong cùng các lượt chạy; mô hình mở ≤ 32B, 3 seed; repo Python và repo không phải code; nhánh ngôn ngữ en/vi (chưa ai làm) | Đọc lại 2610.21421: file trong bài là do máy sinh |
+| **[04](ideas/04-tool-context-budget.md) Tool budget** | Thu hẹp | Thu hẹp | Thu hẹp (ổn) | GO có điều kiện | Điểm hòa vốn giữa nạp khi cần, nạp sẵn và top-k trên mô hình mở 4–32B với lệnh gọi có tham số; tách lỗi tìm không ra tool khỏi lỗi chọn sai hoặc điền sai tham số; rút ra quy tắc chọn | Phải trích dẫn count-or-confusability và 2610.18522 |
+| **[01](ideas/01-compaction-constraint-retention.md) Compaction** | Thu hẹp | Thu hẹp | Thu hẹp | GO có điều kiện | Benchmark ghép cặp trên mô hình ≤ 14B: tỷ lệ tiếp tục áp dụng quy tắc đã gỡ hợp lệ và tỷ lệ làm theo lệnh gỡ giả mạo, trên cùng kịch bản, so với baseline không compaction; so các cách chống quên và các cách kiểm tra nguồn gốc (dấu xác thực của Nelson, cổng của 2611.32194) | Pilot dựng trên `govdecay-public`. Dừng nếu baseline không compaction đã giải thích được hai tỷ lệ |
+| [03](ideas/03-harness-component-ablation-small-models.md) Ablation harness | — | — | — | **Hoãn** (không kiểm chứng thêm) | — | Docker, GPU-giờ |

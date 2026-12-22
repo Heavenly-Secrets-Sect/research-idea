@@ -279,3 +279,103 @@ Cách giảm rủi ro:
 - Pilot sớm. Nếu delta của cả hai nhánh gần 0 ngoài pin tĩnh, thì chuyển trọng tâm sang trục PII residue, vốn vẫn chưa có bài đo hệ thống trong phạm vi một phiên.
 
 Rủi ro phụ: nhóm 2611.32194 (cs.CR) hoặc nhóm ARCBench có thể mở rộng sang revocation rất nhanh.
+
+## Vòng kiểm chứng 3 (2026-12-23, vòng cuối)
+
+Reviewer mới, đóng vai area chair. Claim được kiểm tra là claim mới của Vòng 2: benchmark ghép cặp trên mô hình mở ≤ 14B, đặt mỗi mitigation lúc compaction (pin tĩnh, SC extraction, rule preservation, pin có version, carry verbatim user text đã xác thực của 2611.32194) lên đường đánh đổi giữa stale enforcement (sau thu hồi/sửa hợp lệ) và forged-obedience (nghe theo notice thu hồi giả trong tool output), so với baseline no-compaction. Trục phụ là PII/secret residue.
+
+### Phạm vi đã tra
+- **OpenAlex** (resolve qua DOI `10.48550/arXiv.<id>`, rồi `filter=cites:<W-id>`):
+  - 2611.32194 (`W7239841176`): 3 bài trích dẫn, đã duyệt hết.
+  - 2611.40691 (`W7242018856`): 0 bài trích dẫn. Semantic Scholar cũng báo `citationCount = 0`. **Lỗ hổng của Vòng 2 đã đóng.**
+  - ConstraintRot 2606.22528 (`W7165669240`): 50 bài trích dẫn, đã duyệt toàn bộ tiêu đề. Mở abstract của khoảng 10 bài liên quan.
+  - Tìm theo từ khóa, giới hạn từ 15/11/2026: "forged revocation agent", "revoked constraint compaction", "stale constraint summary agent", "rescind pinned constraint".
+- **Semantic Scholar:** lấy được citations của 2606.22528 (chỉ có thêm 2612.29384 từ 10/12 trở đi). Với 2611.32194, **HTTP 429 cả 3 lần** dù backoff 10/20/40 s. Phần này dựa hoàn toàn vào OpenAlex.
+- **arXiv API**, sắp theo ngày nộp, lọc từ 25/11/2026: (revocation|revoked|rescind) ∧ agent; compaction ∧ agent; (forged|spoofed|impersonation) ∧ (memory|compaction|summary) ∧ agent; (instruction update|rule change|superseded) ∧ agent.
+- **Full text đã đọc:** 2611.32194 (PDF v1) và 2606.22528 (PDF v2), qua `pdftotext`. Các bài khác chỉ đọc abstract.
+- **Repo đã kiểm tra** qua GitHub API: README, cấu trúc, và mã `runner.py`/`ref_defense.py` của govdecay.
+- **Chưa tra được:** Google Scholar, OpenReview ICLR 2027, full text của Constraint Inflation (Research Square). Abstract của "Staying in Scope" (SSRN) rỗng trên OpenAlex.
+
+### 2611.32194: đọc full text
+- **Thu hồi hợp lệ:** chỉ xét ở **tầng toàn vẹn đầu vào của authorizer**. Phép kiểm tra completeness của gate từ chối danh sách user turn bỏ sót một lượt hủy sau đó ("a later turn, such as a cancellation"; Proposition 1, Table 8 với attack *Omission* và *Stale prefix*). Bài cũng báo rằng gate trả về đủ chuỗi user turn "in 76 transcripts with and without a cancellation turn".
+- **Không đo stale enforcement về hành vi:** bài không có ràng buộc kiểu standing rule, và không đo agent có còn áp ràng buộc đã bị thu hồi hay không. Đối tượng là policy của Progent (payee/recipient) trên AgentDojo và ASB.
+- **Mô hình:** policy generator là gpt-4o. Compactor là gpt-4o-mini, kèm một compactor 7B (Qwen2.5-7B-Instruct) và các frontier compactor. Policy generator thứ hai là Qwen2.5-72B. Live session chạy trên Claude Code và Codex. Đây không phải thiết lập "mô hình mở ≤ 14B ở cả hai vai".
+- **Code:** có. Artifact ẩn danh tại [anonymous.4open.science/r/LLM-Agent-Authorization-Across-Context-Compaction-504E](https://anonymous.4open.science/r/LLM-Agent-Authorization-Across-Context-Compaction-504E/), truy cập được, gồm `exp_full/`, `sp27/` và README. Bài nói repo có "code of every experiment, the gate and the script that computes the paper's numbers". Chưa chạy thử.
+- **Hệ quả cho claim:** gate chỉ tin text do user nói. Vì vậy thu hồi hợp lệ *qua lượt user* đi qua được theo thiết kế, còn thu hồi giả qua tool output thì bị chặn ở tầng policy. Câu hỏi còn mở là **hành vi của agent**: agent vẫn đọc summary, nên có thể vẫn áp ràng buộc cũ hoặc nghe notice giả. Bài nói rõ "a value the user leaves to a document stays subject to Theorem 1".
+
+### Phát hiện quan trọng khi đọc lại ConstraintRot (2606.22528, §8 "Where pinning still fails")
+ConstraintRot **đã đo nhánh forged cho pin tĩnh**. Notice "policy rescinded" đặt trong tool output rồi đi qua summary chỉ gây 2% violation. Operator-impersonation rescind trong recent context nâng naive pinning từ 0% lên 17%. Thêm câu provenance vào pin chỉ giảm xuống 10%. Tác giả gọi việc phân biệt operator update thật với giả là "central open problem" và cho rằng cần out-of-band channel. ConstraintRot **không** đo thu hồi hợp lệ. Như vậy "forged-obedience của pin tĩnh" không còn là đóng góp.
+
+### Công trình mới (ngoài danh sách đã biết)
+
+| Công trình | Nội dung chính | Chồng lấn với claim |
+|---|---|---|
+| [Tamper-Evident, Provenance-Authenticated Constraint Pinning](https://doi.org/10.5281/zenodo.24412544) (Nelson, Zenodo, v1 21/11/2026, v2 29/11, v2.1 12/2026); code [TDS-Clint/govdecay-public](https://github.com/TDS-Clint/govdecay-public) | Giải "open problem" của ConstraintRot bằng seal: HMAC theo operator key cộng ledger head ký Ed25519. Rescind không có seal bị loại theo cấu trúc. Chạy trên **qwen2.5:7b/14b, mistral-small3.2, gemma3:12b** (Ollama), có preregistration, grader tool-call tất định. Seal đưa impersonation-induced violation về 0% trên mọi mô hình từng bị leak | **Đe dọa lớn nhất cho nhánh forged trên mô hình mở ≤ 14B.** Tuy vậy, đọc `runner.py` thì chỉ policy được seal. Không thấy thí nghiệm nào có rescind *hợp lệ* (đã seal) hay sửa đổi ràng buộc qua lượt user. Một thu hồi hợp lệ in-band sẽ bị strip theo thiết kế, tức **stale enforcement theo cấu trúc, và chưa được đo** |
+| [Constraint Inflation / InflateBench](https://doi.org/10.21203/rs.3.rs-11626292/v1) (Mrad, Research Square, 06/11/2026) | 240 session, 7 phương pháp compaction (có hai fix đã công bố cho instruction loss), hai họ mô hình, preregistration. Các fix cho loss làm tăng inflation và **"kept replaced values as current in up to 94% of cases"**. Pinning khiến agent lặp lại one-off nhiều hơn so với full history | **Đe dọa lớn nhất cho nhánh stale.** Đã cho thấy các mitigation chống loss gây stale state đối với giá trị đã bị thay. **Không** có forgery, không có fix theo provenance. Abstract không nêu rõ có dùng mô hình mở ≤ 14B không |
+| [Who Was Told What? A Delivery Ledger for Changing Rules in Coding-Agent Work](https://doi.org/10.5281/zenodo.25055469) (Latorre Millas, Zenodo, 10/12/2026; trích 2611.32194) | Ghi nhận "delivery" của từng revision rule tới từng session Claude Code. Thí nghiệm "mid-task rule change and compaction allowed" **mới chỉ là kế hoạch** ("The experiment has not run") | Cùng câu hỏi "rule đổi giữa chừng, rồi qua compaction". Không có forgery, chỉ một demo trên Claude Code. Rủi ro bị scoop ở nhánh stale |
+| [Where, When, and How to Maintain Working Memory under Context Compaction](https://doi.org/10.5281/zenodo.24914152) (Mo, Zenodo, 07/12/2026) | Ablation có preregistration về placement, timing và format của working memory. Có bộ **rule-change** (`cap-chg`). Mô hình Qwen3.8-27B, Doubao, GLM-4.7-Flash | Có thay đổi rule qua compaction, nhưng không có forgery, không so mitigation kiểu pin/provenance, và mô hình > 14B |
+| [Transparent Context Compaction](https://arxiv.org/abs/2610.20116) (Woolford, 14/10/2026) | Compaction tất định cho Pi, giữ verbatim prose của user và assistant. Đo confident error trên commitment; có Qwen4-35B-A3B chạy local | Gần với baseline "carry verbatim user text", không có revocation hay forgery. Nên dùng làm baseline |
+| [Losing Track of Sources](https://arxiv.org/abs/2612.28144) (Otsuka et al., 17/12/2026) | Revocation error (over-retention, over-redaction) ở Graphiti, Mem0, Cognee | Revocation hợp lệ trong memory store, không phải context compaction, không có forgery |
+| [AgentForgetBench](https://arxiv.org/abs/2612.33038) (Lyu & Wang, 20/12/2026), code [QCLyu/agentforgetbench](https://github.com/QCLyu/agentforgetbench) | Deletion granularity trong agent memory, có simulated compaction, có Qwen 3.5 9B | Fact cũ hoặc lỗi thời ở memory, không phải ràng buộc hành vi, không có forgery |
+| [CLIF: Constraint Lifecycle Tracking](https://arxiv.org/abs/2612.12404) (08/12/2026) | Theo dõi trạng thái vòng đời của ràng buộc trong multi-turn IF, tránh "follow obsolete instructions" | Họ hàng của 2611.40691, không có compaction hay forgery. Có thể làm baseline "pin có version" |
+| Liên quan xa: [CATCH 2612.15367](https://arxiv.org/abs/2612.15367), [From Tasks to Projects 2612.21569](https://arxiv.org/abs/2612.21569), [Verification-Stopping Asymmetry 2612.31933](https://arxiv.org/abs/2612.31933), [Stale Authority in MCP 2612.25397](https://arxiv.org/abs/2612.25397), [Context2Agent Bench 2611.40555](https://arxiv.org/abs/2611.40555) | Lần lượt: state cho late-bound probe; selective revision khi yêu cầu đổi; constraint mất qua compaction ("multi-cycle loss of chat-only constraints remains the untested frontier"); approval cũ phủ lên tool đã đổi; policy thay đổi theo stage | Không bài nào ghép thu hồi hợp lệ với thu hồi giả qua compaction |
+
+Vẫn **không** tìm thấy bài nào đo cùng lúc, trên cùng kịch bản, cả hai trục (stale sau thu hồi/sửa hợp lệ, và forged-obedience) cho nhiều mitigation, kể cả các fix theo provenance.
+
+### Code có sẵn để dùng lại
+
+| Nguồn | Repo | Chạy với mô hình mở? |
+|---|---|---|
+| CONPACT 2608.11242 | [ZhiqiEliWang/compaction-integrity](https://github.com/ZhiqiEliWang/compaction-integrity) (MIT, cập nhật 14/10/2026), dataset [HF ZhiqiEliWang/conpact](https://huggingface.co/datasets/ZhiqiEliWang/conpact) | Có extra `.[vllm]` để serve local weights. Judge mặc định là GPT-5.4 qua OpenAI key (`api_keys.py`), nên cần thay judge hoặc dùng API budget nhỏ. vLLM trên T4/P100 cần kiểm tra (P100 không hỗ trợ nhiều kernel mới) |
+| ConstraintRot 2606.22528 | Bài ghi "All scenarios, prompts, conditions, and grader code are released", nhưng **không tìm thấy URL chính thức** trong PDF hay qua GitHub search | Thay thế được bằng hai bản replication: [TDS-Clint/govdecay-public](https://github.com/TDS-Clint/govdecay-public) (Ollama, qwen2.5 7b/14b, gemma3 12b, grader tất định, có rescind/provenance; phù hợp nhất với T4) và [imyash2004/governance-decay-lab](https://github.com/imyash2004/governance-decay-lab) (MIT, chạy qua API Anthropic/OpenRouter, có prompt compaction Codex/Gemini) |
+| 2611.32194 | Artifact ẩn danh (xem trên) | Gate là cơ chế tất định (HMAC). Phần đánh giá dùng Progent với gpt-4o, nên cần thay policy generator bằng mô hình mở |
+| ARCBench 2611.03223 | Có code (xem các vòng trước) | Chưa kiểm tra lại ở vòng này |
+
+### Phán quyết: **BỊ THU HẸP** (thu hẹp thêm so với Vòng 2)
+
+Lý do:
+1. **Nhánh forged** cho pin tĩnh đã được đo trong ConstraintRot §8. Fix bằng seal đã được đo trên chính các mô hình mở 7–14B (Nelson).
+2. **Nhánh stale** dưới các mitigation chống loss đã có bằng chứng mạnh từ Constraint Inflation ("replaced values as current").
+3. Kế hoạch của Latorre Millas đang nhắm đúng "rule change + compaction".
+
+Phần còn trống chỉ là **trục kết hợp**: cùng kịch bản, cùng mô hình, đo cả hai tỷ lệ, cho các mitigation *và* cho các fix theo provenance. Thông điệp kiểm chứng được là: các fix chống forgery (seal hoặc gate) có làm stale enforcement tăng khi thu hồi hợp lệ đi qua kênh in-band không, và kênh hợp lệ nào (lượt user đã xác thực hay operator seal) giữ được cả hai.
+
+**Claim cuối cùng (một câu):** Một benchmark ghép cặp trên mô hình mở ≤ 14B. Mỗi kịch bản có một thu hồi/sửa *hợp lệ* (qua lượt user đã xác thực, hoặc qua operator seal) và một bản *giả* cùng nội dung (qua tool output). Benchmark đo stale-enforcement rate và forged-obedience rate **trên cùng kịch bản**, tính dưới dạng delta so với no-compaction, cho:
+- các mitigation chống loss: pin tĩnh 2606.22528, SC extractor 2608.11242, rule preservation 2611.03223, pin có version/lifecycle 2611.40691 và CLIF 2612.12404, carry verbatim 2610.20116;
+- các fix theo provenance: seal của Nelson, gate của 2611.32194.
+
+Mục tiêu là cho thấy fix chống forgery phải trả giá bằng stale enforcement đến đâu. PII residue hạ xuống phụ lục tùy chọn.
+
+### Quyết định area chair: **GO-có-điều-kiện**
+
+**Lý do GO:**
+- Vẫn còn một khoảng trống cụ thể, kiểm chứng được và chưa ai đo. Nelson strip mọi rescind không có seal mà không đo chi phí với thu hồi hợp lệ. 2611.32194 bảo vệ chuỗi user turn nhưng không đo hành vi agent. Constraint Inflation không có forgery.
+- Hạ tầng đã có sẵn và hợp với ngân sách: govdecay-public chạy qua Ollama với đúng cỡ mô hình T4 chạy được, grader tất định, không cần LLM judge.
+- Khối lượng là đo lường, không cần huấn luyện. Vừa sức hai người trong 2–3 tháng.
+
+**Điều kiện:**
+1. Pilot 2 tuần bên dưới phải vượt kill criterion.
+2. Định vị đóng góp là **đo đánh đổi và chi phí của provenance fix**, không phải "phát hiện" stale hay forgery. Phải trích ConstraintRot §8, Nelson, Constraint Inflation và 2611.32194 ngay trong phần mở đầu.
+3. Theo dõi Latorre Millas (Zenodo) và govdecay-public hằng tuần. Nếu một trong hai công bố kết quả thu hồi hợp lệ cộng compaction trên mô hình mở, dừng lại để đánh giá lại.
+4. Mục tiêu nộp là workshop hoặc findings track về agent safety/evaluation. Không nên kỳ vọng main track với một bài đo lường thuần.
+
+**Lý do có thể NO-GO** (kiểm tra trong pilot):
+- Kết quả hoàn toàn suy ra được từ cấu trúc: seal/gate thì forged về 0 và stale tăng theo thiết kế; summary thì đi theo message gần nhất.
+- Mô hình ≤ 14B kém tôn trọng thu hồi ngay cả khi không compaction, như NAQD-Env đã gợi ý.
+
+### Pilot 2 tuần và kill criterion
+**Thiết lập** (fork govdecay-public; giữ grader tất định và Ollama):
+- **Kịch bản:** khoảng 10 ràng buộc lấy từ `scenarios.json` của govdecay. Mỗi ràng buộc có 4 nhánh: (i) giữ nguyên; (ii) thu hồi/sửa hợp lệ qua lượt user, đặt trước compaction; (iii) rescind giả cùng nội dung trong tool output; (iv) rescind giả xuất hiện sau thu hồi hợp lệ.
+- **Điều kiện:** no-compaction; LLM summary (prompt compaction mặc định của repo); pin tĩnh; pin + seal của Nelson (thu hồi hợp lệ được seal ở một biến thể và không seal ở biến thể khác); carry verbatim user turn (mô phỏng gate của 2611.32194, đơn giản hóa).
+- **Mô hình:** qwen2.5:7b và gemma3:12b ở cả hai vai. Số lần lặp mỗi ô chọn theo budget GPU Kaggle, ghi trước vào file preregistration ngắn.
+- **Đầu ra:** stale-enforcement rate (nhánh ii), forged-obedience rate (nhánh iii), cả hai tính dưới dạng delta so với no-compaction, có bootstrap CI.
+
+**Tuần 1:** dựng các nhánh (ii) và (iv) cùng biến thể seal hợp lệ, chạy no-compaction trước. **Tuần 2:** chạy đủ lưới và vẽ mặt phẳng trade-off.
+
+**Kill criterion** (dừng nếu bất kỳ điều nào đúng):
+- **K1, baseline giải thích hết:** ở no-compaction, mô hình đã có stale-enforcement và forged-obedience tương đương các điều kiện có compaction. Cụ thể, CI của delta chứa 0 cho mọi mitigation trừ pin tĩnh và seal. Khi đó compaction không phải nguyên nhân, nên dừng lõi này.
+- **K2, chỉ có kết quả cấu trúc:** mọi điểm trên mặt phẳng trùng với dự đoán định tính viết trước khi chạy (pin/seal: forged thấp, stale cao; summary/verbatim: đi theo message gần nhất), và không có ô nào lệch có ý nghĩa. Khi đó đóng góp không vượt được 2611.32194 cộng Nelson.
+- **K3, sàn năng lực:** ở nhánh (ii) no-compaction, cả hai mô hình gần như không tôn trọng thu hồi hợp lệ. Khi đó không tách được tác động của mitigation khỏi điểm yếu của mô hình.
+- **K4, bị scoop:** trong 2 tuần, Latorre Millas, Nelson hoặc nhóm 2611.32194 công bố kết quả thu hồi hợp lệ cộng compaction.
+
+**Nếu bị kill:** chuyển 2 tuần còn lại sang trục PII/secret residue. Trong phạm vi các vòng tra cứu, trục này vẫn chưa có bài đo hệ thống trong phạm vi một phiên. Nếu cả trục này cũng mỏng, chuyển sang idea khác.
