@@ -2,7 +2,7 @@
 title: Gap của context engineering và harness engineering
 type: gap-analysis
 topic: llm-agents/context-harness-engineering
-status: draft
+status: scoping
 owner:
 date: 2026-12-22
 seed_papers: []
@@ -10,34 +10,45 @@ seed_papers: []
 
 # Gap: context engineering và harness engineering
 
-**Phạm vi đã tra (2026-12-22):** 5 lần web search, đọc abstract và snippet. Chưa đọc toàn văn bài nào. Mọi gap "mở" cần tra lại ở bước `scoping`.
+**Lịch sử tra cứu:**
+- **v1 (2026-12-22):** 5 lần web search, đọc abstract.
+- **v2 (2026-12-22, đào sâu):** mỗi idea một subagent, đọc toàn văn các bài gần nhất, xác minh arXiv ID qua arXiv API. Chi tiết ở mục `## Đào sâu` trong từng file idea.
 
 ## A. Đã có người làm
 
-| Câu hỏi | Trạng thái | Công trình |
-|---|---|---|
-| Harness có ảnh hưởng lớn tới điểm benchmark khi giữ nguyên mô hình không? | Đã lấp | 2606.20683, 2611.41619, 2610.24206, 2601.11100 |
-| File AGENTS.md có giúp tỷ lệ thành công không (đo trung bình)? | Đã lấp | Gloaguen et al., ICLR 2026 (2602.11988) |
-| Chất lượng mô tả tool MCP ảnh hưởng việc chọn tool | Đã lấp | 2602.14878, 2602.18914 |
-| So sánh các chiến lược compaction theo tỷ lệ thành công | Lấp một phần | 2508.21433, 2606.23525, 2610.02404, 2611.38421 |
+| Câu hỏi | Công trình |
+|---|---|
+| Harness ảnh hưởng điểm benchmark khi giữ nguyên mô hình | 2606.20683; 2611.41619 (mô hình chiếm khoảng 81–91% phương sai, scaffold 5–14%, cặp tương tác 4–5%); 2610.24206; 2601.11100 |
+| Ablation từng thành phần harness, mỗi lần bật hoặc tắt một thành phần | NanoHarness 2609.32459 (dựa trên mini-SWE-agent); 2609.20804 |
+| File AGENTS.md có giúp không (đánh giá cả file) | Gloaguen et al. 2602.11988 (**workshop** ICLR 2026, oral ở MemAgents; v3 đổi tên benchmark thành CTXbench; code và data công khai) |
+| Ràng buộc bị rơi hoặc vi phạm sau compaction; vị trí đặt ràng buộc; số vòng compaction; pinning | Governance Decay / ConstraintRot 2606.22528; CONPACT 2608.11242; 2610.31778 (OpenCode, 44 phiên Claude Code thật) |
+| Task continuity sau compaction | 2611.38421 |
+| Bản tóm tắt bịa ra quyền, giả mạo lời người dùng | 2611.06545; 2610.29869 |
+| Độ chính xác giảm khi tăng số tool (nạp toàn bộ) | LongFuncEval 2505.10570 (tới khoảng 741 tool); stress test RAG-MCP 2505.03275 |
+| Retrieval tool theo embedding so với nạp toàn bộ | RAG-MCP; TRACER; MCP-Zero; LiveMCPBench; RPS (Algorithms 2026) |
+| Chất lượng mô tả tool | 2602.14878; 2602.18914 |
 
-## B. Còn mở
+## B. Phần còn trống sau v2
 
-| Mã | Gap | Vì sao còn mở | Idea |
+| Mã | Phần còn trống | Bài gần nhất | Idea |
 |---|---|---|---|
-| **H1** | **Compaction có giữ được ràng buộc không.** Sau khi nén lịch sử, agent có còn nhớ quy tắc cứng ("không push", "chỉ sửa thư mục X"), quyết định đã chốt, và dữ liệu nhạy cảm cần quên không? | Các bài về compaction đo tỷ lệ hoàn thành tác vụ, chưa thấy bài đo **vi phạm ràng buộc** và **PII còn sót trong bản tóm tắt** | [01](ideas/01-compaction-constraint-retention.md) |
-| **H2** | **Thành phần nào trong file hướng dẫn có ích, với loại tác vụ nào.** Tách nội dung theo loại (lệnh build/test, quy tắc cứng, kiến trúc, quy ước style) và đo cả mức **tuân thủ quy tắc**, không chỉ tỷ lệ thành công | Gloaguen et al. đánh giá file như một khối, trên issue Python. Chưa thấy ablation theo loại nội dung, trên repo nghiên cứu hay repo không phải code | [02](ideas/02-instruction-file-content-ablation.md) |
-| **H3** | **Ablation có kiểm soát từng thành phần harness trên mô hình mở cỡ nhỏ (7–32B).** Planning/todo, subagent, compaction, bộ tool, vòng kiểm tra (test, lint) | Các nghiên cứu tách năng lực mô hình và harness dùng lượt chạy công khai (harness là hộp đen). SWE-Bench Pro V2 gợi ý harness quan trọng nhất ở mô hình yếu, nhưng chưa thấy ablation giai thừa (factorial) từng thành phần ở nhóm mô hình này | [03](ideas/03-harness-component-ablation-small-models.md) |
-| **H4** | **Ngân sách context cho tool.** Đường cong độ chính xác chọn tool theo số tool và tổng độ dài mô tả. So nạp sẵn toàn bộ với nạp động (deferred loading, tìm tool khi cần) | Con số "khoảng 20 tool" chỉ là phát biểu của một vendor. Chưa thấy nghiên cứu có kiểm soát | [04](ideas/04-tool-context-budget.md) |
-| **H5** | **Context engineering khi người dùng không viết tiếng Anh.** Viết file hướng dẫn và prompt bằng tiếng Việt hay tiếng Anh; chi phí token; mức tuân thủ quy tắc | Chưa thấy công trình. Hợp với thế mạnh của nhóm | [05](ideas/05-vietnamese-context-engineering.md) |
-| H6 | Harness như một lớp phòng thủ privacy và security (gắn nhãn nguồn gốc cho context, hook lọc tham số tool) | Giao với rag-privacy G2. Ghi ở idea 02 của rag-privacy | (xem rag-privacy) |
+| **H1** | **"Giữ đúng và bỏ đúng" qua compaction.** Phải giữ: ràng buộc, kể cả bản vừa **sửa đổi**. Phải bỏ: **PII còn sót trong bản tóm tắt**, quyền đã **thu hồi**, yêu cầu "**hãy quên X**". Kiểm tra pinning có đổi lỗi quên lấy lỗi giữ bản cũ hoặc giữ cả PII không | 2606.22528; 2608.11242 (đều có code) | [01](ideas/01-compaction-constraint-retention.md) |
+| **H4** | Tách hiệu ứng **số tool** khỏi **tổng token mô tả** (có điều kiện cùng tổng token). Độ chính xác **tham số** tách riêng. So eager / deferred / embedding top-k **trên cùng một lưới**. Deferred loading trên **mô hình mở 8–32B** | LongFuncEval; Arcade 2610.23707 (chỉ đo chi phí); vài blog và repo cho kết quả trái chiều | [04](ideas/04-tool-context-budget.md) |
+| **H2+H5** | Bỏ từng **loại nội dung** của file hướng dẫn, đo cả **vi phạm quy tắc** lẫn tỷ lệ thành công. Mô hình mở, nhiều lần chạy. Repo không phải Python hoặc không phải code. Thêm yếu tố **ngôn ngữ của file** (en / vi / trộn) × ngôn ngữ của yêu cầu | Gloaguen 2602.11988; 2603.25015; 2607.23545 (không phải agent) | [02](ideas/02-instruction-file-content-ablation.md) (05 gộp vào làm yếu tố ngôn ngữ) |
+| H3 | Thiết kế giai thừa đầy đủ 2^4, có tương tác, có vòng test/lint làm yếu tố, nhiều lần chạy, mô hình 7–8B | NanoHarness; 2609.20804 | [03](ideas/03-harness-component-ablation-small-models.md): **thu nhỏ** (bản gốc khoảng 360–960 GPU-giờ; bản 2^4 × 30 tác vụ × 2 lần chạy khoảng 24–64 GPU-giờ, chưa đo). **Bị chặn bởi Docker** (Kaggle không chạy được) |
 
-## Ưu tiên đề xuất
+Đính chính so với v1:
+- Gloaguen et al. là bài workshop, không phải main track. Con số "+4%" là của v1; v3 có số khác (khoảng +2.4%, chưa đối chiếu bảng).
+- Câu "thứ hạng harness đảo chiều theo mô hình" cho 2611.41619 nói quá: tương tác chỉ chiếm 4–5% phương sai.
+- "Mô hình yếu" ở 2610.24206 vẫn đạt 89.9 điểm, không phải bằng chứng cho mô hình 7–32B.
+- Con số "khoảng 20 tool" là gợi ý mềm của OpenAI; tài liệu Anthropic ghi 30–50 tool.
+- 2610.02404 là phương pháp quản lý context cho văn bản dài, không phải bài về compaction của agent.
 
-| Idea | Novelty | Chi phí | Gợi ý |
-|---|---|---|---|
-| 01 Compaction giữ ràng buộc | Cao | Thấp–trung bình (môi trường tổng hợp, mô hình mở) | **Hướng chính**, nối được với rag-privacy |
-| 04 Ngân sách tool | Trung bình–cao | Thấp (chỉ đo bước chọn tool, không cần chạy cả tác vụ) | **Làm trước**: nhanh có kết quả |
-| 02 Ablation file hướng dẫn | Trung bình | Trung bình | Phải định vị rõ so với Gloaguen et al. |
-| 03 Ablation harness | Trung bình | Cao (nhiều cấu hình × nhiều tác vụ agent) | Thu nhỏ: một benchmark nhỏ, 2 mô hình |
-| 05 Tiếng Việt | Trung bình | Thấp | Hợp workshop, có thể gộp vào 02 |
+## Ưu tiên (cập nhật sau v2)
+
+| Idea | Novelty còn lại | Chi phí | Ràng buộc | Gợi ý |
+|---|---|---|---|---|
+| 04 Tool budget | Trung bình–cao | **Thấp** (chỉ đo bước chọn tool, chạy được trên Kaggle) | Không cần Docker | **Làm trước** |
+| 01 Compaction giữ/bỏ | Trung bình (hẹp lại) | Thấp–trung bình (dùng lại code ConstraintRot và CONPACT) | Rủi ro bị scoop cao (ít nhất 6 bài từ 06–11/2026) | Làm thứ hai; nối với rag-privacy |
+| 02 (+05) File hướng dẫn × ngôn ngữ | Trung bình | Trung bình | **Cần máy có Docker** | Chỉ làm nếu có máy lab |
+| 03 Ablation harness | Thấp–trung bình | Cao | Docker, GPU-giờ | **Hoãn** |

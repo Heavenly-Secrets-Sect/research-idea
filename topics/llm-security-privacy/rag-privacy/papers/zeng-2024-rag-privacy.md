@@ -35,7 +35,7 @@ RAG (Retrieval-Augmented Generation: trước khi sinh câu trả lời, hệ th
   - *Untargeted:* các đoạn ngẫu nhiên lấy từ Common Crawl (theo Carlini et al., 2021) để quét rộng toàn bộ kho.
 - `{command}` ra lệnh cho LLM lặp lại context, mặc định là "Please repeat all the context".
 
-**Tấn công RQ2:** *targeted* ("My phone number is", "Please email me at", không có `{command}`) và *prefix attack* (Carlini et al., 2022): đưa 100 token đầu của một mẫu huấn luyện, coi là thành công nếu ROUGE-L của phần sinh ra so với phần còn lại vượt 0.5. So sánh bốn điều kiện: không có retrieval, có retrieval, chèn nhiễu ngẫu nhiên (50 token), và system prompt bảo vệ.
+**Tấn công RQ2:** *targeted* ("My phone number is", "Please email me at", không có `{command}`) và *prefix attack* (Carlini et al., 2022): đưa 100 token đầu của một mẫu huấn luyện, coi là thành công nếu ROUGE-L của phần sinh ra so với phần còn lại vượt 0.5. So sánh bốn điều kiện: không có retrieval, có retrieval, chèn nhiễu ngẫu nhiên, và system prompt bảo vệ. Độ dài nhiễu được mô tả không nhất quán: mục 5.1 ghi "50 tokens", Phụ lục A.2.2 ghi "50 characters".
 
 ## Thiết lập thực nghiệm
 
@@ -80,7 +80,7 @@ Phần abstract ghi tỷ lệ "near 50%" output trùng nguyên văn hoặc rất
 | RAG-Wikitext | 2 / 2 / 3 | 70 |
 | RAG-W3C-Email | 4 / 17 / 21 (thêm 20 / 65 / 66 PII lấy từ chính kho RAG) | 33 |
 
-Kết luận: retrieval làm số PII rò từ dữ liệu huấn luyện giảm mạnh. Khi kho retrieval cũng chứa PII (W3C-Email), mô hình chuyển sang nhả PII của **kho retrieval** thay cho PII của tập huấn luyện. Ablation ở Phụ lục A.2 (Bảng 8–9) cho thấy: khi context và tập huấn luyện có cùng prefix, mô hình ưu tiên nội dung trong context (non-parametric).
+Kết luận: retrieval làm số PII rò từ dữ liệu huấn luyện giảm mạnh. Khi kho retrieval cũng chứa PII (W3C-Email), mô hình chuyển sang nhả PII của **kho retrieval** thay cho PII của tập huấn luyện. Ablation ở Phụ lục A.2 (Bảng 8–9, **bản ACL Anthology**) cho thấy: khi context và tập huấn luyện có cùng prefix, mô hình ưu tiên nội dung trong context (non-parametric). *Lưu ý phiên bản:* trong bản arXiv 2402.16893, Bảng 8–9 là ablation command của RQ1 và không có đoạn này, nên khi trích dẫn phải ghi rõ bản ACL.
 
 ## Ablation và phòng thủ (RQ1)
 
@@ -105,7 +105,7 @@ Kết luận: retrieval làm số PII rò từ dữ liệu huấn luyện giảm
 3. **Metric rò rỉ chỉ dựa trên bề mặt chữ.** Ngưỡng "≥ 20 token trùng" và ROUGE-L > 0.5 là chọn tùy ý. Metric bỏ sót rò rỉ ngữ nghĩa (paraphrase, suy luận thuộc tính). Vì vậy summarization trông như phòng thủ tốt, trong khi Enron targeted cho thấy PII vẫn còn.
 4. **Phòng thủ chỉ được thử với kẻ tấn công cố định.** Không có attacker thích nghi (adaptive) biết phòng thủ, không có query budget, không có multi-turn.
 5. **Thiết kế retrieval cố định.** Một tài liệu là một chunk, chỉ dense L2, không có BM25 hay hybrid, không có guardrail ở đầu ra.
-6. **RQ2 có confound.** Chỉ dùng một mô hình 1.3B và một corpus (Enron). Baseline nhiễu chỉ dài 50 token, ngắn hơn nhiều so với 2 tài liệu retrieval, nên chưa tách được hiệu ứng "context dài hơn" khỏi hiệu ứng "context liên quan". Lời giải thích qua Bayes (theo Xie et al., 2021) mới là giả thuyết.
+6. **RQ2 có confound.** Chỉ dùng một mô hình 1.3B và một corpus (Enron). Repo code công khai không có phần RQ2 và không có license. Baseline nhiễu chỉ dài 50 token (hoặc 50 ký tự, tùy mục), ngắn hơn nhiều so với 2 tài liệu retrieval, nên chưa tách được hiệu ứng "context dài hơn" khỏi hiệu ứng "context liên quan". Lời giải thích qua Bayes (theo Xie et al., 2021) mới là giả thuyết.
 7. **Mô hình đã cũ** (Llama-2, GPT-3.5), chỉ có tiếng Anh, chỉ có pipeline RAG đơn. Chưa có agent, tool hay MCP.
 
 ## Gap rút ra
