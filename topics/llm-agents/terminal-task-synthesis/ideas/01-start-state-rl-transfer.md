@@ -2,7 +2,7 @@
 title: "State grafting làm start-state cho RL: học từ trạng thái giữa quỹ đạo có chuyển giao về tác vụ đầy đủ không?"
 type: research-idea
 topic: llm-agents/terminal-task-synthesis
-status: seed
+status: scoping
 owner:
 date: 2026-12-22
 seed_papers: [li-2026-recursive-task-evolution]
@@ -15,7 +15,9 @@ repo:
 # State grafting làm start-state cho RL
 
 ## Một câu
-Dùng các trạng thái giữa quỹ đạo mà RTE đã "ghép" (continuation, recovery, goal-extended) làm **phân phối trạng thái khởi đầu (start-state distribution)** cho GRPO, kèm một luật **reverse curriculum** đơn giản dời điểm bắt đầu lùi dần về E0. So sánh có kiểm soát với SFT trên quỹ đạo solver (cách RTE làm), GRPO từ E0, và fork-from-failure (ReTerm), trên cùng một pool tác vụ terminal. Câu hỏi chính: lợi ích học được ở trạng thái giữa có **chuyển giao** về lúc chạy tác vụ đầy đủ từ E0 không, và loại child nào chuyển giao tốt dưới RL so với SFT.
+**Bản thu hẹp (2026-12-22, sau kiểm tra novelty vòng 1):** Trên tác vụ terminal, so sánh có kiểm soát (cùng tập start-state, cùng ngân sách) giữa SFT và GRPO khi start-state lấy từ quỹ đạo của learner, **tách theo loại start-state** (continuation, goal-extended, so với recovery/failure-fork kiểu ReTerm), cùng một luật dời độ sâu theo success. Transfer gap về E0 được đo bằng phân rã **Reach/Solve** (mượn giao thức checkpoint handoff của 2609.19636), không chỉ bằng pass@1 cuối. Đóng góp chính là phân tích thực nghiệm. Ta không nhận là người đầu tiên chạy RL từ trạng thái giữa trên terminal, vì ReTerm đã làm việc đó với failure state.
+
+~~Bản cũ:~~ ~~Dùng các trạng thái giữa quỹ đạo mà RTE đã "ghép" (continuation, recovery, goal-extended) làm **phân phối trạng thái khởi đầu (start-state distribution)** cho GRPO, kèm một luật **reverse curriculum** đơn giản dời điểm bắt đầu lùi dần về E0. So sánh có kiểm soát với SFT trên quỹ đạo solver (cách RTE làm), GRPO từ E0, và fork-from-failure (ReTerm), trên cùng một pool tác vụ terminal. Câu hỏi chính: lợi ích học được ở trạng thái giữa có **chuyển giao** về lúc chạy tác vụ đầy đủ từ E0 không, và loại child nào chuyển giao tốt dưới RL so với SFT.~~ (đổi vì ReTerm đã có RL fork-from-failure và so SFT/GRPO/ReTerm-GRPO ở Table 4; xem mục kiểm tra novelty bên dưới).
 
 ## Động lực và gap
 - RTE (2612.10994) chỉ dùng SFT trên 5.8k quỹ đạo solver, dù mọi tác vụ đều có verifier thực thi được, tức là có sẵn reward kiểm chứng (verifiable reward). Paper không nhắc tới RL, kể cả trong phần Limitations (§Limitations chỉ bàn về ảnh hưởng của seed pool). Kết quả gốc: Terminal-Bench 2.1 pass@1 từ 42.70 lên 62.64, pass@4 từ 61.80 lên 76.40 (Table 2); sau Gen1 là 49.16 (Table 6).
@@ -75,7 +77,52 @@ Khoảng trống còn lại (theo phạm vi đã tra): chưa thấy công trình
 - **Đạo đức:** sandbox cách ly, không cho truy cập mạng thật.
 
 ## Bước tiếp theo
-- [ ] Đọc toàn văn ReTerm (2610.18484) và code github.com/twothsnd/ReTerm: họ chọn điểm fork thế nào, có curriculum độ sâu không, có đánh giá từ E0 không.
-- [ ] Đọc §3.3 và Algorithm 1 của TraceGym, phần movement rule của 2610.19349.
+- [x] Đọc toàn văn ReTerm (2610.18484): fork từ một failure rollout lấy mẫu ngẫu nhiên, không có curriculum độ sâu, đánh giá trên benchmark đầy đủ (xem mục kiểm tra novelty). Code chưa đọc.
+- [x] Đọc §3.3 và Algorithm A.1 của TraceGym, phần movement rule của 2610.19349 (2026-12-22).
 - [ ] Pilot: 50 tác vụ TMax, Qwen3.5-4B, đo tỷ lệ replay tất định và throughput rollout trên 8 GPU.
 - [ ] Chốt luật dời độ sâu (ngưỡng success, bước dời) trước khi chạy, để tránh chỉnh tham số sau khi đã thấy kết quả.
+
+## Kiểm tra novelty vòng 1 (2026-12-22)
+Người kiểm tra: reviewer phản biện (cố tìm công trình đã làm trước). Nguồn tra: arXiv abs/HTML, web search chế độ mở rộng, Hugging Face Papers, GitHub, OpenReview (tìm submission ICLR 2027).
+
+### Các truy vấn đã chạy
+1. `terminal agent reinforcement learning start from intermediate state snapshot reverse curriculum 2026`
+2. `LLM agent RL reset distribution intermediate states learner trajectory SFT vs RL transfer to full task`
+3. `"Reach or Solve" checkpoint handoffs agentic RL arXiv`
+4. `terminal bench GRPO branch rollouts from intermediate checkpoints container snapshot fork trajectory`
+5. `openreview ICLR 2027 terminal agent curriculum start-state intermediate state reinforcement learning`
+6. `huggingface papers terminal agent RL resume from mid-trajectory state recovery continuation goal-extended tasks transfer`
+7. `learning progress task selection environment generation LLM agent curriculum terminal coding 2026` (dùng chung với idea 02)
+8. Đọc toàn văn HTML: ReTerm 2610.18484, TraceGym 2612.23755, Where-to-Start 2610.19349, Reach-or-Solve 2609.19636v2, Depth Before Breadth 2611.24697v1, VH-GPO 2610.14000, Envs-FORGE 2608.14312. Chỉ đọc abs: Per-Context Reverse Curricula 2607.26417, Shepherd 2605.10913.
+
+### Công trình gần nhất (đã đọc toàn văn trừ khi ghi khác)
+
+| Công trình | Đã làm (mục/bảng) | Khác biệt còn lại |
+|---|---|---|
+| **ReTerm 2610.18484** (mối đe dọa lớn nhất) | ReTerm-GRPO fork từ failure state của chính policy đang học. Khôi phục bằng snapshot VM, không replay (§3.1). Mỗi update gồm 8 nhóm gốc từ s0 và 2 nhóm recovery (§4.1). Hàng đợi recovery sắp theo độ mới, không theo độ sâu (§3.2). Table 4 trên TB 2.0 với Qwen3.5-9B: Base 20.2, SFT 25.8, GRPO 28.0, ReTerm-GRPO 34.8. Đánh giá trên benchmark đầy đủ (Table 1) | Chỉ có failure state, không có continuation hay goal-extended. Không có curriculum theo độ sâu fork. SFT (dữ liệu teacher ReTerm-10K) và RL **không dùng cùng tập state** (§3.1 so với §3.2). Không đo riêng success từ state fork so với từ E0 |
+| TraceGym 2612.23755 | Môi trường = tác vụ nguồn cộng một artifact văn bản (§3.2). Rollout bắt đầu từ trạng thái đầu đã sửa (suy ra từ §3.2 và Fig. 10, paper không nói thẳng). RFT rồi curriculum GRPO, trọng số ×4 cho env có 1..K−2 thành công (§3.3). Table 3: RFT 51.9, đầy đủ 56.2 trên TB 2.1 | Không có start-state giữa quỹ đạo. Không so SFT với RL trên cùng state |
+| Where to Start 2610.19349 | Replay prefix của **guide thành công**, luật Threshold (16 rollout: lùi sớm hơn khi 12–16 thành công, muộn hơn khi 0–1) và Bandit (§2, App. B). Đánh giá luôn từ h=0. BFCL/AppWorld, Qwen3 1.7–8B (Tables 1–4) | Không dùng state của learner. Không báo success từ prefix so với từ h=0. Không có SFT. Không phải terminal |
+| Depth Before Breadth 2611.24697 | Reverse theo quỹ đạo tham chiếu (ngưỡng η), sau đó forward từ prefix của policy (§3.2). ALFWorld/WebShop, Qwen2.5 1.5B/7B. Table 2: reverse-only 68.8, thêm forward 74.7 | Không đo transfer gap trực tiếp. Không có SFT. Không phải terminal |
+| Reach or Solve 2609.19636 | Giao thức handoff: reacher đi tới frontier ℱ₂, solver tiếp tục. Phân rã thành Reach × Solve (Eq. 7). Chỉ đánh giá, không huấn luyện (App. B). ALFWorld unseen: Reach RL 82.5% so với SFT 13.3% (Table 2a); Solve RL 95.7% so với SFT 56.5% (Table 2b) | Họ không huấn luyện từ start-state. Đây là **công cụ đo** cho transfer gap ta cần, không phải đối thủ. Đã cho thấy khác biệt SFT/RL nằm chủ yếu ở Reach. Điều này làm H3 có cơ sở hơn nhưng cũng là tiền lệ phải trích dẫn |
+| VH-GPO 2610.14000 | Teacher tiếp quản từ failure state trong nhóm toàn thất bại, tìm handoff sớm nhất mà student tự giải được (§3.2–3.3). Rollout GRPO có vẻ bắt đầu từ đầu tác vụ. ALFWorld/WebShop | Không có curriculum start-state. Không có SFT. Không phải terminal |
+| Shepherd 2605.10913 (chỉ abs) | Trace có thể đảo ngược. Meta-agent chọn điểm fork khi rollout để cải thiện credit assignment, báo "gấp đôi uplift của GRPO" trên TB 2.0 | Fork để gán công (credit assignment), không phải curriculum start-state. Có thể dùng lại làm hạ tầng snapshot |
+| Per-Context Reverse Curricula 2607.26417 (chỉ abs) | Mỗi context có bộ điều khiển reset riêng, chuyển giữa start dễ và khó theo success. Robotics | Không phải LLM hay terminal |
+
+### Đánh giá
+| Tiêu chí | Điểm (1–5) | Lý do |
+|---|---|---|
+| Novelty | 3 | "RL từ trạng thái giữa trên terminal" **đã có** (ReTerm). Phần còn mới: so SFT/RL trên cùng tập state; tách continuation/goal-extended/recovery; curriculum độ sâu trên terminal; đo Reach/Solve |
+| Feasibility (≤8 GPU, 4–9B) | 3 | ReTerm (9B) và TraceGym (4B, Table 4) cho thấy RL terminal ở cỡ này làm được. Chi phí snapshot và rollout vẫn chưa có pilot. Phải tự cài state grafting |
+| Impact | 3 | Kết quả phân tích hữu ích cho RTE, ReTerm và các bài sau, nhưng thiên về empirical study |
+| Scoop risk | 4 | ReTerm và RTE đều có thể ra bản tiếp theo thêm RL hoặc thêm loại state. Hướng này rất đông (TraceGym, VH-GPO, Shepherd đều mới ra trong 3 tháng) |
+
+**Verdict: THU HẸP.** Câu "Một câu" đã được viết lại ở đầu file.
+
+Thay đổi trong câu hỏi nghiên cứu:
+- RQ1 giữ nguyên, nhưng phải ghi rõ ReTerm Table 4 đã so SFT/GRPO/ReTerm-GRPO cho riêng failure state, **với dữ liệu khác nhau**. Đóng góp của ta là kiểm soát: **cùng tập state** cho SFT và RL.
+- RQ2 trở thành đóng góp chính. Recovery là baseline (tái hiện ReTerm). Câu hỏi là continuation và goal-extended có thêm gì không.
+- RQ3 giữ nguyên. Thêm baseline luật Threshold và Bandit của 2610.19349, áp lên state của learner.
+- **RQ4 (mới):** đo transfer gap bằng phân rã Reach/Solve (2609.19636). Ta hỏi lợi ích từ start-state giữa nằm ở Solve (giải được khi đã tới nơi) hay có lan sang Reach (tự đi tới được trạng thái đó từ E0).
+- Nhánh 3 trong MVP (fork-from-failure) nên dùng đúng cấu hình ReTerm: 8 nhóm gốc + 2 nhóm recovery (§4.1), với code github.com/twothsnd/ReTerm.
+
+Kill condition: nếu một bản ReTerm v2 hoặc RTE v2 công bố so sánh SFT/RL theo loại child trên cùng state, bỏ idea này hoặc gộp vào 07.

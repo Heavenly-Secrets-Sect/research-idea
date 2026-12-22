@@ -2,7 +2,7 @@
 title: "Mỗi điểm benchmark tốn bao nhiêu? Đo chi phí trên mỗi điểm tăng và độ chuyển giao của các pipeline xây task terminal cho mô hình 4–9B"
 type: research-idea
 topic: llm-agents/terminal-task-synthesis
-status: seed
+status: scoping
 owner:
 date: 2026-12-22
 seed_papers: [li-2026-recursive-task-evolution]
@@ -15,7 +15,9 @@ repo:
 # Chi phí trên mỗi điểm tăng và độ chuyển giao của các pipeline xây task terminal
 
 ## Một câu
-Ta cố định tổng ngân sách gồm token để xây task, token để thu trajectory và GPU-hour cho SFT, rồi so sánh ba pipeline xây task terminal (kiểu RTE nhiều agent, kiểu RST một agent, kiểu Nemotron/TMax theo taxonomy). Đầu ra là đường Pareto giữa chi phí và mức tăng điểm, đo trên nhiều benchmark và hai scaffold cho student 4B/9B. Ta cũng đề xuất một bộ lọc rẻ, chạy **trước** bước xây, để chỉ chi token cho những parent dễ sinh ra task có ích. Hiện chưa paper nào báo cáo "chi phí trên mỗi điểm tăng" xuyên pipeline.
+*(Sửa sau kiểm tra novelty vòng 1, 2026-12-22. Bản cũ là "đường Pareto cho ba pipeline × nhiều benchmark × hai scaffold". Bản mới bỏ phép so ba pipeline tái hiện lại, và gắn với các lượt chạy của idea 07. Xem mục cuối file.)*
+
+Dùng chung các nhánh của idea 07 (RTE-lite, chọn parent ngẫu nhiên, không evolve), ta ghi **sổ chi phí đầy đủ**: token API cho dựng task, verify, thu trajectory, cộng GPU-hour cho rollout của learner, SFT và đánh giá. Từ đó báo **chi phí trên mỗi điểm tăng** ở student 4B/9B. Ta cũng đề xuất và kiểm tra một **bộ lọc rẻ chạy trước bước dựng**: dự đoán parent nào sẽ sinh task con hữu ích, để chỉ tiêu token cho những parent đó.
 
 ## Động lực và gap
 - **T5, chi phí và khả năng mở rộng.**
@@ -84,3 +86,56 @@ Ta cố định tổng ngân sách gồm token để xây task, token để thu 
 - [ ] Kiểm tra code và dữ liệu đã công bố: RTE, RST, TMax (allenai/tmax), FACET (StoKou/FACET-Terminal), Nemotron-Terminal-Corpus.
 - [ ] Pilot dùng chung với idea 07: 50 seed, đo token mỗi giai đoạn và tỷ lệ thành công của P1 và P2.
 - [ ] Đọc toàn văn 2610.05831 để chọn các giá trị H và giao thức tinh chỉnh chọn lọc.
+
+## Kiểm tra novelty vòng 1 (2026-12-22)
+
+**Người kiểm:** reviewer phản biện (subagent). **Phạm vi:** web search (standard và extended), trang abs/HTML trên arXiv, PDF trên project page. Tra từ 2026-12-22 đến 2026-12-23.
+
+### Truy vấn đã chạy
+1. `cost per point improvement synthetic environment generation agents budget Pareto terminal-bench` (extended)
+2. `budget-constrained synthetic data generation agents total cost data generation plus training compute-optimal environment synthesis` (extended)
+3. `dollars per Terminal-Bench point SFT data generation cost comparison TMax RST Nemotron-Terminal pipelines` (extended)
+4. `terminal agent training data pipelines "matched budget" OR "cost-matched" OR "equal cost" comparison synthesis 2026 arXiv December` (extended)
+5. `compute-matched comparison terminal task synthesis pipelines small models 4B 8B transfer benchmarks scaffold` (extended)
+6. `terminal agent SFT data cross-scaffold transfer Terminus-2 mini-swe-agent generalization small models study` (extended)
+7. `"Recursive Task Evolution" Li 2026 terminal cited OR critique OR replication December 2026` (extended)
+8. `Recursive Task Evolution terminal agents 2612.10994 reproduction ablation` (extended)
+9. `AutoEnvScaling Automating the Data Flywheel with Terminal Agents arXiv` (standard)
+10. Kiểm trang abs arXiv cho các ID: 2608.27449, 2609.22592, 2602.06820, 2611.22777, 2605.28775, 2610.10426, 2610.23946, 2611.13524, 2610.27610
+
+**Kết quả chính:** không tìm thấy công trình nào báo "chi phí trên mỗi điểm benchmark" cho pipeline xây task terminal, cũng không có phép so nhiều pipeline ở cùng ngân sách đầy đủ (API cộng GPU). Chưa có bản tái hiện hay phê bình RTE.
+
+### Công trình gần nhất
+✓ = đã đọc toàn văn HTML/PDF (có thể bị cắt phần cuối, ghi rõ); (abs) = chỉ đọc abstract.
+
+| Công trình | Đã làm (mục/bảng) | Khác biệt còn lại |
+|---|---|---|
+| How Data Scales in Agentic RL 2610.23946 ✓ (đọc đến khoảng 100k/236k ký tự) | "Định giá" 9 phương pháp tổng hợp (AWM, GenEnv, DreamGym...) bằng discount factor theo trục (Bảng 3, §5). Phân bổ ngân sách tối ưu theo compute (Eq. 6–8), hiệu quả compute tới 1.7×. Qwen3-4B/8B/14B | **Mối đe dọa lớn nhất về khung "định giá phương pháp sinh dữ liệu".** Nhưng: chỉ RL, không có miền terminal, không có metric chi phí trên mỗi điểm benchmark. Phần đọc được không nói rõ chi phí USD có gồm token API sinh dữ liệu hay không. Không so sinh có/không dẫn hướng theo learner (tác giả nói để ngỏ) |
+| TraceGym 2612.23755 ✓ (đọc cả phụ lục D) | Sổ chi phí đầy đủ nhất hiện có trong miền terminal. Bảng 13: tổng khoảng 3.653M token (input khoảng 3.499,4M, output khoảng 153,7M). GPU ghi nhận tổng 3.088 H200-hour, gồm rollout của learner 1.163, huấn luyện 1.455 (base sampling 76, RFT 204, GRPO 1.175), đánh giá 470. Mỗi môi trường khoảng 130K input (105K cached) và 4,4K output (Bảng 7). **Không quy ra tiền**, vì "provider prices were not recorded" | Chỉ một pipeline, không chia cho mức tăng điểm, không so pipeline. *Đính chính:* phần động lực ở trên ghi "1.163 H200-hour để sàng lọc (Bảng 7)". Phụ lục D xếp con số này vào mục "learner rollouts (failure collection)" |
+| AutoEnvScaling 2610.14163 ✓ (PDF trên project page; ID arXiv lấy từ emergentmind) | Bảng 2: chi phí USD trên mỗi môi trường hợp lệ, cho 8 proposer và 3 cách sinh (Prompt, Prompt + Env Feedback, AutoEnvScaling). Giảm tới 75% so với Prompt. Bảng 3: so với pool Tmax tái sinh **cùng proposer, cùng số bước RL**. Qwen3.5-9B: 19.1 → 27.2/29.2 (Tmax) và 33.5/36.6 (AutoEnvScaling) | Đây là phép so "cùng proposer, cùng bước" gần nhất giữa hai pipeline. Nhưng không cân bằng chi phí API, không có chi phí trên mỗi điểm, chỉ RL, chỉ TB2.1 |
+| CoTrace 2610.10426 ✓ (đọc đến khoảng 100k ký tự) | Qwen3.5-4B/9B. GPU-hour mỗi vòng (Bảng 1), chi phí trên mỗi task được "cài đặt" (Bảng 5). Chuyển giao OOD phụ thuộc vào harness: trên TB2.1, SFT 18.3 ± 2.5 so với base 18.7 ± 1.5. SWE-bench Lite: SFT 24.7% dưới mini-swe-agent (§4.3) | Làm **RQ4 cũ mất tính mới**: đã biết mức tăng SFT dễ biến mất khi đổi scaffold ở 9B. Họ không so các pipeline xây task |
+| RST 2608.05466 ✓ (đọc đến khoảng 100k ký tự) | Cân bằng token huấn luyện (§5.6, Bảng 5). "$0.05 mỗi task" xuất hiện ở abstract, phần mở đầu ("per passed task") và kết luận ("$50 per 1,000 accepted tasks"), nhưng **không nêu gồm những khoản nào**. Không báo GPU-hour | Xác nhận: chưa có chi phí đầy đủ |
+| OpenThoughts-Agent 2606.24855 ✓ (đọc đến khoảng 100k ký tự) | Khoảng 160 GPU-hour (GH200) cho mỗi lượt SFT 10K mẫu. Không có chi phí API, không có đường cong chi phí–hiệu năng | Có thể dùng làm điểm tham chiếu GPU-hour |
+| NexForge 2607.14186 ✓, Terminal-Lego/EGS 2606.03461 ✓ | Không báo token hay tiền. NexForge chỉ báo thời gian SFT trên 128 H100 (Bảng 9) | Không đe dọa |
+| Selecting Long-Horizon 2610.05831 (abs; HTML trả về 404) | Supervision horizon, tinh chỉnh chọn lọc phần dài, giảm thời gian huấn luyện | RQ3 cũ chỉ là áp dụng phương pháp có sẵn, nên **không tính là đóng góp** |
+| The RSI Tax 2611.13524 (abs) | Đưa token của chính quá trình tự cải tiến vào chi phí end-to-end. Một baseline đơn giản đạt bằng hoặc hơn, tiết kiệm 65,6–71,0% token | Bàn về RSI ở harness, không phải dữ liệu huấn luyện. Là tiền lệ khái niệm tốt cho "đưa chi phí dựng vào phép so" |
+| Auditing the Product, Not the Recursion 2610.27610 (abs) | Chỉ 4/26 nghiên cứu so ở cùng ngân sách | Ủng hộ động lực |
+
+**Kiểm ID có dấu `?` trước đây (trang abs arXiv, 2026-12-23):** AutoGym 2609.22592 ✓ ("Blueprint-First Generation of Verifiable Agent Gyms"), ScaleEnv 2602.06820 ✓, CrossEnv 2611.22777 ✓, SWE-Prime 2608.27449 ✓ ("Fewer Trajectories, Better Performance", chọn dữ liệu SFT cho SWE). *Đính chính:* abstract của AutoGym, ScaleEnv và CrossEnv **không** nhắc tới chi phí token hay đô la trên mỗi task. Câu ở mục Động lực ("ScaleEnv, CrossEnv, AutoGym báo token hoặc đô la...") chưa được kiểm chứng, cần đọc toàn văn hoặc bỏ đi.
+
+### Đánh giá
+| Tiêu chí | Điểm (1–5) | Lý do |
+|---|---|---|
+| Novelty | 2.5 | Metric "chi phí trên mỗi điểm" ở miền terminal thì chưa ai báo, nhưng nó gần với một phép chia số học. Khung định giá phương pháp sinh dữ liệu đã có ở 2610.23946 (RL). RQ3 (horizon) đã có ở 2610.05831. RQ4 (scaffold) đã có ở CoTrace. Phần thực sự mới là **bộ lọc trước khi dựng** (RQ2) và sổ chi phí đầy đủ cho SFT có dẫn hướng theo learner |
+| Feasibility (≤ 8 GPU, 4–9B) | 2 nếu giữ bản cũ, 3 nếu thu hẹp | Tái hiện 3 pipeline × 3 mức ngân sách × 2 student × 4 benchmark × 2 scaffold là quá sức. Riêng RTE-lite tốn khoảng 222.0k input token mỗi case (RTE Bảng 8). Tái hiện yếu hơn bản gốc thì phép so dễ bị bác |
+| Impact | 3 | Hữu ích thực tế cho nhóm ít tài nguyên. Một bộ lọc trước khi dựng mà tiết kiệm được token là kết quả cụ thể, dùng lại được |
+| Scoop risk | 3 | Đã có các bài kế toán chi phí (TraceGym, AutoEnvScaling, 2610.23946, RSI Tax). Rất dễ có nhóm thêm cột "chi phí trên mỗi điểm" vào bài tiếp theo của họ |
+
+### Kết luận: THU HẸP (gộp chạy với idea 07)
+- **Bỏ:** phép so Pareto giữa 3 pipeline tái hiện lại (P1, P2, P3). Lý do: tốn kém, dễ bị chê là tái hiện không công bằng, và khung định giá đã có ở 2610.23946. Bỏ RQ3 cũ (horizon) khỏi danh sách đóng góp: dùng 2610.05831 như một lựa chọn thiết kế cố định. Hạ RQ4 cũ (ma trận chuyển giao) xuống thành yêu cầu báo cáo, và trích CoTrace.
+- **Câu hỏi nghiên cứu sau khi sửa:**
+  1. **RQ1′:** Trên các nhánh của idea 07 (A1 không evolve, A2 parent ngẫu nhiên, A6 RTE-lite), dùng một sổ chi phí thống nhất (token API theo từng giai đoạn, GPU-hour cho rollout của learner, SFT và đánh giá), thì chi phí trên mỗi điểm tăng của từng nhánh là bao nhiêu ở 4B/9B? Giai đoạn nào chiếm phần lớn chi phí? TraceGym cho thấy rollout của learner và RL chiếm phần lớn GPU-hour (phụ lục D). Ta kiểm xem điều đó có đúng với SFT không.
+  2. **RQ2′ (đóng góp chính):** Bộ dự đoán rẻ, dùng pass rate của parent, loại skill, độ dài lời giải và loại toán tử, có giảm được token dựng trên mỗi task hữu ích mà không làm giảm điểm (so với không lọc và lọc ngẫu nhiên cùng tỷ lệ) không?
+  3. **RQ3′ (tùy chọn, nếu còn ngân sách):** Thêm đúng một pipeline rẻ dùng dữ liệu đã công bố (TMax-SFT hoặc FACET-6k, chi phí dựng coi như 0 nhưng ghi rõ) làm điểm neo, ở cùng token huấn luyện.
+- **Câu khẳng định đóng góp còn lại:** "Sổ chi phí end-to-end đầu tiên (API cộng GPU) cho tổng hợp task terminal có dẫn hướng theo learner, chạy SFT ở 4–9B, cộng một bộ lọc trước khi dựng giúp giảm chi phí trên mỗi task hữu ích." Câu này đúng tại ngày tra 2026-12-22/23. Viết thành một mục trong paper của idea 07, hoặc một short paper hay workshop paper riêng.
+- **Việc cần làm ngay:** từ pilot của idea 07, ghi log token theo giai đoạn ngay từ đầu (không tính lại sau). Ghi giá API kèm ngày tra. Không chốt các mức ngân sách trước khi có pilot.

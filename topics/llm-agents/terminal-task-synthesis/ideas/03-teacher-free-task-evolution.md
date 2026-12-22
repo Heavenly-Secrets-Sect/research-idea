@@ -2,7 +2,7 @@
 title: "Task evolution không cần teacher: tách phần lợi do curriculum khỏi phần lợi do distillation"
 type: research-idea
 topic: llm-agents/terminal-task-synthesis
-status: seed
+status: scoping
 owner:
 date: 2026-12-22
 seed_papers: [li-2026-recursive-task-evolution]
@@ -15,7 +15,9 @@ repo:
 # Task evolution không cần teacher
 
 ## Một câu
-Chạy vòng lặp kiểu RTE với hai yếu tố được kiểm soát chéo, (nguồn task: learner-guided hay ngẫu nhiên) × (nguồn trajectory: teacher cố định hay chính learner), để đo xem bao nhiêu phần lợi đến từ việc *chọn task* và bao nhiêu đến từ việc *chưng cất (distillation) từ teacher*. Đồng thời đề xuất một biến thể không cần teacher: learner tự giải task với **thông tin đặc quyền lấy miễn phí từ quá trình dựng task** (kỹ năng được ghép, điểm quyết định, ghi chú của Environment Builder). Đây là điểm mà SWE-growth và JOLT chưa làm.
+**(Bản thu hẹp sau kiểm tra novelty vòng 1, 2026-12-22):** Một nghiên cứu có kiểm soát, cân bằng số trajectory, ở chế độ SFT trên task terminal tổng hợp kiểu RTE. Thiết kế giai thừa (factorial) (nguồn task: learner-guided / không guided cùng phân phối seed) × (nguồn trajectory: teacher cố định / learner tự giải có rejection sampling / learner tự giải có thông tin đặc quyền) tách phần lợi của *chọn task* khỏi phần lợi của *distillation*. Trong nhánh có thông tin đặc quyền, ta so **loại** thông tin: metadata dựng task (kỹ năng ghép, điểm graft) so với mã nguồn verifier (cách JOLT làm). Ta **không** còn nhận là người đầu tiên làm task evolution terminal không cần teacher (AutoEnvScaling, TraceGym, Environment Evolution đã làm), cũng không nhận là người đầu tiên dùng thông tin từ quá trình dựng task làm privileged information (π-Play đã làm cho search QA).
+
+*Bản gốc (giữ lại để đối chiếu):* Chạy vòng lặp kiểu RTE với hai yếu tố được kiểm soát chéo, (nguồn task: learner-guided hay ngẫu nhiên) × (nguồn trajectory: teacher cố định hay chính learner), để đo xem bao nhiêu phần lợi đến từ việc *chọn task* và bao nhiêu đến từ việc *chưng cất (distillation) từ teacher*. Đồng thời đề xuất một biến thể không cần teacher: learner tự giải task với **thông tin đặc quyền lấy miễn phí từ quá trình dựng task** (kỹ năng được ghép, điểm quyết định, ghi chú của Environment Builder). Đây là điểm mà SWE-growth và JOLT chưa làm.
 
 ## Động lực và gap
 - RTE (arXiv 2612.10994) giữ một solver μ cố định và không nêu tên (§3.1, §1). Task chỉ thành parent khi μ giải được ít nhất một lần, và dữ liệu SFT (5.8k trajectory) là trajectory của μ. Như vậy mức tăng pass@1 trên Terminal-Bench 2.1, từ 42.70 lên 62.64 (Table 6, Gen1 = 49.16), lẫn hai thứ: curriculum tốt hơn, và hành vi của một teacher mạnh hơn.
@@ -60,3 +62,55 @@ Chạy vòng lặp kiểu RTE với hai yếu tố được kiểm soát chéo, 
 - [ ] Kiểm tra RTE đã công bố code, prompt và skill library (517 kỹ năng) chưa. Nếu chưa, viết lại phiên bản tối giản của skill grafting.
 - [ ] Pilot: 100 task con × Qwen3.5-9B, đo pass@1/pass@16 có và không có privileged hint, xem khoảng cách có đủ lớn để làm tiếp không.
 - [ ] Tạo `gaps.md` và `README.md` cho chủ đề này (ngoài phạm vi lần này).
+
+## Kiểm tra novelty vòng 1 (2026-12-22)
+
+**Người kiểm:** reviewer phản biện (adversarial). Tra ngày 22–23/12/2026 bằng web search (chế độ extended), arXiv HTML, Hugging Face Papers, tìm submission ICLR 2027 trên OpenReview. Mục tiêu là tìm bài đã làm đúng ý này.
+
+**Truy vấn đã chạy:**
+1. "teacher-free task synthesis terminal agent learner as its own solver self-improvement 2026"
+2. "self-distillation privileged information task construction metadata hints agent rejection sampling rationalization"
+3. "curriculum versus distillation disentangle synthetic task generation teacher trajectories controlled study agents"
+4. "self-play terminal agent proposer solver environment generation no teacher Terminal-Bench"
+5. "generator construction trace privileged hint solver self-distillation synthetic task construction self-play code environment"
+6. "huggingface papers teacher-free self-training terminal agent ablation teacher versus self-generated trajectories Terminal-Bench 2.1 random tasks control"
+7. "openreview ICLR 2027 self-improving agent task generation collapse long-run iterations environment synthesis"
+8. "iterated task synthesis rounds terminal agent diversity decreases across rounds seed pool sensitivity self-evolving environments" (dùng chung với idea 04)
+
+**Đã đọc toàn văn bản HTML** (qua WebFetch, phần lớn bài bị cắt ở khoảng 100k ký tự đầu nên phụ lục cuối có thể chưa đọc): 2610.14163, 2611.23876, 2604.14054, 2610.10447, 2612.23755, 2609.04128, 2607.14777. Chỉ mở trang abs: 2512.18552, 2506.01716.
+
+### Công trình gần nhất
+
+| Công trình | Đã làm (mục/bảng) | Khác biệt còn lại |
+|---|---|---|
+| **AutoEnvScaling**, arXiv [2610.14163](https://arxiv.org/abs/2610.14163) (10/2026, MSR, có code) | Chạy terminal flywheel với **một policy vừa propose environment vừa solve**, train bằng RL (DPPO, §3.3). Qwen3.6-35B-A3B: TB 2.1 avg@5 tăng 41.1 → 53.3 (§4.3, Fig. 6). Có ablation bỏ solver feedback khỏi proposer, mất 3.6 và 6.7 điểm (§4.2, Table 3; nhãn hàng trong Table 3 có vẻ bị đảo so với text). Cold start bằng 600 trajectory proposer, nguồn chưa rõ trong phần đã đọc (§4.3). Solver chỉ thấy instruction, tests và reference solution bị giấu (§3.1) | **Đe dọa mạnh nhất cho luận điểm "teacher-free terminal".** Bài này không có đối chứng task ngẫu nhiên/không guided với cùng solver, không có nhánh teacher-distillation ở cùng pipeline, không dùng metadata dựng task làm gợi ý, và chỉ dùng RL (không có SFT/rejection sampling) |
+| **TraceGym**, arXiv [2612.23755](https://arxiv.org/abs/2612.23755) | Environment sinh từ lỗi của Qwen3.6-27B, dựng bằng GPT-5.6-Sol. Train RFT trên rollout pass của chính learner, rồi curriculum GRPO, "không có teacher demonstration" (§5.1, Table 2): TB 2.1 48.8 → 56.2. Control "source task không sửa": 51.9 (Table 3). Tác giả tự nhận các chênh lệch control nằm trong nhiễu (§5.3) | Đã có learner tự sinh tín hiệu và control guided/không guided **với một nguồn trajectory**. Còn thiếu chiều thứ hai (teacher vs self), tức chưa có thiết kế giai thừa. Synthesis một lượt, không đệ quy |
+| **Environment Evolution**, arXiv [2609.04128](https://arxiv.org/abs/2609.04128) (Tencent Hunyuan) | Environment tiến hóa off-policy, Claude Opus 5 dựng. Learner Qwen3.6-27B/35B-A3B train bằng RFT trên rollout của chính nó rồi GRPO (§5.4), tăng 14.4 và 18.0 điểm trên TB 2.1 (abstract) | Lại một bài terminal mà learner tự sinh trajectory. Không có nhánh teacher, không có control task ngẫu nhiên với cùng solver (§5.5 chỉ so với co-evolution/ensemble) |
+| **SWE-growth**, arXiv [2611.23876](https://arxiv.org/abs/2611.23876) | So student-only self-play, self-play + teacher (SFT trên task student trượt, GRPO trên task kết quả lẫn lộn, không yêu cầu gap dương) và SWE-growth (Table 2). Round 2: Pro 29.1 / 29.9 / 31.7, TB 2.1 13.1 / 14.7 / 17.2. Có ablation fixed-pair gap, no refresh (Table 3). Ngân sách rollout gần bằng nhau (Table 7). Teacher Distillation thuần trên SWE-smith làm TB giảm 11.0 → 9.8 (Table 2) | **Không có** đối chứng "task ngẫu nhiên + cùng teacher" (đã kiểm Table 2, 3). Student không thấy injection patch (App. B.1), và không có gợi ý đặc quyền nào từ quá trình dựng task. Miền là bug injection trong repo SWE, TB chỉ dùng để đo OOD |
+| **π-Play**, arXiv [2604.14054](https://arxiv.org/abs/2604.14054) | **Dùng question construction path (QCP) do examiner tạo ra lúc dựng câu hỏi làm privileged information** cho teacher (là EMA của student), qua reverse-KL distillation (Eq. 7, 10, 11). Có ablation không distillation, GT only, Partial QCP (Table 3). Search QA, Qwen3-4B/8B | **Lấp ý (c) "metadata dựng task làm gợi ý đặc quyền" ở mức khái niệm.** Chưa làm trên environment terminal có thực thi, chưa dùng trong vòng SFT/rejection sampling, chưa so với teacher ngoài |
+| **JOLT**, arXiv [2610.10447](https://arxiv.org/abs/2610.10447) | Một policy đóng cả teacher-có-PI lẫn student. Với Terminal-Bench, PI là **mã nguồn verifier riêng** của task TMax (§4, App. A). TB 2.1 pass@1: base 5.18, GRPO 8.25, JOLT 6.56, JOLT+ 10.96 (Table 2, một run) | Đã có PI lấy từ artifact của task trên terminal. Không dựng task, không so với teacher ngoài. PI là verifier chứ không phải skill/điểm graft. Ta có thể dùng "PI = verifier source" làm một nhánh so sánh |
+| SEED, arXiv [2607.14777](https://arxiv.org/abs/2607.14777) | PI là hindsight skill do chính policy tóm tắt từ trajectory (§3.2–3.3). ALFWorld, WebShop, Search QA. Task cố định (§4.1) | Như bản gốc đã ghi: nguồn PI khác, không có terminal, không có task synthesis |
+| Self-Play SWE-RL, arXiv [2512.18552](https://arxiv.org/abs/2512.18552) ✓ (đã xác minh trang abs: Wei và cs., ICML 2026) | Một agent RL vừa chèn vừa sửa bug, không cần issue/test do người viết. SWE-bench Verified +10.4, Pro +7.8 (abstract) | Không có teacher, không có đối chứng chéo |
+| Self-Challenging Agents, arXiv [2506.01716](https://arxiv.org/abs/2506.01716) ✓ (đã xác minh: Zhou, Levine, Weston và cs., 6/2025) | Challenger/executor cùng một mô hình, Code-as-Task. Llama-3.1-8B trên M3ToolEval, TauBench (abstract) | Tool-use, không có terminal, không có đối chứng teacher |
+| AutoMaster, arXiv [2611.26510](https://arxiv.org/abs/2611.26510) ? (chỉ thấy qua kết quả tìm kiếm) | Theo snippet: có control random-subset và Task-Matched SFT từ rollout teacher không guided | Cần đọc. Có thể là template tốt cho thiết kế đối chứng |
+
+### Đánh giá
+
+| Tiêu chí | Điểm (1–5) | Lý do |
+|---|---|---|
+| Novelty | 2.5 | Ba thành phần đều đã có người làm riêng lẻ: teacher-free terminal flywheel (AutoEnvScaling, TraceGym, Environment Evolution), teacher vs student-only (SWE-growth), PI từ quá trình dựng task (π-Play) hay từ artifact task trên terminal (JOLT). Phần còn mới là **thiết kế giai thừa cân bằng dữ liệu**, tách curriculum khỏi distillation trên task terminal tổng hợp. Chưa thấy bài nào có ô "task không guided + cùng teacher" trong cùng pipeline (đã kiểm SWE-growth Table 2–3, AutoEnvScaling Table 3, TraceGym Table 3, Environment Evolution §5.5) |
+| Feasibility (≤ 8 GPU, 4–9B) | 3 | SFT 9B làm được. Nút thắt là dựng environment (Docker) và rollout với k lớn cho nhánh self. Theo TraceGym-4B (Table 2) và SWE-growth (Qwen3.5-9B làm weak teacher, §5.2), mô hình 4–9B có giải được một phần task terminal. Rủi ro pass@k gần 0 vẫn còn |
+| Impact | 3 | Kết quả trả lời câu hỏi mà cả họ RTE/RST/TraceGym còn để ngỏ: lợi đến từ đâu. Thuộc loại analysis paper, hợp Findings hoặc workshop |
+| Scoop risk | 4 | Lĩnh vực ra bài hằng tuần. Có ít nhất 3 nhóm lớn (MSR, Tencent, nhóm SWE-growth) đang có pipeline sẵn, chỉ cần thêm một ô đối chứng là xong |
+
+**Kết luận: THU HẸP.**
+
+**Luận điểm đóng góp còn lại (đã thu hẹp):** Trên task terminal tổng hợp kiểu RTE, ở chế độ SFT và với số trajectory bằng nhau, đây là thí nghiệm giai thừa đầu tiên (theo phạm vi đã tra) tách được phần lợi của chọn task theo learner khỏi phần lợi của distillation từ teacher. Thêm vào đó là phép so có kiểm soát **giữa các loại thông tin đặc quyền lấy từ pipeline**: skill được ghép và điểm graft, so với mã nguồn verifier (kiểu JOLT) và không có gợi ý, trong rejection sampling tự giải.
+
+**Câu hỏi nghiên cứu sau khi sửa (thay đổi so với bản gốc):**
+- **RQ1 (giữ, thành trọng tâm):** tách nguồn lợi trong thiết kế 2 × 3 (task: guided / không guided) × (trajectory: teacher / self rejection sampling / self + PI), số trajectory bằng nhau. *Sửa:* thêm ô "self" để trở thành giai thừa đầy đủ, và báo cả tương tác (interaction), không chỉ hiệu ứng chính.
+- **RQ2 (thu hẹp):** bỏ biến thể (b) "khởi động từ trạng thái", vì ReTerm và RL từ state đã thuộc idea 01. Với (c), không còn hỏi "PI từ quá trình dựng có giúp không" (π-Play đã trả lời ở QA) mà hỏi **loại PI nào giúp nhiều nhất và rò nhiều nhất** trên terminal: skill/điểm graft, verifier source, hay cả hai.
+- **RQ3 (giữ nhưng phụ):** điều kiện parent khi bỏ μ làm pool co lại nhanh đến mức nào. Chỉ chạy 2–3 generation. Nếu muốn chạy dài thì chuyển sang idea 04.
+- **Bỏ:** mọi câu chữ kiểu "đầu tiên bỏ teacher cho terminal" hay "đầu tiên dùng metadata dựng task làm PI".
+
+**Việc cần làm trước khi sang `approved`:** đọc phần còn lại (offset > 100k) của AutoEnvScaling để xem nguồn 600 trajectory cold start, vì nếu chúng đến từ mô hình mạnh hơn thì bài đó cũng không hẳn là teacher-free. Đọc AutoMaster 2611.26510. Kiểm tra code của AutoEnvScaling (GitHub MSR-Orchard/AutoEnvScaling) để dùng lại pipeline thay vì tự viết.

@@ -2,7 +2,7 @@
 title: "Task evolution chạy dài: dấu ấn của seed, sụp đổ đa dạng, bão hòa và quên kỹ năng ngoài terminal"
 type: research-idea
 topic: llm-agents/terminal-task-synthesis
-status: seed
+status: scoping
 owner:
 date: 2026-12-22
 seed_papers: [li-2026-recursive-task-evolution]
@@ -15,7 +15,9 @@ repo:
 # Task evolution chạy dài
 
 ## Một câu
-Chạy một vòng lặp kiểu RTE thu nhỏ trong **6–8 generation**, xuất phát từ **3 seed pool rời nhau**, rồi theo dõi theo thời gian bốn thứ: (i) phân phối kỹ năng của các nhánh có hội tụ về nhau không (dấu ấn của seed), (ii) độ đa dạng task có sụp không, (iii) khi nào lượng parent đủ điều kiện và mức tăng benchmark bão hòa, (iv) learner quên bao nhiêu kỹ năng ngoài terminal. Sau đó thử hai can thiệp rẻ: archive novelty theo lưới kỹ năng × domain (kiểu MAP-Elites/OMNI-EPIC), và replay dữ liệu chung.
+**(Bản thu hẹp sau kiểm tra novelty vòng 1, 2026-12-22):** Việc tổng hợp task terminal chạy 15 round đã có người làm (RST, Environment Evolution), nhưng ở chế độ **vòng hở (open-loop)**: learner không quay lại điều khiển việc sinh task. Ta so trực tiếp vòng hở với **vòng kín (closed-loop)** kiểu RTE, trong đó learner được train lại mỗi generation và chọn parent cho generation sau. Chạy khoảng 5 generation, với learner 4B, từ 2–3 seed pool rời nhau. Câu hỏi là chính việc đóng vòng qua learner có gây thêm dấu ấn seed, sụp đa dạng và quên kỹ năng ngoài terminal hay không. Các bài kia đều chưa đo hai thứ: dấu ấn seed (so nhiều seed pool) và quên ngoài terminal qua nhiều generation.
+
+*Bản gốc (giữ lại để đối chiếu):* Chạy một vòng lặp kiểu RTE thu nhỏ trong **6–8 generation**, xuất phát từ **3 seed pool rời nhau**, rồi theo dõi theo thời gian bốn thứ: (i) phân phối kỹ năng của các nhánh có hội tụ về nhau không (dấu ấn của seed), (ii) độ đa dạng task có sụp không, (iii) khi nào lượng parent đủ điều kiện và mức tăng benchmark bão hòa, (iv) learner quên bao nhiêu kỹ năng ngoài terminal. Sau đó thử hai can thiệp rẻ: archive novelty theo lưới kỹ năng × domain (kiểu MAP-Elites/OMNI-EPIC), và replay dữ liệu chung.
 
 ## Động lực và gap
 - RTE (arXiv 2612.10994) chỉ chạy 2 generation × 2 round. Gen1 cho pass@1 49.16 và Gen2 cho 62.64 trên Terminal-Bench 2.1 (Table 6). Khoảng 2,300 trong 5.8k trajectory đến từ Gen2 (chú thích Table 6). Paper không báo số trajectory riêng của Gen1.
@@ -71,3 +73,56 @@ Chạy một vòng lặp kiểu RTE thu nhỏ trong **6–8 generation**, xuất
 - [ ] Viết bộ gán nhãn kỹ năng tự động cho task terminal (lệnh, công cụ, loại file) và kiểm trên 50 task bằng tay.
 - [ ] Pilot 3 generation, 1 seed pool, learner 4B, để ước lượng chi phí trên mỗi generation trước khi chạy đủ.
 - [ ] Tạo `gaps.md` và `README.md` cho chủ đề này (ngoài phạm vi lần này).
+
+## Kiểm tra novelty vòng 1 (2026-12-22)
+
+**Người kiểm:** reviewer phản biện (adversarial). Tra ngày 22–23/12/2026 bằng web search (chế độ extended), arXiv HTML, Hugging Face Papers, tìm submission ICLR 2027 trên OpenReview.
+
+**Truy vấn đã chạy:**
+1. "many generations iterative environment synthesis diversity collapse seed dependence coding agents longitudinal"
+2. "iterated task synthesis rounds terminal agent diversity decreases across rounds seed pool sensitivity self-evolving environments"
+3. "open-ended task generation LLM agents saturation multiple rounds skill coverage drift generations self-evolving curriculum agent 2026"
+4. "catastrophic forgetting agentic fine-tuning terminal trajectories general capability degradation iterative rounds"
+5. "openreview ICLR 2027 self-improving agent task generation collapse long-run iterations environment synthesis"
+6. "self-play terminal agent proposer solver environment generation no teacher Terminal-Bench"
+7. "teacher-free task synthesis terminal agent learner as its own solver self-improvement 2026" (dùng chung với idea 03)
+8. "huggingface papers teacher-free self-training terminal agent ... random tasks control" (dùng chung với idea 03)
+
+**Đã đọc toàn văn bản HTML** (qua WebFetch, phần lớn bị cắt ở khoảng 100k ký tự đầu): 2608.05466, 2609.04128, 2606.21090, 2607.22529, 2610.14163, 2612.23755, 2611.23876, 2607.14004.
+
+### Công trình gần nhất
+
+| Công trình | Đã làm (mục/bảng) | Khác biệt còn lại |
+|---|---|---|
+| **RST**, arXiv [2608.05466](https://arxiv.org/abs/2608.05466) | **15 round tổng hợp đệ quy** (R1–R15, 639 seed TerminalWorld, 37,484 task; §4.1, §5). Đo theo round: yield, pass rate (Fig. 6), độ khó (pass@4 của DeepSeek-V4-Pro giảm 90% → 20% → 2.5% ở R1/R6/R15; §5.3), entropy domain 0.821 → 0.817, độ phủ seed gốc 98.3% (R2) → 60.1% (R15), similarity láng giềng gần nhất (median) 0.223 → 0.464 (§5.3–5.4, Fig. 4, 18–22). Có ablation 2×2 recursive vs non-recursive trong 3 round (Table 3). Generator là DeepSeek-V4-Pro, **learner không quay lại vòng** (§5.5) | **Lấp phần lớn RQ2/RQ3 cho vòng hở**: đã có đường cong đa dạng và độ khó theo round. Còn thiếu: vòng kín qua learner, so nhiều seed pool (bài này tự nhận "không phụ thuộc seed", §1, nhưng không có thí nghiệm kiểm), đo quên ngoài terminal |
+| **Environment Evolution**, arXiv [2609.04128](https://arxiv.org/abs/2609.04128) | Mỗi lineage tiến hóa **15 generation**, off-policy, không cần rollout của learner (§4, §5.2). Ở mức effort high/max, pass rate giảm đơn điệu về 0 (Fig. 3, Table 1). Có lập luận rằng co-evolution qua từng generation "làm giảm đa dạng", và có so evolution với co-evolution (§5.5, Fig. 7: 71.5 so với 62.9 cho 27B) | Đã so off-policy evolution với co-evolution, nghĩa là đã chạm câu hỏi vòng kín và vòng hở, nhưng chỉ so điểm cuối, không đo đa dạng hay dấu ấn seed theo generation. Chỉ có 1 seed pool (§5.1). Không đo quên (§6) |
+| AutoEnvScaling, arXiv [2610.14163](https://arxiv.org/abs/2610.14163) | Vòng kín qua solver failure, RL (§3.3). Có đường cong TB 2.1/4.0 theo bước train (Fig. 6) | Không nêu số round. Không đo đa dạng, seed hay quên. Tác giả tự nhận chưa biết lợi có kéo dài khi train lâu hơn không (§A.1) |
+| TraceGym, arXiv [2612.23755](https://arxiv.org/abs/2612.23755) | 7 round curriculum GRPO trên pool cố định. Theo dõi bão hòa: số env giải được một phần giảm 52 → 27 (§5.6). Có kiểm quên một lần: SWE-bench Verified 76.5 so với 76.5, Aider 47.9 → 49.0 (Table 5) | Pool cố định, không sinh task mới mỗi round. Quên chỉ đo một lần, không qua nhiều generation |
+| SWE-growth, arXiv [2611.23876](https://arxiv.org/abs/2611.23876) | 3 round (0–2), dừng khi dev plateau (§5.4). Lợi cross-domain không đơn điệu khi scale số source task (§5.4) | Không đo đa dạng hay quên (đã kiểm Table 2–3) |
+| Skill Self-Play, arXiv [2607.22529](https://arxiv.org/abs/2607.22529) | 5 iteration. Đa dạng qua PCA embedding (Fig. 5b, không có số). Skill active 86, effective 46 (Fig. 6). Unguided SP plateau sớm (Fig. 4a) | Tool-call và ZebraLogic, không có terminal, không so seed, không đo quên |
+| Rise-and-collapse, arXiv [2606.21090](https://arxiv.org/abs/2606.21090) | Rise-then-collapse trong RL code một lượt (Qwen2.5-3B/7B, chuỗi 10 × 20 step; §5.6, Table 6). Tác giả quy cho over-optimization trên phân phối cố định (abstract) | Không có agent, không sinh task, task set cố định |
+| Do Agent Optimizers Compound?, arXiv [2607.14004](https://arxiv.org/abs/2607.14004) | 2 phase tối ưu harness trên TB 2.0 (GPT-5.5), có đo regression (Table 8) | Chỉ tối ưu harness, không đổi trọng số, không sinh task |
+| Seed-Evolve-X, arXiv [2611.38911](https://arxiv.org/abs/2611.38911) ? | Theo snippet: đa dạng seed pool tăng qua các round evolution | Chưa đọc, cần kiểm |
+
+### Đánh giá
+
+| Tiêu chí | Điểm (1–5) | Lý do |
+|---|---|---|
+| Novelty | 2 | "Chạy nhiều generation, đo đa dạng và độ khó theo thời gian" đã có ở RST (15 round, nhiều metric đa dạng) và Environment Evolution (15 generation). Phần còn mới: (i) **vòng kín qua learner** so với vòng hở, có đo đa dạng theo generation, (ii) **so nhiều seed pool rời nhau**: chưa bài nào làm, RST chỉ tuyên bố mà không kiểm, (iii) **quên ngoài terminal tích lũy qua nhiều generation**: TraceGym chỉ đo một lần |
+| Feasibility (≤ 8 GPU, 4–9B) | 2 | Mỗi generation của vòng kín cần rollout learner, rollout solver, dựng environment và SFT. Với 3 seed × 2 vòng × 5 gen là 30 lượt. Dựng env chủ yếu tốn CPU và inference của mô hình dựng 27–32B. Đây là idea đắt nhất trong topic |
+| Impact | 3 | Thông tin hữu ích cho cộng đồng (vòng kín có đáng chi phí không). Nhưng nếu kết quả là "không khác biệt" thì khó đăng |
+| Scoop risk | 3 | RST và Environment Evolution đã có hạ tầng 15 round, chỉ cần thêm learner vào vòng là chạm ý này. Phần so nhiều seed pool ít bị tranh hơn |
+
+**Kết luận: THU HẸP.** Không BỎ, vì ba phần (i)–(iii) nói trên vẫn chưa ai làm (theo phạm vi đã tra). Tuy vậy, đây là idea yếu nhất về tỷ lệ novelty trên chi phí. Nên chỉ làm khi idea 07 (ablation nền) đã cho thấy chọn task theo learner có tác dụng ở 4–9B.
+
+**Luận điểm đóng góp còn lại (đã thu hẹp):** Đây là nghiên cứu dọc đầu tiên (theo phạm vi đã tra) so **vòng kín theo learner** với **vòng hở** trong tổng hợp task terminal. Nó đo dấu ấn seed bằng nhiều seed pool rời nhau, và đo quên ngoài terminal tích lũy qua các generation.
+
+**Câu hỏi nghiên cứu sau khi sửa (thay đổi so với bản gốc):**
+- **RQ1 (giữ, thành trọng tâm):** dấu ấn seed, đo trên 2–3 seed pool rời nhau, so giữa vòng kín và vòng hở.
+- **RQ2 (thu hẹp):** không còn hỏi chung "đa dạng có sụp không" (RST đã có đường cong cho vòng hở). Câu hỏi mới: *vòng kín có làm đa dạng giảm nhanh hơn vòng hở không*, đo bằng các metric RST dùng (entropy domain, độ phủ seed, similarity láng giềng gần nhất, §5.3–5.4) để so trực tiếp được.
+- **RQ3 (giữ):** bão hòa đến từ phía learner hay phía solver. Bổ sung: so với đường cong độ khó của RST (§5.3).
+- **RQ4 (giữ):** quên ngoài terminal qua các generation, có nhánh replay.
+- **RQ5 (đẩy xuống phụ):** archive novelty chỉ chạy nếu RQ2 cho thấy vòng kín sụp nhanh hơn.
+- **Giảm quy mô:** 5 generation (thay vì 6–8), 2 vòng × 2–3 seed pool, learner 4B. Nhánh "không evolution" có thể lấy RST làm mốc so sánh định tính thay vì chạy lại.
+
+**Việc cần làm trước khi sang `approved`:** đọc phần còn lại của RST (offset > 100k) để xem phụ lục về seed dependence. Đọc Seed-Evolve-X 2611.38911. Kiểm tra RST và Environment Evolution có công bố pool theo round không. Nếu có, nhánh vòng hở có thể dùng lại thay vì tự dựng.

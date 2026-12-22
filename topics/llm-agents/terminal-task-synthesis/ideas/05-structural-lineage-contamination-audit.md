@@ -2,7 +2,7 @@
 title: "Kiểm tra nhiễm bẩn theo cấu trúc và theo phả hệ tiến hóa cho corpus task terminal tổng hợp"
 type: research-idea
 topic: llm-agents/terminal-task-synthesis
-status: seed
+status: scoping
 owner:
 date: 2026-12-22
 seed_papers: [li-2026-recursive-task-evolution]
@@ -15,11 +15,13 @@ repo:
 # Kiểm tra nhiễm bẩn theo cấu trúc và theo phả hệ cho task terminal tổng hợp
 
 ## Một câu
-Xây một bộ phát hiện **contamination** (nhiễm bẩn: dữ liệu train trùng hoặc gần trùng với tập test) nhiều tầng cho task terminal. Bộ này so sánh cả **artifact thực thi được** (đường dẫn output, cây file, package, các assertion của verifier, tập lệnh của lời giải mẫu), chứ không chỉ chữ của instruction. Ta hiệu chỉnh nó trên một tập biến thể "cài cắm" có nhãn, rồi dùng nó để đo xem quá trình tiến hóa đệ quy (RTE, RST) có trôi dần về phía 89 task của Terminal-Bench 2.1 qua từng thế hệ không. Khác công trình gần nhất ở chỗ: các bài trước chỉ dùng n-gram hoặc shingle trên văn bản, cho từng corpus một, và không theo dõi phả hệ.
+*(Bản thu hẹp sau kiểm tra novelty vòng 1, 2026-12-22; bản gốc giữ ở cuối mục này.)* Đo xem **vòng chọn task theo thất bại của learner** (RTE: solver pass, learner p̂ < 1/2) có **làm giàu** (enrich) các task là biến thể của Terminal-Bench 2.1 hay không, và nhiễm bẩn có **lan theo phả hệ** (task con của parent bị nhiễm cũng bị nhiễm) qua các thế hệ hay không. Bộ phát hiện **không tự xây mới**: dùng lại công cụ công khai `calibforge-decontam` (6 tín hiệu truy hồi + LLM fingerprint judge) và 405 nhãn CalibForge, chỉ bổ sung một tầng artifact *chạy được* (trạng thái container sau build) làm ablation rẻ. Kèm phân tích ảnh hưởng **theo từng task** TB2.1 bị nhiễm, thay vì điểm gộp.
+
+> Bản gốc (seed): "Xây một bộ phát hiện contamination nhiều tầng... so sánh cả artifact thực thi được... Khác công trình gần nhất ở chỗ: các bài trước chỉ dùng n-gram hoặc shingle trên văn bản, cho từng corpus một, và không theo dõi phả hệ." Phần "các bài trước chỉ dùng n-gram/shingle" **sai**: công cụ của audit marin đã dùng file overlap, embedding và LLM judge, chạy được cho mọi corpus định dạng Harbor (xem mục kiểm tra novelty bên dưới).
 
 ## Động lực và gap
 - **Gap T4 của seed paper.** RTE (2612.10994) báo Terminal-Bench 2.1 pass@1 tăng từ 42.70 lên 62.64 (abstract) mà không có bước decontamination hay kiểm tra overlap nào với 89 task test. Seed của RTE lấy từ TerminalWorld, Terminal-Lego, các procedural family và kiểu tổng hợp skill như Nemotron-Terminal. Ta chưa biết các nguồn này sạch đến đâu.
-- **Kiểm tra theo chữ đã được chứng minh là bỏ sót.** CalibForge (2608.06352, Phụ lục D) dùng 14-gram exact match, rồi 5-shingle Jaccard (ngưỡng 0.30 cho instruction, 0.45 cho verifier/test code), cộng thêm kiểm tra cấu trúc (output path trùng, test function trùng). Dù vậy, một audit cộng đồng sau đó vẫn tìm ra 404 trên 5,431 task là biến thể của các task TB2.1 cụ thể, và lần quét n-gram/shingle chỉ bắt được 32 task trong số đó ([marin issue #10832](https://github.com/marin-community/marin/issues/10832), mở ngày 2026-11-01). Bản v3 của CalibForge đã gỡ 405 task và thừa nhận "our screening missed some variants" (Phụ lục D). Audit trong issue này phải dùng LLM judge so sánh với một "fingerprint" của task test, cộng một model thứ hai để xử lý các cặp còn lưỡng lự.
+- **Kiểm tra theo chữ đã được chứng minh là bỏ sót.** CalibForge (2608.06352, Phụ lục D) dùng 14-gram exact match, rồi 5-shingle Jaccard (ngưỡng 0.30 cho instruction, 0.45 cho verifier/test code), cộng thêm kiểm tra cấu trúc (output path trùng, test function trùng). Dù vậy, một audit cộng đồng sau đó vẫn tìm ra 404 trên 5,431 task là biến thể của các task TB2.1 cụ thể, và lần quét n-gram/shingle chỉ bắt được 32 task trong số đó ([marin issue #10832](https://github.com/marin-community/marin/issues/10832), mở ngày 2026-11-01). Bản v3 của CalibForge đã gỡ 405 task và thừa nhận "our screening missed some variants" (Phụ lục D). Audit trong issue này dùng LLM judge so sánh với một "fingerprint" của task test (viết trước khi thấy ứng viên), cộng một model thứ hai để xử lý các cặp còn lưỡng lự. Issue còn ghi một số task mang cả canary GUID của Terminal-Bench trong file khởi đầu. *(Đã đọc toàn văn issue ngày 2026-12-22; xem mục kiểm tra novelty.)*
 - **Nhiễm bẩn mềm vẫn làm điểm tăng.** Bài Soft Contamination (2602.12413, abstract) cho thấy semantic duplicate (trùng nội dung nhưng khác chữ) phổ biến trong corpus post-training. Fine-tune trên chúng làm tăng điểm trên phần held-out của cùng benchmark nhưng không chuyển sang benchmark gần nghĩa ("shallow generalization").
 - **Kết quả "không ảnh hưởng" hiện có còn yếu.** Issue marin báo: một lần SFT Qwen3.5-4B, 1B token, cho TB2.1 là 18.7 cả khi có lẫn khi bỏ các biến thể. Đây chỉ là một model nhỏ, đo bằng điểm gộp. Điểm gộp có thể che mất hiệu ứng trên đúng các task bị nhiễm.
 - **Tiến hóa dẫn dắt bởi learner là một rủi ro riêng.** Ở RTE, task con được chọn theo chỗ learner thất bại. Nếu thất bại của learner tập trung vào những skill mà Terminal-Bench kiểm tra, vòng lặp có thể kéo task con lại gần tập test qua từng vòng, kể cả khi seed ban đầu sạch. Chưa bài nào đo điều này theo độ sâu phả hệ.
@@ -38,14 +40,14 @@ Tra ngày 2026-12-22. Phạm vi: WebSearch (standard và extended) với các tr
 | Công trình | Đã làm | Ta thêm |
 |---|---|---|
 | CalibForge (2608.06352) và [marin issue #10832](https://github.com/marin-community/marin/issues/10832) | Decontamination bằng n-gram, shingle và cấu trúc (Phụ lục D). Audit cộng đồng bằng LLM fingerprint judge tìm ra 404/5,431 biến thể, n-gram chỉ bắt được 32. Một lần SFT 4B không thấy điểm gộp thay đổi. | Dùng 405 task bị gỡ làm **nhãn thật** để hiệu chỉnh bộ phát hiện. Mở rộng sang nhiều corpus, thêm chiều phả hệ, đo ảnh hưởng theo từng task và nhiều cỡ model. |
-| TMax (2606.23321) | Kiểm tra overlap bằng cửa sổ 13-gram với TB2.0 và TB-Lite. Theo kết quả tìm kiếm, chỉ TerminalTraj có overlap khác 0 (khoảng 0.5% trên TB2). Chưa đối chiếu với bảng gốc. | Cho thấy (nếu H1 đúng) rằng n-gram đánh giá thấp mức nhiễm. Chạy lại trên cùng các corpus bằng bộ phát hiện có cấu trúc. |
+| TMax (2606.23321) | Kiểm tra overlap bằng cửa sổ 13-gram (stride 1) trên mô tả task với TB2.0 và TB-Lite (App. C.5, Table 11). TMax 0% với cả hai; chỉ TerminalTraj có overlap khác 0: 0.2% trên TB-Lite, 0.5% trên TB2. TMax **không** chạy với TB2.1 vì coi 2.1 là bản sửa của 2.0 (đã đối chiếu PDF ngày 2026-12-22). | Cho thấy (nếu H1 đúng) rằng n-gram đánh giá thấp mức nhiễm. Chạy lại trên cùng các corpus bằng bộ phát hiện có cấu trúc. |
 | On Data Engineering for Terminal (2602.21193) | Lọc prompt có 14-gram trùng với TB2.0. | Như trên. |
 | Soft Contamination (2602.12413) | Semantic duplicate bằng embedding trên corpus Olmo 3. Fine-tune có kiểm soát cho thấy shallow generalization trên bài toán code và toán. | Chuyển sang task **agentic có môi trường**, nơi phần "trùng" nằm ở môi trường và verifier chứ không chỉ ở văn bản. |
 | SWE-Bench Illusion (2506.12286), SWE-rebench (2505.20411) | Probe ghi nhớ (đoán file lỗi khi không có repo). Benchmark lấy task mới liên tục để tránh nhiễm. | Ta không dựng benchmark mới quy mô lớn, mà làm công cụ audit cho **dữ liệu train tổng hợp**, kèm một bộ held-out nhỏ. |
 | Hierarchical contamination detection (2511.17602) | Phát hiện nhiều tầng (token, embedding, paraphrase) cho dữ liệu tổng hợp dạng văn bản. | Thêm tầng artifact thực thi được và tầng phả hệ. |
 | Terminal-Bench (2601.11868), Benchmarks as Software (2611.08417) | Bài Terminal-Bench nói canary string chỉ là "symbolic safeguard" vì repo công khai. Benchmarks as Software sửa khoảng 30% số task, ra bản TB2.1. | Lượng hóa rủi ro mà các tác giả đã nêu nhưng chưa đo. |
 
-Nhận định novelty, tra ngày 2026-12-22: chưa thấy công trình nào (1) fingerprint task terminal theo artifact môi trường và verifier để phát hiện nhiễm, hoặc (2) đo độ tương đồng với tập test theo độ sâu thế hệ của pipeline tổng hợp đệ quy. Nguồn đã tra liệt kê ở bảng trên. Trong các bài này, issue marin là gần nhất về phương pháp nhưng chỉ xét một corpus và chỉ dùng LLM judge.
+Nhận định novelty, tra ngày 2026-12-22 (bản seed, **đã sửa ở vòng 1**): ý (1) "fingerprint theo artifact" phần lớn đã có trong `calibforge-decontam` (tín hiệu "shingle and file overlap", "rare identifiers", fingerprint embedding). Nhận định cũ "issue marin chỉ xét một corpus và chỉ dùng LLM judge" là **sai**: công cụ dùng 6 tín hiệu truy hồi rồi mới tới LLM judge, và nhận mọi thư mục task định dạng Harbor. Ý (2) "đo theo độ sâu thế hệ" vẫn chưa thấy ai làm. Xem mục kiểm tra novelty vòng 1.
 
 ## Thiết kế thí nghiệm tối thiểu (MVP)
 - **Dữ liệu:**
@@ -70,5 +72,55 @@ Nhận định novelty, tra ngày 2026-12-22: chưa thấy công trình nào (1)
 - [ ] Đọc toàn văn RTE (2612.10994): mục dữ liệu seed, xem có công bố task và verifier không, xem nguồn TerminalWorld và Terminal-Lego có liên quan đến repo Terminal-Bench không.
 - [ ] Tải danh sách 405 task đã gỡ của CalibForge và bản decontaminated (link trong marin issue #10832). Kiểm license.
 - [ ] Viết trình trích fingerprint artifact cho định dạng task Harbor/Terminal-Bench. Chạy thử trên 89 task TB2.1 và 405 task CalibForge.
-- [ ] Đối chiếu bảng overlap của TMax (2606.23321) với số liệu gốc trước khi trích dẫn.
+- [x] Đối chiếu bảng overlap của TMax (2606.23321) với số liệu gốc: đúng (App. C.5, Table 11), nhưng là TB2.0, không phải TB2.1.
 - [ ] Sinh thử 20 biến thể cài cắm, đo recall của n-gram để kiểm tra H1 sớm.
+
+## Kiểm tra novelty vòng 1 (2026-12-22)
+Người kiểm: reviewer phản biện (vai "cố giết idea"). Ngày tra: 2026-12-22.
+
+**Truy vấn đã chạy** (WebSearch extended trừ khi ghi khác):
+1. `contamination synthetic agent training data Terminal-Bench near-duplicate environment 2026`
+2. `decontamination Docker environment verifier fingerprint terminal tasks benchmark overlap`
+3. `lineage drift recursive synthetic data generation similarity to benchmark test set across generations`
+4. `Terminal-Bench 2.1 variants training data LLM judge contamination audit CalibForge removed 405 tasks`
+5. `openreview ICLR 2027 contamination agentic benchmark synthetic environments semantic duplicates`
+6. `marin-community marin issue 10832 Terminal-Bench variants decontamination` (standard; không ra, nên đọc thẳng bằng `gh issue view`)
+7. `structural similarity contamination Dockerfile test.py solution.sh benchmark leakage agentic tasks embedding environment`
+8. `self-evolving task synthesis curriculum drift toward benchmark contamination generations agent "evaluation leakage" learner failures`
+9. `synthetic task generator reproduces benchmark tasks memorized teacher leakage agentic environment synthesis audit 2026`
+10. GitHub: `gh issue view 10832 -R marin-community/marin`, `gh repo view rdolmedo/calibforge-decontam`.
+
+**Đã đọc toàn văn:** CalibForge v3 (PDF, mục 3.1–3.2 và Phụ lục D), TMax (PDF, §3.1, App. C.2, C.5, Table 10–11), marin issue #10832 (toàn văn và comment), README của `rdolmedo/calibforge-decontam`. Chỉ đọc abstract/snippet: Meta-Task 2607.27929, AutoEnvScaling 2610.14163, agent-task-lint (GitHub), Cross-Context Verification 2603.21454.
+
+### Công trình gần nhất
+
+| Công trình | Đã làm (mục/bảng) | Khác biệt còn lại |
+|---|---|---|
+| [marin issue #10832](https://github.com/marin-community/marin/issues/10832) (mở 2026-11-01, đã đóng) | 404/5,431 task CalibForge là biến thể của task TB2.1 cụ thể (+1 TB-Lite = 405); quét n-gram/shingle chỉ bắt 32. Định nghĩa "variant" rõ ràng (crux, workaround, instance, lựa chọn đặc trưng, template, starter files; cùng genre không tính). Một số task mang canary GUID. SFT Qwen3.5-4B, 1B token: TB2.1 18.7 so với 18.7. | Chỉ một corpus, chỉ điểm gộp, một cỡ model. Không xét phả hệ hay cơ chế chọn task. |
+| [`rdolmedo/calibforge-decontam`](https://github.com/rdolmedo/calibforge-decontam) (README) | **Công cụ tổng quát** cho mọi corpus định dạng Harbor. 6 tín hiệu truy hồi trên CPU (TF-IDF instruction, TF-IDF instruction+tests, rare identifiers, shingle và file overlap, embedding instruction, embedding fingerprint) → LLM fingerprint judge (REUSE/WEAK_REUSE/NO_REUSE, 2–8 mẫu) → model thứ hai cho cặp lưỡng lự. Lặp mở rộng cửa sổ tới khi hội tụ. Audit độc lập: precision cặp khoảng 0.8, recall khoảng 0.9. File chỉ đọc dạng text, không chạy container. | Đây là mối đe dọa lớn nhất: **RQ1 (bộ phát hiện mới) và RQ2 (quét nhiều corpus) gần như là dùng lại công cụ này**. Chỉ còn: tầng artifact *sau khi build/chạy* (công cụ không thực thi), và chuyện so sánh có hệ thống các tầng trên nhãn cài cắm. |
+| CalibForge v3 ([2608.06352](https://arxiv.org/abs/2608.06352)), Phụ lục D, §3.1–3.2 | 14-gram, rồi 5-shingle Jaccard (ngưỡng 0.30 instruction, 0.45 verifier/test code; đã kiểm trong PDF, trang HTML hiển thị lỗi), cộng output path, test function, task family. Gỡ 405 task (92 multi-solver, 313 contrastive), còn 5,026. Thừa nhận: "the authoring agent had no explicit instruction to exclude benchmark sources, and our screening missed some variants". Chỉ retrain 35B trên dữ liệu đã lọc: TB2.1 **47.57%** (bản gốc, chỉ có trong text §3.2) so với **46.44 ±1.63%** (bản đã lọc, Table 1). Transfer, ablation, GRPO "predate this change and may be affected by overlap". | Không phân tích theo từng task bị nhiễm. Hai con số là hai lần train khác nhau, không phải ablation có kiểm soát. Cơ chế nhiễm được nêu là *web research của authoring agent*, không phải vòng chọn task. |
+| TMax ([2606.23321](https://arxiv.org/abs/2606.23321)), App. C.5, Table 11 | 13-gram trên mô tả task với TB2.0 và TB-Lite. TMax 0%; TerminalTraj 0.2% (TB-Lite), 0.5% (TB2). Không chạy với TB2.1. | Chỉ lexical; đúng loại kiểm tra mà issue marin cho thấy bỏ sót phần lớn biến thể. |
+| Meta-Task 2607.27929, AutoEnvScaling 2610.14163 (snippet) | n-gram (3/5/8), TF-IDF, khớp technical entity; AutoEnvScaling tự nhận 13-gram không loại được bản paraphrase. | Như trên, lexical. |
+| Cross-Context Verification 2603.21454 (snippet) | Độ tương đồng AST (tree edit distance) cho lời giải. | Không phải task môi trường; ý tưởng "so cấu trúc" đã có ở mức code. |
+| Các bài recursive degradation (2609.34257, 2606.31991; snippet) | Đo trôi qua thế hệ khi train đệ quy trên dữ liệu tự sinh. | Đo collapse, không đo độ gần với tập test, không có vòng chọn theo learner. |
+
+Không tìm thấy bài nào đo (a) độ gần với tập test theo độ sâu phả hệ của pipeline tổng hợp đệ quy, hay (b) việc luật chọn parent theo thất bại của learner có làm giàu task bị nhiễm hay không. Không thấy bài ICLR 2027/OpenReview nào trùng (một lần tra; OpenReview không có search công khai cho submission đang ẩn danh, nên đây là điểm mù).
+
+### Đánh giá
+| Tiêu chí | Điểm (1–5) | Lý do |
+|---|---|---|
+| Novelty | 2 (bản gốc) → **3** (bản thu hẹp) | Bộ phát hiện và quét nhiều corpus đã có công cụ công khai làm tốt (P≈0.8, R≈0.9). Còn mới: tương tác giữa luật chọn parent và nhiễm bẩn, lan theo phả hệ, ảnh hưởng theo từng task. |
+| Feasibility | **3** | Thí nghiệm "làm giàu" rẻ: chạy learner + solver trên 405 task bị gắn cờ và một mẫu task sạch cùng genre, áp luật B của RTE, đếm tỷ lệ. Phần tái hiện 2–3 thế hệ RTE-style tốn inference (RTE báo 222.0k input token mỗi case, Table 8) nhưng làm được ở vài trăm task với model mở 27–32B trên ≤8 GPU. SFT 4B/9B vài lần là trong khả năng. |
+| Impact | **3** | Nếu luật chọn theo learner làm giàu biến thể TB, đó là cảnh báo trực tiếp cho RTE, CalibForge và mọi pipeline "learner-guided". Nếu không, vẫn là kết quả âm có ích nhưng khó đăng ở main track. |
+| Scoop risk | **3** | Tác giả công cụ decontam đã quét CalibForge và có thể quét tiếp corpus khác bất kỳ lúc nào (phần RQ2 cũ có rủi ro 4–5). Phần phả hệ/chọn task chưa thấy ai nhắm tới. |
+
+### Kết luận: **THU HẸP**
+Bỏ đóng góp "bộ phát hiện mới" làm trọng tâm. Dùng `calibforge-decontam` làm detector chính, nhãn 405 task làm dương tính. Tầng artifact sau build chỉ còn là một ablation nhỏ (có bắt thêm biến thể mà công cụ text bỏ sót không?), không phải claim chính.
+
+**Câu hỏi nghiên cứu sau khi thu hẹp** (thay RQ1–RQ4 ở trên; RQ cũ giữ lại để tham chiếu):
+- **RQ1′ (làm giàu do luật chọn, mới).** Trên CalibForge bản gốc, luật parent của RTE (solver pass ≥ 1 lần, learner p̂ < 1/2) chọn task bị gắn cờ với tỷ lệ cao hơn tỷ lệ nền (404/5,431 ≈ 7.4%, phép chia của nhóm) không? So với chọn ngẫu nhiên và chọn theo độ khó thuần (chỉ theo pass rate của solver). Đây là thí nghiệm rẻ nhất, làm trước.
+- **RQ2′ (lan theo phả hệ).** Trong bản tái hiện 2–3 thế hệ RTE-style bằng model mở, xuất phát từ seed có trộn một tỷ lệ biết trước task bị gắn cờ: tỷ lệ task con bị detector gắn cờ thay đổi thế nào theo thế hệ, tách theo (a) parent bị nhiễm và parent sạch, (b) skill grafting và state grafting, (c) chọn theo learner và chọn ngẫu nhiên?
+- **RQ3′ (ảnh hưởng theo từng task).** SFT 4B và 9B trên CalibForge gốc so với bản đã lọc, cùng ngân sách token. Đo Δ pass theo từng task trên ba nhóm: task TB2.1 có biến thể trong train, task TB2.1 sạch, một benchmark terminal khác. Câu hỏi: con số 18.7 = 18.7 (issue marin) và 47.57 so với 46.44 (CalibForge) có che một hiệu ứng tập trung ở nhóm task bị nhiễm không?
+- **RQ4′ (phụ).** Tầng artifact sau build (cây file, binary, đích assertion) có bắt thêm biến thể mà `calibforge-decontam` bỏ sót trên một tập biến thể cài cắm không? Nếu không, ghi rõ là kết quả âm.
+
+**Số liệu đã sửa sau khi đọc toàn văn:** (1) TMax 0.5%/0.2% là với TB2.0/TB-Lite, không phải TB2.1. (2) Nhận định "issue marin chỉ dùng LLM judge, chỉ một corpus" sai ở vế đầu: công cụ có 6 tín hiệu truy hồi. (3) Thêm: CalibForge tự báo 47.57% (bản gốc) và 46.44 ±1.63% (bản lọc) trên TB2.1 cho model 35B. (4) Ngưỡng 0.30/0.45 đã kiểm trong PDF v3, đúng.
