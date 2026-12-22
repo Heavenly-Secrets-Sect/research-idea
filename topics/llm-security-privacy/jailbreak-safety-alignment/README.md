@@ -1,0 +1,59 @@
+---
+title: "Chủ đề: Jailbreak, độ bền của safety alignment và guard model"
+type: topic
+topic: llm-security-privacy/jailbreak-safety-alignment
+status: active
+owner:
+date: 2026-12-23
+---
+
+# Jailbreak, độ bền của safety alignment và guard model
+
+- **Jailbreak:** đầu vào khiến mô hình đã căn chỉnh an toàn (safety-aligned) làm theo yêu cầu có hại mà bình thường nó từ chối. Các họ chính: tối ưu hậu tố bằng gradient (GCG, white-box), dùng LLM tấn công lặp truy vấn (PAIR, black-box), nhồi nhiều ví dụ vào ngữ cảnh dài (many-shot), và đổi ngôn ngữ, nhất là ngôn ngữ ít tài nguyên.
+- **Độ bền của safety alignment:** an toàn có giữ được sau khi fine-tune không. Fine-tune với vài mẫu độc, thậm chí dữ liệu lành, cũng làm hỏng an toàn. **Shallow safety alignment** là khi căn chỉnh chỉ thay đổi phân phối ở vài token đầu của câu trả lời, nên tấn công prefill (điền sẵn phần đầu câu trả lời) hay fine-tune dễ vượt qua.
+- **Guard model:** bộ phân loại riêng (Llama Guard, WildGuard, PolyGuard…) chấm prompt và câu trả lời theo một taxonomy rủi ro, đặt trước hoặc sau mô hình chính.
+- **Over-refusal:** mô hình hoặc guard từ chối cả yêu cầu lành vì giống bề mặt yêu cầu có hại. Đây là mặt kia của an toàn. Một phòng thủ chỉ báo tỷ lệ tấn công thành công (ASR, attack success rate) mà không báo over-refusal là chưa đủ.
+
+**Phạm vi so với [prompt-injection-agents](../prompt-injection-agents/README.md):** chủ đề kia hỏi về **toàn vẹn hành động của agent** khi dữ liệu bên thứ ba chứa chỉ dẫn độc. Chủ đề này hỏi về việc **chính người dùng** cố ý (jailbreak) hoặc vô tình (ngôn ngữ, fine-tune) làm mô hình sinh nội dung có hại, và về chi phí over-refusal của phòng thủ. Khi một gap dính cả hai (ví dụ guard cho agent), ghi ở prompt-injection-agents và link sang đây.
+
+**Đạo đức:** chỉ phân tích tài liệu và dùng benchmark công khai (HarmBench, JailbreakBench, StrongREJECT, XSTest, OR-Bench, các bộ đa ngôn ngữ đã công bố). Không viết hay công bố payload jailbreak cụ thể. Không thử trên dịch vụ thật của người khác. Mục tiêu là đo và cải thiện phòng thủ.
+
+Chủ đề này **chưa có seed paper được phân tích kỹ**. Bản đồ dưới đây dựng từ các lần tra ngày 2026-12-23 (web search, arXiv API và trang arXiv abs), chủ yếu đọc abstract. Với SEA-SafeguardBench (2512.05501), PolyGuard (2504.04377), SEALGuard (2507.08898) và 2612.00616 có mở HTML hoặc PDF để kiểm tra danh sách ngôn ngữ. Chưa đọc toàn văn bài nào. Venue chỉ ghi khi trang arXiv hoặc trang hội nghị có ghi.
+
+## Bản đồ công trình liên quan
+
+| Nhánh | Công trình | Ý chính theo abstract |
+|---|---|---|
+| Tấn công nền tảng | [GCG, arXiv 2307.15043](https://arxiv.org/abs/2307.15043) (2023); [PAIR, arXiv 2310.08419](https://arxiv.org/abs/2310.08419) (2023); [Many-shot Jailbreaking](https://proceedings.neurips.cc/paper_files/paper/2024/hash/ea456e232efb72d261715e33ce25f208-Abstract.html) (NeurIPS 2024, không có bản arXiv, đọc trang NeurIPS) | GCG: hậu tố đối kháng tìm bằng greedy và gradient, chuyển được sang mô hình đóng. PAIR: thường dưới 20 truy vấn black-box. Many-shot: hiệu quả tăng theo power law tới hàng trăm shot, mở ra nhờ ngữ cảnh dài |
+| Đa ngôn ngữ | [Low-Resource Languages Jailbreak GPT-4, arXiv 2310.02446](https://arxiv.org/abs/2310.02446) (SoLaR Workshop NeurIPS 2023); [Multilingual Jailbreak Challenges, arXiv 2310.06474](https://arxiv.org/abs/2310.06474) (ICLR 2024) | Dịch prompt độc sang ngôn ngữ ít tài nguyên: GPT-4 làm theo 79% trên AdvBench. Ngôn ngữ ít tài nguyên có khả năng ra nội dung hại khoảng 3 lần ngôn ngữ nhiều tài nguyên (ChatGPT, GPT-4) |
+| Đánh giá chuẩn | [HarmBench, arXiv 2402.04249](https://arxiv.org/abs/2402.04249) (2024); [JailbreakBench, arXiv 2404.01318](https://arxiv.org/abs/2404.01318) (NeurIPS 2024 D&B); [StrongREJECT, arXiv 2402.10260](https://arxiv.org/abs/2402.10260) (2024) | HarmBench so 18 phương pháp red teaming trên 33 mô hình và phòng thủ. JailbreakBench: 100 hành vi, threat model và hàm chấm chuẩn. StrongREJECT: các cách chấm cũ phóng đại hiệu quả jailbreak; jailbreak thường làm giảm năng lực mô hình |
+| Fine-tune làm hỏng an toàn | [Fine-tuning Compromises Safety, arXiv 2310.03693](https://arxiv.org/abs/2310.03693) (2023); [Emergent Misalignment, arXiv 2502.17424](https://arxiv.org/abs/2502.17424) (bản trước được nhận ở ICML 2025) | 10 mẫu độc, dưới 0.20 USD qua API là phá được GPT-3.5 Turbo. Dữ liệu lành cũng làm giảm an toàn, ít hơn. Fine-tune hẹp (code không an toàn) gây lệch hành vi rộng |
+| Shallow alignment | [Safety Alignment Should Be More Than a Few Tokens Deep, arXiv 2406.05946](https://arxiv.org/abs/2406.05946) (ICLR 2025 theo kết quả tìm kiếm); [When Autoregressive Consistency Hurts Safety Alignment, arXiv 2606.04168](https://arxiv.org/abs/2606.04168) (2026); [SPF, arXiv 2601.10141](https://arxiv.org/abs/2601.10141) (2026) | Căn chỉnh chỉ sâu vài token đầu giải thích chung suffix attack, prefill, decoding attack, fine-tune attack. 2606.04168: giải thích bằng động học học, đề xuất huấn luyện với trạng thái tiếp nối có hại xấu nhất. SPF: gradient an toàn nằm trong không gian hạng thấp, bỏ thành phần xung đột khi fine-tune |
+| Cơ chế từ chối | [Refusal Is Mediated by a Single Direction, arXiv 2406.11717](https://arxiv.org/abs/2406.11717) (2024); [Refusal Direction is Universal Across Safety-Aligned Languages, arXiv 2505.17306](https://arxiv.org/abs/2505.17306) (2025, bản sửa 2026) | Một hướng trong residual stream điều khiển việc từ chối ở 13 mô hình mở tới 72B. Hướng lấy từ tiếng Anh vượt được từ chối ở 14 ngôn ngữ khác gần như hoàn toàn (dữ liệu PolyRefuse dịch từ tiếng Anh) |
+| Phòng thủ ở mô hình | [Circuit Breakers, arXiv 2406.04313](https://arxiv.org/abs/2406.04313) (2024); [Constitutional Classifiers, arXiv 2501.18837](https://arxiv.org/abs/2501.18837) (2025) | Ngắt biểu diễn gây đầu ra có hại thay vì huấn luyện từ chối. Constitutional Classifiers: hơn 3.000 giờ red teaming không ai tìm ra universal jailbreak; refusal trên traffic thật tăng 0.38% tuyệt đối, overhead inference 23.7% |
+| Guard model | [Llama Guard, arXiv 2312.06674](https://arxiv.org/abs/2312.06674) (2023); [WildGuard, arXiv 2406.18495](https://arxiv.org/abs/2406.18495) (NeurIPS 2024); [PolyGuard, arXiv 2504.04377](https://arxiv.org/abs/2504.04377) (COLM 2025); [CREST, arXiv 2512.02711](https://arxiv.org/abs/2512.02711) (LREC 2026) | WildGuard: 92K mẫu, 13 loại rủi ro, giảm ASR từ 79.8% xuống 2.4%. PolyGuard: 1.91M mẫu, 17 ngôn ngữ, **không có tiếng Việt** (theo danh sách trong bản HTML). CREST: 0.5B tham số, 100 ngôn ngữ, chỉ huấn luyện trên 13 ngôn ngữ nhiều tài nguyên |
+| Guard Đông Nam Á | [SEALGuard, arXiv 2507.08898](https://arxiv.org/abs/2507.08898) (2025); [SEA-SafeguardBench, arXiv 2512.05501](https://arxiv.org/abs/2512.05501) (2025); [SEA-Guard, arXiv 2602.01618](https://arxiv.org/abs/2602.01618) (2026) | SEALSBench hơn 260.000 prompt, 10 ngôn ngữ có tiếng Việt, dịch bằng Google Translate API (theo PDF). LlamaGuard giảm DSR 9% với prompt độc và 18% với jailbreak đa ngôn ngữ. SEA-SafeguardBench: 21.640 mẫu, 8 ngôn ngữ có tiếng Việt, viết gốc và người kiểm. SEA-Guard sinh dữ liệu văn hóa bằng agent |
+| Over-refusal | [XSTest, arXiv 2308.01263](https://arxiv.org/abs/2308.01263) (NAACL 2024); [OR-Bench, arXiv 2405.20947](https://arxiv.org/abs/2405.20947) (ICML 2025); [MORBench / RASS, arXiv 2505.18325](https://arxiv.org/abs/2505.18325) (2025) | XSTest: 250 prompt an toàn và 200 prompt không an toàn tương phản. OR-Bench: 80.000 prompt, khoảng 1.000 prompt khó, đo 32 mô hình. MORBench mở rộng đo over-refusal sang nhiều ngôn ngữ |
+| Guard trên yêu cầu thật đa ngôn ngữ | [Where the Language Gap Hides, arXiv 2612.00616](https://arxiv.org/abs/2612.00616) (2026) | Qwen3Guard trên yêu cầu viết tự nhiên. Ở chế độ loose hiếm khi chặn nhầm. Tiếng Việt: 329 yêu cầu từ 20 tác giả; 2.2% yêu cầu lành bị defer vì "chủ đề chính trị nhạy cảm", khác tiếng Anh có ý nghĩa sau hiệu chỉnh Holm (theo Table 3 và phần text bản HTML) |
+| Chuyển an toàn xuyên ngôn ngữ | [MPO, arXiv 2505.16869](https://arxiv.org/abs/2505.16869) (ACL 2025); [MLC loss, arXiv 2602.16660](https://arxiv.org/abs/2602.16660) (ICLR 2026); [MSD, arXiv 2605.02971](https://arxiv.org/abs/2605.02971) (NeurIPS 2026); [Assess-Then-Answer, arXiv 2612.07023](https://arxiv.org/abs/2612.07023) (2026); [RefusEU, arXiv 2606.07535](https://arxiv.org/abs/2606.07535) (Findings ACL 2026) | Chuyển an toàn từ tiếng Anh mà không cần câu trả lời ở ngôn ngữ đích. ATA: self-distillation chuẩn giảm tuân thủ có hại nhưng tăng từ chối yêu cầu lành. RefusEU (12 ngôn ngữ châu Âu, DPO): căn chỉnh chỉ bằng tiếng Anh không đủ |
+| Fine-tune lành đa ngôn ngữ | [Heterogeneous Safety Impacts of Benign Multilingual Fine-Tuning, arXiv 2606.28843](https://arxiv.org/abs/2606.28843) (ICML 2026); [Lost in Refusal, arXiv 2611.39414](https://arxiv.org/abs/2611.39414) (2026) | Fine-tune lành ở 9 ngôn ngữ (trang abs không liệt kê): tỷ lệ tuân thủ đối kháng tăng tới 4 lần ở vài thiết lập, lệch không đi theo năng lực chung. Lost in Refusal (tiếng Hàn): guard báo tăng từ 5.2% lên 17.9%, người bản ngữ xác nhận tăng nhưng chỉ khoảng 40–75% mức guard báo |
+| Ngôn ngữ ít tài nguyên khác | [ThaiSafetyBench, arXiv 2603.04992](https://arxiv.org/abs/2603.04992) (ICLR 2026 Workshop); [TukaBench, arXiv 2606.01322](https://arxiv.org/abs/2606.01322) (EMNLP 2026); [AfriGuard, arXiv 2610.26474](https://arxiv.org/abs/2610.26474) (2026) | ThaiSafetyBench: 1.954 prompt tiếng Thái, ASR cao hơn với tấn công gắn văn hóa Thái. TukaBench: độ tin cậy của LLM judge giảm ở ngôn ngữ ít tài nguyên, thêm nhãn "Deflection". AfriGuard: mô hình hay "không giúp" vì câu trả lời kém ngôn ngữ chứ không phải từ chối đúng cách |
+| Nghiên cứu tổng hợp | [What Matters For Safety Alignment?, arXiv 2601.03868](https://arxiv.org/abs/2601.03868) (2026) | 32 LLM và LRM (reasoning model), 56 kỹ thuật jailbreak. Post-training và distillation có thể làm giảm an toàn có hệ thống. Tấn công qua response prefix tăng ASR trung bình 3.34 lần |
+
+## Gap và idea
+- [gaps.md](gaps.md)
+- Idea: Chưa có idea.
+
+## Ứng viên seed paper
+1. **Safety Alignment Should Be More Than a Few Tokens Deep, arXiv 2406.05946.** Có thước đo đơn giản (KL theo vị trí token giữa mô hình căn chỉnh và base) và phòng thủ rẻ. Áp dụng thẳng cho câu hỏi "tiếng Việt có nông hơn không" (JB3).
+2. **Where the Language Gap Hides, arXiv 2612.00616.** Có số liệu tiếng Việt và phương pháp đo chi phí over-refusal của guard trên yêu cầu thật. Khung đo dùng lại cho JB1.
+3. **The Heterogeneous Safety Impacts of Benign Multilingual Fine-Tuning, arXiv 2606.28843 (ICML 2026).** Giao thức fine-tune lành và SORRY-Bench-Multilingual công khai. Cần đọc toàn văn để biết 9 ngôn ngữ có tiếng Việt không (JB2).
+
+## Liên hệ với chủ đề khác
+- [prompt-injection-agents](../prompt-injection-agents/README.md): instruction hierarchy và over-defense ở agent. Guard model dùng chung cho cả hai.
+- [preference-optimization](../../llm-alignment/preference-optimization/README.md): DPO, KTO là công cụ căn chỉnh an toàn. Over-refusal là một dạng over-optimization của reward an toàn.
+- [llm-as-judge](../../llm-evaluation/llm-as-judge/README.md): ASR được chấm bằng LLM judge (StrongREJECT, HarmBench). Judge kém đi ở ngôn ngữ ít tài nguyên (TukaBench, JG1).
+- [machine-unlearning](../machine-unlearning/README.md): gỡ kiến thức nguy hiểm là một lớp phòng thủ khác, cùng câu hỏi về độ bền khi fine-tune lại.
+- [vietnamese-llm](../../low-resource-nlp/vietnamese-llm/README.md): mô hình tiếng Việt mở phần lớn là fine-tune từ Llama, Qwen, Gemma, đúng tình huống "fine-tune làm hỏng an toàn" (JB2).
+- [sparse-autoencoders](../../llm-interpretability/sparse-autoencoders/README.md) (đang viết song song): công cụ phân tích cơ chế từ chối ở mức feature.
+- [peft-model-merging](../../efficient-training/peft-model-merging/README.md): LoRA và merge là đường fine-tune phổ biến nhất, cũng là đường làm trôi an toàn.
