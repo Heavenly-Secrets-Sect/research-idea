@@ -44,4 +44,27 @@ Một idea dính tới nhiều lĩnh vực thì đặt ở lĩnh vực chính, v
 | Lĩnh vực | Chủ đề | Seed paper | Số idea | Ghi chú |
 |---|---|---|---|---|
 | llm-security-privacy | [rag-privacy](topics/llm-security-privacy/rag-privacy/README.md) | [Zeng et al., Findings ACL 2024](topics/llm-security-privacy/rag-privacy/papers/zeng-2024-rag-privacy.md) | 6 | Có cả hướng mở rộng sang MCP và agent |
+| llm-security-privacy | [prompt-injection-agents](topics/llm-security-privacy/prompt-injection-agents/README.md) | Chưa có (bản đồ tài liệu từ lần tra nhanh) | 0 | Toàn vẹn hành động agent; tách khỏi rag-privacy (bí mật) |
+| llm-security-privacy | [machine-unlearning](topics/llm-security-privacy/machine-unlearning/README.md) | Chưa có (bản đồ tài liệu từ lần tra nhanh) | 0 | Relearning, unlearning đa ngôn ngữ, kiểm toán tuân thủ pháp lý |
 | llm-agents | [context-harness-engineering](topics/llm-agents/context-harness-engineering/README.md) | Chưa có (bản đồ tài liệu từ lần tra nhanh) | 5 | Compaction, file hướng dẫn, harness, tool budget; nối với rag-privacy |
+| llm-reasoning | [reasoning-rl-verifiable-rewards](topics/llm-reasoning/reasoning-rl-verifiable-rewards/README.md) | Chưa có (bản đồ tài liệu từ lần tra nhanh) | 0 | GRPO/RLVR, pass@k, overthinking, CoT faithfulness; góc tiếng Việt |
+| llm-evaluation | [llm-as-judge](topics/llm-evaluation/llm-as-judge/README.md) | Chưa có (bản đồ tài liệu từ lần tra nhanh) | 0 | Bias vị trí, độ dài, tự thiên vị; preference leakage; judge đa ngôn ngữ |
+| llm-factuality | [hallucination-detection](topics/llm-factuality/hallucination-detection/README.md) | Chưa có (bản đồ tài liệu từ lần tra nhanh) | 0 | Semantic entropy, probe nội tại, trích dẫn faithful; có ViHallu tiếng Việt |
+| low-resource-nlp | [vietnamese-llm](topics/low-resource-nlp/vietnamese-llm/README.md) | Chưa có (bản đồ tài liệu từ lần tra nhanh) | 0 | CPT, tokenizer, VMLU, văn hóa (VIVID); gap contamination benchmark |
+| information-extraction | [llm-generative-ie](topics/information-extraction/llm-generative-ie/README.md) | Chưa có (bản đồ tài liệu từ lần tra nhanh) | 0 | UIE theo guideline/code, RLVR cho IE, document-level, IE tiếng Việt |
+| sentiment-absa | [llm-absa](topics/sentiment-absa/llm-absa/README.md) | Chưa có (bản đồ tài liệu từ lần tra nhanh) | 0 | ASQP, LLM gán nhãn, độ bền; UIT-ViSFD, VLSP 2018 |
+| nli-semantics | [llm-nli](topics/nli-semantics/llm-nli/README.md) | Chưa có (bản đồ tài liệu từ lần tra nhanh) | 0 | NLI cho factual consistency, độ bền, GRPO, HLV; ViNLI, ViANLI |
+| multimodal-lvlm | [lvlm-hallucination](topics/multimodal-lvlm/lvlm-hallucination/README.md) | Chưa có (bản đồ tài liệu từ lần tra nhanh) | 0 | Object, relation, reasoning model; có góc tiếng Việt |
+| multimodal-lvlm | [document-understanding](topics/multimodal-lvlm/document-understanding/README.md) | Chưa có (bản đồ tài liệu từ lần tra nhanh) | 0 | OCR-free, parsing, ColPali RAG, dữ liệu tiếng Việt |
+| vision-foundation-models | [open-vocabulary-perception](topics/vision-foundation-models/open-vocabulary-perception/README.md) | Chưa có (bản đồ tài liệu từ lần tra nhanh) | 0 | Grounding DINO, SAM 2/3/3.1, VOS khó; prompt tiếng Việt |
+| generative-vision | [video-generation](topics/generative-vision/video-generation/README.md) | Chưa có (bản đồ tài liệu từ lần tra nhanh) | 0 | VBench, benchmark vật lý 2024–2026, phát hiện video sinh |
+| tabular-ml | [tabular-foundation-models](topics/tabular-ml/tabular-foundation-models/README.md) | Chưa có (bản đồ tài liệu từ lần tra nhanh) | 0 | TabPFN, TabICL, LLM trên bảng, memorization; so với GBDT trên TabArena |
+| time-series | [time-series-foundation-models](topics/time-series/time-series-foundation-models/README.md) | Chưa có (bản đồ tài liệu từ lần tra nhanh) | 0 | Chronos, TimesFM, Moirai; GIFT-Eval, fev-bench; rò rỉ dữ liệu khi đánh giá |
+| graph-learning | [graph-llm](topics/graph-learning/graph-llm/README.md) | Chưa có (bản đồ tài liệu từ lần tra nhanh) | 0 | LLM suy luận đồ thị, graph foundation model, GraphRAG; nối với rag-privacy |
+| data-centric-ai | [synthetic-data](topics/data-centric-ai/synthetic-data/README.md) | Chưa có (bản đồ tài liệu từ lần tra nhanh) | 0 | Model collapse, lọc dữ liệu FineWeb-Edu/DCLM, contamination; góc tiếng Việt |
+| ai4se | [swe-agent-benchmarks](topics/ai4se/swe-agent-benchmarks/README.md) | Chưa có (bản đồ tài liệu từ lần tra nhanh) | 0 | Leakage, test yếu/quá chặt, nhiễm dữ liệu; nối với harness |
+| ai4se | [llm-test-generation](topics/ai4se/llm-test-generation/README.md) | Chưa có (bản đồ tài liệu từ lần tra nhanh) | 0 | Coverage vs mutation score, oracle, agent viết test (SWT-bench) |
+| ai4se | [llm-vulnerability-detection](topics/ai4se/llm-vulnerability-detection/README.md) | Chưa có (bản đồ tài liệu từ lần tra nhanh) | 0 | Chất lượng dữ liệu (PrimeVul), suy luận, an toàn code AI sinh |
+| ai4se | [ai-code-review](topics/ai4se/ai-code-review/README.md) | Chưa có (bản đồ tài liệu từ lần tra nhanh) | 0 | Mức chấp nhận comment AI, benchmark mức repo, triển khai công nghiệp |
+| efficient-inference | [kv-cache-speculative-decoding](topics/efficient-inference/kv-cache-speculative-decoding/README.md) | Chưa có (bản đồ tài liệu từ lần tra nhanh) | 0 | Eviction, quantized KV, EAGLE, đa ngôn ngữ; nối context-harness |
+| efficient-training | [peft-model-merging](topics/efficient-training/peft-model-merging/README.md) | Chưa có (bản đồ tài liệu từ lần tra nhanh) | 0 | LoRA, merging, chuyển ngôn ngữ, an toàn khi gộp adapter |
