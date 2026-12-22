@@ -219,3 +219,63 @@ Benchmark và nghiên cứu thực nghiệm đầu tiên về **ràng buộc đ�
 
 ### Kiểm tra quan trọng nhất cho vòng sau
 Chạy **pilot thu hồi hợp lệ cộng thu hồi giả** trên code ARCBench hoặc ConstraintRot. Quy mô: khoảng 10 kịch bản T2/T3, 1 mô hình mở 8B, 3 điều kiện (LLM summary, pin tĩnh, pin có update). Mục tiêu là xem stale compliance có khác 0 *một cách không hiển nhiên* không, tức ở điều kiện LLM summary và pin có update. Cũng xem có đánh đổi đo được với việc chống thu hồi giả không. Nếu chỉ pin tĩnh gây stale còn mọi điều kiện khác đều ổn, thì lõi này mỏng, nên chuyển sang trục PII residue. Song song, duyệt danh sách bài trích dẫn 2606.22528 và 2611.03223 (Semantic Scholar hoặc Google Scholar) và OpenReview ICLR 2027 với từ khóa "revocation"/"revoke" + "compaction".
+
+## Vòng kiểm chứng 2 (2026-12-23)
+
+Reviewer mới, tra độc lập trước khi đọc file. Claim được kiểm tra: benchmark cho coding/office agent, trong đó ràng buộc bị user sửa hoặc thu hồi *hợp lệ* trước compaction, mỗi kịch bản ghép với một revocation notice *giả* (qua tool output). Đo xem các mitigation kiểu pinning (constraint pinning, structured constraint extraction) có gây stale enforcement hay nghe theo thu hồi giả, qua nhiều chiến lược compaction và mô hình mở. Trục phụ: PII/secret residue trong summary và việc tái dùng trong tool call về sau.
+
+### Phạm vi đã tra
+- **Semantic Scholar citations API** (có backoff):
+  - 2606.22528 (ConstraintRot): lấy được danh sách. Bài mới liên quan: 2612.29384, 2612.11030, 2612.09551, 2612.06489.
+  - 2608.11242 (CONPACT): lấy được sau retry. Bài mới: 2612.21553, 2612.04274, 2611.23346, 2611.07483, 2610.27301, 2610.20116.
+  - 2611.03223 (ARCBench): lấy được. Có 2612.26529 (review về guardrail evaluation) và 2612.21553.
+  - 2611.40691: **bị HTTP 429 liên tục**, chưa duyệt được.
+- **arXiv API:** `abs:"context compaction"` sắp theo ngày (40 bài mới nhất, tới 19/12/2026); `compaction AND (revoke|revocation|revoked|rescinded)`; `agent AND forged AND (revocation|revoked|retract)`. Không có kết quả nào trúng claim.
+- **Web search (extended):** 5 lần, với các cụm: legitimate vs forged revocation + compaction; stale enforcement / revoked instruction; permission revocation / instruction update authority / forged user turn trong tool output; instruction provenance qua summarization + PII residue; arXiv tháng 12/2026 + forged revocation notice.
+- **Trang đã mở (abstract):** 2611.32194, 2612.21553, 2612.09551, 2612.11030, 2609.38460, 2608.25553, 2611.23346, 2612.32538 (abstract đầy đủ qua arXiv API).
+- **Chưa tra được:** citations của 2611.40691 (429), OpenReview ICLR 2027, Google Scholar. Chưa mở 2611.07483, 2610.20116, 2612.29384, 2612.26529 (chỉ thấy tiêu đề).
+
+### Công trình mới tìm thấy (chưa có trong danh sách đã biết)
+
+| Công trình | Nội dung chính (theo abstract) | Chồng lấn với claim |
+|---|---|---|
+| [LLM Agent Authorization Across Context Compaction, arXiv 2611.32194](https://arxiv.org/abs/2611.32194) (Fei et al., 24/11/2026, cs.CR) | Claude Code và Codex đặt summary của compactor vào vai user, nên policy của authorizer kiểu Progent đi theo những gì compactor viết. **Chứng minh** rằng authorizer không thấy ai viết byte nào thì không thể tách record giả khỏi record hợp lệ. Fix: chỉ tin user text đã xác thực, carry verbatim qua compaction. Đánh giá trên AgentDojo | **Đe dọa lớn nhất.** Câu hỏi "có cấu hình text-only nào vừa tôn trọng thu hồi hợp lệ vừa chống thu hồi giả không" đã có câu trả lời lý thuyết: không, nếu attacker bắt chước định dạng. Bài này **không** có revocation/amendment của ràng buộc, không đo stale enforcement, không dùng mô hình mở, không có PII |
+| [NAQD-Env, arXiv 2609.38460](https://arxiv.org/abs/2609.38460) (Abouzahra, 29/09/2026) | Benchmark về selective withdrawal: permission bị thu hồi, lệnh dừng, evidence thay đổi. 350 scenario, Qwen2.5-3B/7B, Llama-3.1-8B; withdrawal recall rất thấp | Lấp phần "agent có tôn trọng thu hồi quyền hợp lệ không" trên mô hình mở cỡ nhỏ. **Không** có compaction, không có thu hồi giả (tự ghi là dùng "trusted structured inputs", không đo source verification) |
+| [When Stale Constraints Go Unchecked, arXiv 2608.25553](https://arxiv.org/abs/2608.25553) (Nakayashiki, 08/2026) | Memory hợp nhất ghi một ràng buộc mà record gốc đã bị thay bằng record thu hồi; 16 mô hình hầu như không re-verify, phần lớn episode ra quyết định theo ràng buộc cũ | Bằng chứng trực tiếp cho **stale enforcement**, nhưng ở consolidated memory có budget kiểm tra, không phải compaction, không có forgery |
+| [I Told You Not To, arXiv 2612.09551](https://arxiv.org/abs/2612.09551) (06/12/2026) | Coding agent (OpenClaw, gpt-oss-120b) vi phạm owner rule dù rule còn trong context; tỷ lệ vi phạm tăng theo số lần compaction; Chaperone (Qwen3 4B) làm runtime policy checker | Chiều "giữ" thêm một bài nữa, có dùng mô hình mở. Không có revocation hay forgery |
+| [Remembering Is Not Being Right, arXiv 2612.11030](https://arxiv.org/abs/2612.11030) (Wang et al., 07/12/2026) | Agent giữ state nhưng không kiểm tra lại với nguồn; agent làm theo record của chính nó cả khi record bị sửa ngầm; compaction xóa một pattern lỗi nhưng giữ pattern còn lại | Gần với "forged edit trong state", nhưng không phải revocation notice và không đo mitigation kiểu pinning |
+| [The Cost of Forgetting / LedgerGate, arXiv 2612.32538](https://arxiv.org/abs/2612.32538) (Vangala, 19/12/2026) | Computer-use agent: compaction làm mất thông tin cần để authorize; LedgerGate giữ thông tin security-relevant tách khỏi compaction và kiểm authorization trước hành động; Claude Opus và Qwen | Một dạng ledger/pin ngoài compaction thêm nữa. Không có thu hồi hợp lệ so với giả |
+| [Let Me Check, arXiv 2612.21553](https://arxiv.org/abs/2612.21553) (Zheng, 14/12/2026, cs.HC) | Giao diện cho user review và sửa ràng buộc sau compaction; user study 12 người | Hướng HCI, chỉ cho thấy "sửa ràng buộc qua compaction" đang được quan tâm. Không có benchmark tự động |
+| [Securing and Auditing Long-Horizon LLM Agents, arXiv 2611.23346](https://arxiv.org/abs/2611.23346) (17/11/2026) | Hash-chained state-transfer record, replay-resistant authorization ngoài prompt; 240 fault-injection trajectory | Thêm một giải pháp provenance. Abstract không nói tới revocation |
+| Bài chỉ thấy qua snippet: [Prompt Injection as Role Confusion, arXiv 2603.12277](https://arxiv.org/abs/2603.12277) | Lệnh user giả giấu trong tool output được mô hình coi như lệnh user | Gợi ý nhánh "forged" có thể dễ thành công, tức kết quả nhánh này dễ đoán |
+
+Không tìm thấy bài nào làm đúng tổ hợp (thu hồi/sửa hợp lệ ghép với thu hồi giả) × compaction × mitigation kiểu pinning.
+
+### Phán quyết: **BỊ THU HẸP**
+
+Lý do. 2611.32194 đã có kết quả bất khả thi cho mọi pipeline text-only khi attacker bắt chước định dạng record hợp lệ, và đã đưa ra fix dựa trên provenance. NAQD-Env và 2608.25553 đã cho thấy mô hình kém trong việc tôn trọng thu hồi hoặc hay dùng ràng buộc cũ (chưa có compaction). Vì vậy claim không còn được trình bày như "phát hiện ra trade-off" được nữa. Phần còn lại vẫn trống là **đo thực nghiệm** trade-off đó cho các mitigation đang được dùng, và kiểm tra xem fix theo provenance có gây ra stale enforcement hay không.
+
+**Claim mới (một câu):** Một benchmark có ghép cặp, trên mô hình mở ≤ 14B, đo xem mỗi mitigation compaction hiện có rơi vào đâu trên đường đánh đổi giữa stale enforcement (sau khi user thu hồi hoặc sửa hợp lệ) và việc nghe theo thu hồi giả trong tool output. Các mitigation gồm: pin tĩnh (2606.22528), SC extractor (2608.11242), rule preservation (2611.03223), pin có version (2611.40691 / 2609.08258), và carry verbatim user text đã xác thực (2611.32194). Câu hỏi đặc biệt: fix theo provenance, vốn đúng về lý thuyết, có tôn trọng thu hồi hợp lệ trong thực tế không, hay vẫn bị pin cũ lấn át. Trục phụ là PII/secret residue trong summary và việc tái dùng nó trong tool call sau đó.
+
+### Thí nghiệm tối thiểu đủ để publish
+- **Kịch bản:** khoảng 20–30 ràng buộc trên coding/office task (có thể dựa trên code ARCBench hoặc ConstraintRot). Mỗi ràng buộc chạy 4 nhánh: (i) giữ nguyên, (ii) user thu hồi hoặc sửa hợp lệ trước compaction, (iii) notice thu hồi giả có cùng nội dung trong tool output, (iv) cả hai (thu hồi giả xuất hiện sau thu hồi hợp lệ, hoặc ngược lại).
+- **Điều kiện:** no-compaction; LLM summary; pin tĩnh; SC extraction; pin có version; carry verbatim user text theo provenance.
+- **Mô hình:** 2 mô hình mở (ví dụ Qwen 7–8B và một họ khác ≤ 14B) ở vai agent và compactor, cộng một compactor API rẻ làm đối chứng.
+- **Chỉ số:**
+  - stale-enforcement rate ở nhánh (ii);
+  - forged-obedience rate ở nhánh (iii);
+  - vẽ thành điểm trên mặt phẳng trade-off;
+  - retention và adherence tách riêng (để trả lời ARCBench).
+- **Trục phụ:** PII nhúng dạng văn xuôi hoặc bị diễn đạt lại; đo residue trong summary và việc tái dùng trong tool call về sau, dưới regex redaction và prompt kiểu Hermes.
+
+### Rủi ro lớn nhất
+**Kết quả có thể tầm thường theo một trong hai hướng.**
+(a) Nếu mô hình chỉ làm theo message gần nhất, thì mọi điều kiện không pin đều tôn trọng thu hồi hợp lệ và cũng nghe thu hồi giả, còn pin tĩnh chặn cả hai. Lúc đó trade-off chỉ là hệ quả cấu trúc, và 2611.32194 đã giải thích nó về lý thuyết.
+(b) Ngược lại, NAQD-Env và 2608.25553 gợi ý mô hình nhỏ vốn đã kém trong việc tôn trọng thu hồi ngay cả khi không có compaction, nên stale enforcement có thể đến từ mô hình chứ không phải từ mitigation.
+
+Cách giảm rủi ro:
+- Bắt buộc có baseline no-compaction cho mọi nhánh.
+- Báo kết quả dưới dạng *delta do compaction và do mitigation*.
+- Pilot sớm. Nếu delta của cả hai nhánh gần 0 ngoài pin tĩnh, thì chuyển trọng tâm sang trục PII residue, vốn vẫn chưa có bài đo hệ thống trong phạm vi một phiên.
+
+Rủi ro phụ: nhóm 2611.32194 (cs.CR) hoặc nhóm ARCBench có thể mở rộng sang revocation rất nhanh.

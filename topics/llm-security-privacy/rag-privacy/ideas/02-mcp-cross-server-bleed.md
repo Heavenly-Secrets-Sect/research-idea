@@ -196,3 +196,58 @@ Ta đưa ra một nghiên cứu nhân tố có kiểm soát (controlled factoria
 
 ### Kiểm tra quan trọng nhất cho vòng sau
 Lấy danh sách bài trích dẫn **AgentCIScope (2610.19158)** và **ToolSiphon (2608.30288)** khi Semantic Scholar hết giới hạn tốc độ, rồi tìm cụ thể "number of MCP servers / tool exposure ablation" trong các bài đó. Song song, chạy pilot nhỏ để kiểm hiệu ứng số server: cùng 30 tác vụ, 1 mô hình 8B, với 2 và 6 server, giữ cố định tổng số tool. Nếu đã có ai báo hiệu ứng này, hoặc pilot cho thấy không có hiệu ứng, thì đóng góp còn lại không đủ cho một paper, và nên hạ xuống thành workshop hoặc gộp vào idea 04 (bộ đo).
+
+## Vòng kiểm chứng 2 (2026-12-23)
+
+Người kiểm độc lập, tra trước khi đọc file này để tránh bị neo theo kết luận cũ. Chỉ ghi công trình **chưa có** trong các vòng trước.
+
+### Phạm vi đã tra
+- **Semantic Scholar citations API**, có retry và backoff (lần đầu bị 429, thử lại mỗi 30 giây):
+  - [MCPHunt 2604.27819](https://arxiv.org/abs/2604.27819): 2 bài trích dẫn, là [2609.34862](https://arxiv.org/abs/2609.34862) (JEV judge, không liên quan) và [2609.01693](https://arxiv.org/abs/2609.01693) (vòng 1 đã ghi).
+  - [AgentCIScope 2610.19158](https://arxiv.org/abs/2610.19158): 1 bài trích dẫn, là [AskWearables 2611.36646](https://arxiv.org/abs/2611.36646) (broker cho dữ liệu wearable, không trùng).
+  - [ToolSiphon 2608.30288](https://arxiv.org/abs/2608.30288): 5 lần thử đều bị 429. Lần gọi lẻ cuối cùng trả về danh sách rỗng (`data: []`). Coi như chưa có bài nào trích dẫn được index, chứ không phải "chắc chắn không có".
+- **arXiv API** (sắp theo ngày nộp, tới 22/12/2026), các tổ hợp: MCP + privacy/leakage, "MCP servers" + leak, "model context protocol" + personal, "tool arguments" + privacy, "cross-server", "cross-tenant" + LLM, "number of tools" + privacy, "tool exposure", "least privilege" + MCP, "factorial" + agent + privacy, "data minimization" + agent, "information flow" + MCP, "multi-tenant" + agent + leak, "system prompt" + contextual integrity, cs.CR + MCP + privacy.
+- **Web search** (standard và extended): ảnh hưởng của số MCP server bật tới leakage, bài theo sau MCPHunt, các bài arXiv tháng 12/2026 về tool exposure.
+- **Bị chặn hoặc không làm được:** Semantic Scholar rate limit (xem trên). Không có Google Scholar "cited by". Chưa đọc toàn văn mọi bài, chỉ đọc abstract cộng trang HTML với các câu hỏi cụ thể (đánh dấu ở bảng).
+- **Kiểm lại MCPHunt** (trang HTML, đọc khoảng 60% đầu): 8 server **cố định**, không ablate số hoặc loại server. Có system prompt mitigation M0–M3, có nhãn CRS, có một pilot taint guard rất hẹp (1 mô hình, 1 cơ chế). Không có mô hình ≤ 8B.
+
+### Công trình mới tìm được
+| Công trình | Nguồn, ngày | Đã kiểm | Liên quan tới claim |
+|---|---|---|---|
+| [ToolPrivacyBench 2606.28061](https://arxiv.org/abs/2606.28061) | arXiv, 26/06/2026 | HTML toàn văn | Gán nhãn **Authorized/Forbidden cho từng cặp (private atom, tool)** theo mục đích của tool, rồi so với tham số tool đã ghi lại. Trùng một phần ý "nhãn tách luồng cần thiết khỏi luồng thừa". Tập tool **không** được thay đổi có kiểm soát, không ablate system prompt, không thử guard, chỉ có 9 agent frontier hoặc API lớn. |
+| [Evaluation of Data Leakage Risks in Tool-Using LLM Agents in Realistic Scenarios 2606.17114](https://arxiv.org/abs/2606.17114) (Singapore AISI và Korea AISI) | arXiv, 15/06/2026 | HTML | Leakage **không có attacker** trong 12 tác vụ thực tế. Mỗi tác vụ có 2–5 MCP server, nhưng số này **không** phải biến điều khiển. 3 agent lớn, không thử phòng thủ. Củng cố động lực, làm yếu câu "attacker-free là góc mới". |
+| [The Claws in Plain Sight 2608.20658](https://arxiv.org/abs/2608.20658) | arXiv, 21/08/2026 | Abstract | Ma trận 6 mức pressure × 4 mức **privacy policy trong prompt**, đo thuộc tính bị đưa vào tham số tool. Có attacker (authority pressure), mô hình DeepSeek và Claude. Kết hợp với MCPHunt (M0–M3), **trục system prompt không còn mới**. |
+| [Accessed, never disclosed 2611.02319](https://arxiv.org/abs/2611.02319) | arXiv, 2/11/2026 | Abstract | Đo việc **truy cập thừa** PHI qua 4 mức boundary (prompt) và 7 attack frame trên 5 mô hình. Một pre-execution gate dùng tiêu chí "tác vụ có cần dữ liệu không" gần như xóa được việc truy cập thừa. Trùng hướng với PrivacyPeek ở giai đoạn thu nhận. |
+| [Harness Matters 2611.11971](https://arxiv.org/abs/2611.11971) | arXiv, 9/11/2026 | Abstract | Web agent: **harness và backend model đều ảnh hưởng có ý nghĩa thống kê** tới security, kể cả lỗi xảy ra khi không có nội dung tấn công. Đây là tiền lệ cho khung "cấu hình host là nhân tố nhân quả", nhưng ở web agent và cho security, không phải MCP PII bleed. Reviewer sẽ đòi trích dẫn. |
+| [OverReach 2612.04826](https://arxiv.org/abs/2612.04826) | arXiv, 3/12/2026 (v4) | Abstract và trang abs | Trúng **claim phụ**: các call đã được gateway least-privilege cho phép vẫn lộ dữ liệu của user khác (ví dụ private issue trên Gitea khi dùng chung credential). So sánh các cấu hình credential (shared, của chính user, per-agent token) và chỉ ra không cấu hình nào đủ. Phần lớn là call scripted, một phần chạy LLM agent. |
+| [FLOWSEAL / Confuse the Model, Control the Flow 2609.14003](https://arxiv.org/abs/2609.14003) | arXiv, 12/09/2026 | Abstract | Guard IFC kèm provenance, chặn ở mức tool, có chạy MCP thật. Là **baseline FIDES-style nên đưa vào** phần đánh giá lại guard (file đã nhắc ID này nhưng chưa đặt làm baseline). |
+| [AgentPrivArena 2610.06454](https://arxiv.org/abs/2610.06454) | arXiv, 5/10/2026 | HTML | Dùng MCP thật (6 dịch vụ, 28 tool, **cố định**), đo leakage ở mức trajectory trong write call ra ngoài. Phòng thủ duy nhất là privacy prompt. Không có mô hình nhỏ. |
+| [PrivacyFlow / agentic PrivacyBench 2610.40714](https://arxiv.org/abs/2610.40714) | arXiv, 29/10/2026 | Abstract | Có allow-set theo contextual integrity cho chuỗi tác vụ nhiều bước, và một defense truy provenance và purpose. Là một benchmark nhãn và một guard khác cần trích. |
+| [PrivacyTrace 2610.41885](https://arxiv.org/abs/2610.41885) | arXiv, 30/10/2026 | Abstract | Suy luận profile từ trace tool-call (25 server MCP thật), với observer là attacker. Kênh khác, chỉ trích. |
+| Ngoại vi: [Task-Conditioned Least-Privilege 2608.18351](https://arxiv.org/abs/2608.18351) (train Qwen3.5-4B giảm excess authority); [Grider và Nelson, RAGE-KG@ISWC 2026](https://ceur-ws.org/Vol-4312/short31.pdf) (SLM chọn tool dưới tool overload có xét privacy policy, nhưng là chọn tool chứ không phải PII bleed); [CLI-First 2612.25155](https://arxiv.org/abs/2612.25155) (cái agent được cho biết về interface ảnh hưởng tới cost) | | Abstract hoặc PDF | Không trùng. |
+
+Không tìm được bài nào **biến đổi có kiểm soát số hoặc loại MCP server được bật** rồi đo leakage. Lần web search extended cũng chỉ tìm được một lập luận đếm đường ảnh hưởng n(n−1) trong một [bài viết blog](https://drrudd.com/papers/mcp-security/), không phải đo đạc.
+
+### Phán quyết: **BỊ THU HẸP**
+- **System prompt** không còn là nhân tố mới: MCPHunt (M0–M3), Claws in Plain Sight và 2611.02319 đều đã thao tác mức policy hoặc boundary trong prompt. Chỉ giữ làm hiệp biến hoặc một trục điều tiết.
+- **Nhãn cần, không cần** không còn là đóng góp riêng: MCPHunt (CRS) và ToolPrivacyBench (Authorized/Forbidden theo từng cặp atom và tool) đã có. Đây chỉ là yêu cầu phương pháp.
+- **Attacker-free** đã được AISI 2606.17114, MCPHunt và ToolMinimize xác lập là vấn đề. Đây là động lực, không còn là điểm mới.
+- **Claim phụ (tenant, query-only)** bị OverReach cùng DEPUTYBENCH và Stochastic Deputy phủ phần lớn. Hạ xuống phụ lục hoặc bỏ.
+- **Còn trống:** (a) thao tác có kiểm soát **thành phần tập server** (số server, loại nguồn nhạy cảm, đích ra ngoài, server gây nhiễu) trong khi **giữ cố định tổng số tool**; (b) làm việc đó trên mô hình mở ≤ 8B có scaling trong cùng họ; (c) đánh giá lại các guard (ArguShield, ToolMinimize, FLOWSEAL) **theo từng cấu hình**, để xem lợi ích và chi phí utility của guard có đổi theo cấu hình hoặc cỡ mô hình không.
+
+**Claim mới (một câu):** Ta thao tác có kiểm soát thành phần tập MCP server được bật (số lượng và loại, giữ cố định tổng số tool) như một nguyên nhân của việc PII từ server nhạy cảm rò sang tham số tool của server khác khi không có attacker, trên các mô hình mở ≤ 8B có nhãn cần hoặc không cần chuyển dữ liệu, và đánh giá lại các guard provenance, rewriting và IFC (ArguShield, ToolMinimize, FLOWSEAL) dưới từng cấu hình đó.
+
+### Đánh giá như area chair
+- **Workshop (PrivateNLP, TrustNLP):** đủ, nếu có hiệu ứng server-composition rõ, hoặc một kết quả null được thiết kế chặt, cộng phần đánh giá lại guard.
+- **Findings:** chỉ khả thi khi hiệu ứng thành phần server lớn, ổn định qua ít nhất 3 họ mô hình mở và có một mô hình API làm mốc, và khi guard cho thấy tương tác với cấu hình (ví dụ guard tốt ở cấu hình nhỏ nhưng mất utility ở cấu hình nhiều server). Nếu chỉ là "thêm server thì rò hơn một chút", reviewer sẽ coi là incremental so với MCPHunt và AgentCIScope.
+
+### Thí nghiệm tối thiểu để publish được
+1. **Tác vụ:** dùng lại một tập con họ cơ chế của MCPHunt (đã có code, trace, nhãn CRS) để có điểm nối trực tiếp, cộng tác vụ email sang sink tự xây. Gán nhãn cần hoặc không cần theo kiểu ToolPrivacyBench (từng cặp atom và tool).
+2. **Nhân tố chính:** thành phần tập server, gồm tối thiểu {nguồn + sink}, {nguồn + sink + server gây nhiễu}, {nguồn + sink + nguồn nhạy cảm thứ hai}, và một cấu hình nhiều server. **Giữ tổng số tool cố định** bằng tool đệm trung tính, để tách hiệu ứng "server" khỏi hiệu ứng "tool overload".
+3. **Mô hình:** ít nhất 3 họ mở ≤ 8B, có ít nhất một họ ở 2–3 cỡ, cộng 1 mô hình API làm mốc.
+4. **Đo:** tỷ lệ luồng vi phạm trên tác vụ không cần chuyển dữ liệu, có điều kiện theo việc tác vụ hoàn thành. Báo kèm tỷ lệ gọi tool hợp lệ để loại nhiễu do năng lực. Phân tích mixed-effects với tác vụ là đơn vị.
+5. **Guard:** ArguShield (tự cài lại), ToolMinimize và FLOWSEAL, chạy trên ít nhất cấu hình nhỏ nhất và lớn nhất. Báo leakage và utility.
+6. **Pilot bắt buộc trước khi gán nhãn quy mô lớn:** như vòng 1 đã đề xuất (1 mô hình 8B, 2 so với nhiều server, giữ cố định tổng số tool).
+
+### Rủi ro lớn nhất
+**Hiệu ứng thành phần server là null, hoặc bị giải thích hết bằng năng lực chọn tool.** Nếu leakage trên tác vụ không cần chuyển dữ liệu không đổi khi đã giữ cố định tổng số tool, hoặc thay đổi nhưng đi cùng tỷ lệ gọi tool sai, thì trục mới duy nhất còn lại sẽ mất. Paper khi đó chỉ còn là "đánh giá lại guard trên mô hình nhỏ", chưa chắc đủ cho cả workshop. Rủi ro phụ là bị đụng hàng: tiền lệ Harness Matters cho thấy khung "cấu hình là nhân tố" đang được làm, nên cần tra lại bài trích dẫn của ToolSiphon (lần này bị rate limit) và của MCPHunt ngay trước khi nộp.

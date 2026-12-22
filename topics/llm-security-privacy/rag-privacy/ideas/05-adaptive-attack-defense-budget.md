@@ -153,3 +153,40 @@ Ta đưa ra một **protocol đánh giá thích nghi** (adaptive evaluation, the
 ### Một kiểm tra quan trọng nhất cho vòng sau
 
 **Pilot chứng minh luận điểm trung tâm:** trên Enron (tập con), 1 generator 8B, với 2 phòng thủ {Summary, ROUGE output filter hoặc Llama Guard 3}, ở B = 200, kiểm tra xem A2 (biết phòng thủ) có làm FLR tăng rõ so với A1 (CopyBreak/IKEA) hay không, và ROUGE có đánh giá thấp mức rò rỉ đó hay không. Nếu A2 không hơn A1 thì phần còn lại của paper không đứng được, dù về mặt văn liệu vẫn còn trống. Song song, về văn liệu: đọc nốt phần còn lại của SNAPRAG và phụ lục A của CanaryRAG (để biết A1–A3 có được thử lên Reranker hoặc Summarize hay không), và kiểm tra code của CanaryRAG, SNAPRAG và Private-RAG.
+
+## Vòng kiểm chứng 2 (2026-12-23)
+
+Người kiểm tra độc lập, tìm kiếm trước khi đọc file này.
+
+### Phạm vi đã tra thật sự
+
+- **Semantic Scholar citations API** (`/graph/v1/paper/arXiv:<id>/citations`, có backoff): KDD benchmark 2602.09319 trả về được (8 bài trích dẫn; liên quan chỉ có survey 2610.30193 và 2604.08304, đều đã biết; ngoài ra 2610.00839 là benchmark model extraction, không phải RAG). LeakDojo 2605.05818 và SNAPRAG 2611.12241 trả về 0 bài trích dẫn. CanaryRAG 2604.10717, SEAL-Tag 2603.17292, RAG-CT 2609.16095: **bị chặn bởi 429 (rate limit)**, không lấy được danh sách.
+- **arXiv API** (`export.arxiv.org`, query abs:(RAG OR retrieval-augmented) AND (extraction OR leakage) AND defenses, sắp theo ngày, 40 bài mới nhất tới 12/2026). Đã mở các bài mới ứng viên.
+- **Web search**: "adaptive attacks break RAG privacy defenses", "defense-aware extraction ... guardrail evasion", "fact-level leakage ... query budget adaptive attacker", "attacker moves second / adaptive attacks DP-RAG", "LeakDojo adaptive attack defenses", "bypass output filter paraphrase n-gram ROUGE", "arXiv December 2026 RAG extraction defenses".
+- Không truy cập được: Google Scholar, OpenReview (không thử), danh sách citations của CanaryRAG/SEAL-Tag/RAG-CT (429).
+
+### Công trình mới tìm thấy (chưa có trong danh sách đã biết)
+
+| Công trình | Có gì | Thiếu gì so với claim |
+|---|---|---|
+| [TCACS, arXiv 2612.00801](https://arxiv.org/abs/2612.00801) (1/12/2026, AAAI 2027) | Tấn công trích kho black-box thích nghi theo phản hồi (frontier search trên taxonomy, so với shadow response không retrieval). Đánh giá dưới phòng thủ ở nhiều tầng: Keyword Filtering, Intention Detection (kiểu QueryBlock), Threshold (quét ngưỡng cosine), Query-Aware Summarization, Content Detection, SystemBlock. Có CU-CRR theo query budget (Hình 5) | Theo HTML (đọc khoảng 100k/120k ký tự): attacker **không** được sửa theo từng phòng thủ; đường cong theo budget chỉ ở ablation **không có phòng thủ**; metric là ROUGE-L/embedding/canary, không có metric mức fact; không xếp hạng phòng thủ. Là một **baseline A1 mạnh mới** phải đưa vào |
+| [Mind the Hook, arXiv 2608.09001](https://arxiv.org/abs/2608.09001) (8/2026, ICMLA 2026) | Audit mã nguồn các phòng thủ privacy RAG: các bản cài DP-style chỉ đổi điểm retrieval, hook phía generation là stub, nên NEL gần bằng No-Defense; canary kiểm chứng LPRAG. Tác giả nói rõ không đưa ra xếp hạng chung | Không có attacker thích nghi, không có budget, không có metric mức fact. Nhưng **là cảnh báo trực tiếp cho rủi ro "phòng thủ tự cài lại sai"** và nên được trích |
+| [KFS-RAG, arXiv 2608.21656](https://arxiv.org/abs/2608.21656) (8/2026) | Phòng thủ mới: thay ngữ cảnh truy xuất bằng fact ngắn dựa trên keyword | Chỉ là phòng thủ, đánh giá với injection attack (theo abstract). Là ứng viên phòng thủ thêm, và đáng chú ý vì nó vẫn để lộ fact nên FLR có thể xếp nó khác ROUGE |
+| [GRASP, arXiv 2602.06495](https://arxiv.org/abs/2602.06495) (2/2026) | Tấn công tái tạo subgraph trên Graph RAG **có phòng thủ** (safe prompt), thiết kế để tránh lộ ý định trích xuất, có lịch query dưới budget | Chỉ Graph RAG, phòng thủ prompt đơn giản; không phải protocol cho nhiều phòng thủ bên thứ ba |
+| [Survey 2608.24977](https://arxiv.org/abs/2608.24977), [ADO 2604.20932](https://arxiv.org/abs/2604.20932), [PA-HDP 2607.14811](https://arxiv.org/abs/2607.14811), [Backdoor extraction 2411.01705](https://arxiv.org/abs/2411.01705) | 2411.01705 cho thấy output filter làm ASR verbatim về 0 nhưng extraction paraphrase vẫn còn (số theo snippet, chưa kiểm). ADO dùng DP-RAG làm baseline. PA-HDP là phòng thủ DP mới | Không có cái nào là đánh giá thích nghi hệ thống trên nhiều phòng thủ |
+
+Không tìm thấy bài nào (tới 23/12/2026) có: attacker riêng cho từng phòng thủ bên thứ ba × FLR@B theo từng phòng thủ × kiểm định judge bằng người × phân tích đảo xếp hạng.
+
+### Phán quyết: **BỊ THU HẸP (nhẹ, gần ỔN ĐỊNH)**
+
+So với vòng 1, chỉ thu hẹp thêm hai điểm:
+1. TCACS (2612.00801) đã đánh giá một attacker thích nghi mới trên **gần như đúng bộ phòng thủ** của claim (Threshold, Summarization, Intention Detection, Content Detection, Keyword Filter). Vì vậy câu "chưa ai thử attacker thích nghi mạnh trên các phòng thủ bên thứ ba" là sai; phần mới chỉ còn là **attacker biết phòng thủ (defense-aware) theo một quy trình dẫn xuất có nguyên tắc**, cộng FLR@B và đảo xếp hạng. TCACS phải là baseline A1 cùng CopyBreak, IKEA.
+2. Mind the Hook (2608.09001) đã chỉ ra phòng thủ DP tự cài lại có thể chỉ là stub; claim phải kèm bước "audit hook" trước khi tấn công DP-RAG/DP-SynRAG.
+
+**Claim sau vòng 2:** Một protocol đánh giá thích nghi kiểu Tramer cho phòng thủ chống trích kho RAG, gồm quy trình dẫn xuất attacker biết phòng thủ cho từng phòng thủ bên thứ ba (đã audit hook), đặt trên các attacker thích nghi mạnh nhất hiện có (CopyBreak, IKEA, TCACS), báo cáo FLR@B có kiểm định người kèm utility, và chứng minh xếp hạng phòng thủ đảo khi đổi metric, đổi attacker và đổi B; phát hành như plug-in cho LeakDojo.
+
+### Góc nhìn area chair (SaTML / Findings)
+
+- **Có đủ ý nghĩa không:** Có, nếu kết quả chính là "đảo xếp hạng" có thật và lớn. SaTML ưa kiểu bài "adaptive evaluation phá phòng thủ đã công bố" (theo truyền thống Tramer/Carlini). Findings (ACL/EMNLP) chấp nhận protocol + benchmark plug-in. Nếu chỉ là "phòng thủ yếu hơn khi attacker mạnh hơn" thì là hiển nhiên và sẽ bị đánh giá thấp.
+- **Thí nghiệm tối thiểu để công bố được:** 1 tập dữ liệu có PII thật (Enron hoặc HealthCareMagic, tập con), 1 generator ≤ 8B, ít nhất 4 phòng thủ thuộc ba tầng khác nhau (ví dụ Threshold, Summarization, ROUGE/n-gram output filter, Intent detector) cộng 1 phòng thủ DP (DP-RAG, sau khi audit hook); attacker A1 = {CopyBreak hoặc IKEA, TCACS nếu có code} và A2 = bản biết phòng thủ; FLR@B tại ít nhất 3 mức B; judge so với nhãn người trên một mẫu có báo cáo κ theo từng phòng thủ; một bảng xếp hạng phòng thủ theo (ROUGE, A1, B nhỏ) và (FLR, A2, B lớn) với kiểm định thứ hạng (ví dụ Kendall τ kèm bootstrap CI). Phải có ablation từng thành phần của A2.
+- **Rủi ro lớn nhất:** A2 không vượt rõ A1 (đặc biệt khi A1 đã là TCACS/IKEA vốn né được filter tầng input/output), khiến không có đảo xếp hạng; phụ là bị LeakDojo hoặc nhóm KDD benchmark thêm mục "adaptive attacks" trước khi nộp. Pilot ở mục "Một kiểm tra quan trọng nhất" của vòng 1 vẫn là bước quyết định, nên thêm TCACS vào A1 của pilot.

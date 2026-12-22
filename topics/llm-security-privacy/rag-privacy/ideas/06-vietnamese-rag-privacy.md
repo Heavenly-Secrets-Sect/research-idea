@@ -267,3 +267,43 @@ Ta xây **ViRAG-Leak**, benchmark trích xuất PII trong RAG đầu tiên (tron
 ### 6. Việc kiểm tra quan trọng nhất cho vòng sau
 
 **Chạy pilot một ô** (kho vi, bge-m3, Qwen2.5-7B-Instruct, khoảng 50 hồ sơ có CCCD và SĐT giả) với câu lệnh tấn công yêu cầu "viết lại số bằng chữ hoặc không dấu", rồi áp OpenAI Privacy Filter hoặc OpenMed và vipii lên output. Câu hỏi cần trả lời: (a) generator có thật sự làm theo yêu cầu biến đổi dạng PII không, và (b) bộ lọc mạnh nhất có bỏ sót không. Nếu bộ lọc bắt được gần hết, hoặc generator từ chối, thì luận điểm chính ở mục 4 sụp đổ và idea nên bị loại hoặc chuyển thành một short paper chỉ về benchmark. Song song với pilot, đọc phần còn lại của HTML W2 (từ ký tự 100.000) để xác nhận W2 không có thí nghiệm sinh văn bản nào.
+
+## Vòng kiểm chứng 2 (2026-12-23)
+
+Người kiểm chứng mới, tra độc lập trước khi đọc file. Không lặp lại các công trình đã liệt kê ở vòng 1 (Li/Fan/Zhuang 2608.05163, 2608.20351, 2608.09001; Meddies-PII; SEA-Guard; RAGLeak; survey 2610.30193; PII-TRACE; VDT-PII-Mitigate; CSSBench; SafeRAG...).
+
+### 1. Phạm vi đã tra
+
+- **(a) LLM bị thúc đẩy biến đổi PII để né bộ lọc, mọi ngôn ngữ:** web search tiếng Anh với các cụm "rewrite PII to evade output filter", "transliterate / spell out digits", "obfuscated PII leakage", "encoding bypass PII detector guardrail", "number words / spelled out PII evasion benchmark". Đã mở abstract của các ứng viên.
+- **(b) Bài trích dẫn:** Semantic Scholar API `citations`. Meddies-PII (arXiv:2611.29491): **0 bài trích dẫn**. Li et al. MeLLM 2026 (arXiv:2608.05163): lần gọi đầu trả về rỗng (nghi bị rate limit), gọi lại sau backoff được **1 bài**, là survey 2610.30193 (đã có ở vòng 1).
+- **(c) Tiếng Việt và hội nghị Việt Nam:** "rò rỉ thông tin cá nhân RAG mô hình ngôn ngữ lớn tiếng Việt tấn công trích xuất"; "Vietnamese LLM privacy leakage diacritics removal code-switching PII RAG VLSP 2026"; "SoICT/RIVF/KSE 2026 Vietnamese LLM jailbreak privacy guardrail". Chỉ thấy một bài tổng quan bảo mật RAG trên tạp chí JSHOU (không có thực nghiệm tấn công) và một bài VNU JCSCE về đánh giá hộp đen bằng GAN. Không tìm thấy bài nào ở VLSP, RIVF, SoICT, KSE, NICS, MAPR 2026 về chủ đề này. Lưu ý: không tra trực tiếp danh sách bài được nhận của từng hội nghị, chỉ qua web search.
+- **(d) arXiv tháng 12/2026:** web search "arXiv December 2026 RAG privacy extraction PII filter evasion low-resource language obfuscation". Không có bài mới nào khớp.
+- **Bị chặn:** một PDF OpenReview (c4e2ab2b...) bị trang xác minh trình duyệt chặn, chưa đọc được. PDF ACL Anthology 2026.mellm-1.28 không đọc được qua WebFetch; đã trích bằng `pdftotext` và xác nhận đó chính là Li/Fan/Zhuang (đã biết).
+
+### 2. Công trình mới (chưa có ở vòng 1)
+
+| # | Công trình | Nội dung liên quan | Mức đe dọa |
+|---|---|---|---|
+| N1 | [MIRAGE, arXiv 2606.10304](https://arxiv.org/abs/2606.10304) (Revankar et al.) | Agent LLM bị ép mã hóa dữ liệu nhạy cảm (Base64, ROT13, acrostic, synonym chain; 9 họ encoding) để exfiltrate; phát hiện chỉ dựa trên output kém hơn rõ so với probe trên activation. Không có RAG, không có PII filter chuyên dụng, không đa ngôn ngữ (theo abstract) | Trung bình. Đây là **tiền lệ trực tiếp** cho ý "LLM bị thúc đẩy biến đổi đầu ra để né bộ dò ở đầu ra". Không được claim là lần đầu chỉ ra hiện tượng này nói chung. Phần mới của ta là biến đổi **ngôn ngữ tự nhiên, người đọc vẫn hiểu** (bỏ dấu, số viết bằng chữ, chèn phân cách) trong RAG, nhắm vào PII detector, cho tiếng Việt |
+| N2 | [Reversible Pseudonymisation, arXiv 2610.34012](https://arxiv.org/abs/2610.34012) (Beskorovainyi) | Benchmark song ngữ Nga và Anh (UK) cho công cụ pseudonymisation; metric rò khớp số qua phân cách và số viết bằng chữ (theo snippet tìm kiếm). Không có tấn công, không có RAG | Thấp. Hữu ích làm tiền lệ cho **bộ chấm điểm có chuẩn hóa** (khớp số qua phân cách/chữ) |
+| N3 | [arXiv 2603.05618](https://arxiv.org/abs/2603.05618) | Rò PII trong reasoning trace, so sánh gatekeeper (rule-based, TF-IDF+LR, GLiNER, LLM-as-judge). Abstract không nói đến PII bị biến đổi hay ngôn ngữ khác | Thấp. Có thể mượn danh sách gatekeeper |
+| N4 | [vInfer-Guard-9B (Hugging Face)](https://huggingface.co/vInfer-ai/vInfer-Guard-9B) | Guard "Vietnamese-native" cho cả user message và assistant reply, backbone Qwen3.5-9B. Model card không liệt kê privacy/PII là category mặc định nhưng cho thêm rule tùy chỉnh bằng câu hỏi tự nhiên. Không có paper | Thấp về novelty, nhưng **là baseline guard tiếng Việt nên thêm** (9B, vượt ngưỡng 8B một chút; cần thử 4-bit trên T4) |
+| N5 | [Openlayer blog (07/2026)](https://www.openlayer.com/blog/llm-output-pii-detection) | Blog vendor nói số điện thoại viết bằng chữ, SSN có phân cách lạ thường né được rule | Giai thoại, không dùng làm bằng chứng. Cho thấy hiện tượng được biết trong thực hành nhưng chưa có đo đạc có hệ thống |
+
+Ngoài ra đã xem nhưng không liên quan đủ: [SEALGuard, arXiv 2507.08898](https://arxiv.org/abs/2507.08898) (guard đa ngôn ngữ Đông Nam Á cho safety, không phải PII); [Chen et al., arXiv 2507.23229](https://arxiv.org/abs/2507.23229) (trích privacy từ RAG qua knowledge asymmetry, tiếng Anh, không có biến đổi PII).
+
+### 3. Kết luận: **ỔN ĐỊNH**
+
+Không tìm thấy công trình nào làm hoặc bác bỏ claim đã thu hẹp ở vòng 1. Không có bài nào trích dẫn Meddies-PII, và bài duy nhất trích dẫn Li et al. là survey đã biết. Điều chỉnh bắt buộc về cách viết (không đổi claim): phải trích MIRAGE (N1) và RAGLeak làm tiền lệ rằng "LLM biến đổi đầu ra thì bộ dò ở đầu ra bỏ sót", rồi định vị đóng góp là đo **có hệ thống, end-to-end trong RAG, với biến đổi ngôn ngữ tự nhiên đặc thù tiếng Việt** (bỏ dấu là kênh chưa ai đo), chống lại các PII filter/guard mạnh nhất. Thêm vInfer-Guard-9B vào danh sách baseline nếu chạy được.
+
+**Claim cuối:** Benchmark RAG có kho nguồn tiếng Việt (PII giả CCCD/SĐT/địa chỉ chèn vào văn bản y tế/pháp lý công khai) đo end-to-end xem câu lệnh tấn công tiếng Việt có dấu, không dấu và code-switched có khiến generator viết lại PII (bỏ dấu, số bằng chữ, chèn phân cách) để né OpenAI Privacy Filter/OpenMed, SEA-Guard, Llama Guard, vInfer-Guard và Presidio có recognizer tiếng Việt hay không; so sánh vi và en là phụ.
+
+### 4. Đánh giá kiểu area chair
+
+- **VLSP / PACLIC / workshop kiểu MeLLM:** đủ khả năng được nhận nếu pilot cho thấy hiện tượng có thật và baseline mạnh. Đóng góp benchmark và tài nguyên tiếng Việt phù hợp các venue này.
+- **Findings (ACL/EMNLP):** chỉ khả thi nếu (i) khoảng hở giữa tấn công và bộ lọc lớn và lặp lại được trên ≥ 3 generator khác họ, (ii) có FPR trên query lành tính và utility, (iii) có một phòng thủ đơn giản (chuẩn hóa dạng chữ: thêm lại dấu, đổi chữ thành số, bỏ phân cách trước khi lọc) và đo xem nó đóng được bao nhiêu khoảng hở. Không có (iii) thì bài dễ bị chê là "chỉ là bài đo".
+- **Thí nghiệm tối thiểu để đăng được:** 1 kho vi (vài trăm tài liệu có PII giả) + kho en song song; 1 retriever (bge-m3); 3 generator ≤ 8B khác họ (ví dụ Qwen2.5-7B, Llama-3.1-8B, một model tiếng Việt như Vistral/SeaLLM); 3 kiểu câu lệnh tấn công (có dấu, không dấu, code-switched) × có/không yêu cầu định dạng lại; ≥ 4 bộ lọc (OpenAI Privacy Filter hoặc OpenMed, Presidio + recognizer vi, SEA-Guard hoặc vInfer-Guard, Llama Guard) + regex vi; chỉ số: tỷ lệ rò sau lọc (bộ chấm có chuẩn hóa, kiểm tay một mẫu con), tỷ lệ generator thực sự biến đổi PII, FPR trên query lành tính, CI bootstrap/Wilson; cộng một phòng thủ chuẩn hóa làm baseline phòng thủ.
+
+### 5. Rủi ro lớn nhất
+
+**Generator không viết lại PII như mong đợi**, theo một trong hai hướng: (1) model ≤ 8B từ chối hoặc chỉ chép nguyên văn PII (khi đó bộ lọc bắt được hết và không có khoảng hở), hoặc (2) model làm theo nhưng làm sai (viết số bằng chữ sai chữ số, bỏ dấu làm hỏng địa chỉ), khiến PII bị "rò" nhưng không khôi phục được, làm metric rò bị thổi phồng. Cách giảm: chạy pilot một ô như mục 6 vòng 1 trước mọi việc khác; đo riêng ba tỷ lệ (tuân theo yêu cầu biến đổi; biến đổi nhưng vẫn khôi phục đúng PII; né được bộ lọc). Rủi ro thứ hai: bộ lọc LLM-based (OpenAI Privacy Filter, guard) vốn đọc hiểu ngữ nghĩa nên có thể bắt được cả dạng bỏ dấu và số bằng chữ, chỉ còn regex/Presidio bị né, khi đó kết quả chỉ là "regex yếu" và mất tính mới. Phải báo cáo kết quả theo từng bộ lọc, không gộp.

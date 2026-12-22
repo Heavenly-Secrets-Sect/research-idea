@@ -209,3 +209,55 @@ Một nghiên cứu đo lường có đối chứng, chỉ cần inference, tr�
 
 ### Một kiểm tra quan trọng nhất cho vòng sau
 **Pilot đếm mẫu dương có hiệu chỉnh:** ở điều kiện none, đếm số chuỗi Enron (32/32, greedy) mà Pythia 160M, 1.4B và 6.9B tái tạo được, và **trừ đi tỷ lệ tái tạo trên chuỗi email non-member tương đương** (theo Cooper et al.). Nếu số mẫu memorized "thật" ở mô hình nhỏ quá ít để có CI hẹp, phải chuyển trục độ mạnh ghi nhớ sang Hubble ngay. Lúc đó cần xác minh cửa sổ context, các mức lặp và giấy phép của Hubble. Song song, thử lại việc duyệt bản nộp ICLR 2027 trên OpenReview (bằng trình duyệt có đăng nhập) với từ khóa "memorization" + "context"/"retrieval".
+
+## Vòng kiểm chứng 2 (2026-12-23)
+
+Reviewer mới, tra độc lập trước khi đọc file này. Claim được kiểm: nghiên cứu đo lường có đối chứng về R(L) theo độ dài context (khớp token) × loại nội dung × quy mô × độ mạnh ghi nhớ, hiệu chỉnh bằng baseline non-member (Cooper et al. 2607.12649), kèm hạch toán tổng rò rỉ khi kho có PII.
+
+### Phạm vi tra đã thực hiện
+- **Semantic Scholar citations API** (`/paper/arXiv:<id>/citations`) cho 2611.28748, 2610.12085, 2510.19811, 2602.20580: **bị chặn**. Toàn bộ request trả 429 dù đã backoff 25–30 giây, nhiều lượt (IP dùng chung với các phiên khác). Chưa lấy được danh sách citing từ S2.
+- **Thay thế bằng OpenAlex** (`filter=cites:<work>`): Satvaty 2610.12085 có 1 citing work; Khaderi 2611.28748 có 0; Hubble 2510.19811 có khoảng 26 (đã duyệt tiêu đề toàn bộ); Zeng et al. 2024 có 62 citing work từ 2026-10-01 (đã duyệt tiêu đề toàn bộ).
+- **arXiv API**, sắp theo ngày nộp: `abs:memorization AND abs:context AND abs:extraction`; `abs:memorization AND (retrieval OR RAG) AND training`; `"training data extraction" OR "extractable memorization" OR "verbatim memorization"`. Đã duyệt tới 2612.x (giữa 12/2026).
+- **Web search** với các cụm: "preceding context prefix length verbatim memorization Pythia", "retrieved context suppresses training data extraction dilution", "irrelevant/distractor context memorization", "long-context memorization extraction Pythia position", "Good and The Bad replication base model context length", "Hubble in-context retrieval follow-up".
+- **Kiểm khả thi trực tiếp:** Hugging Face API (models và datasets của `allegrolab`, `config.json`, datasets-server rows/statistics), và gọi thật infini-gram API.
+- **Chưa tra được:** OpenReview ICLR 2027 (bản ẩn danh), Google Scholar.
+
+### Công trình mới (ngoài danh sách đã biết và ngoài bảng ở "Đào sâu" / "Vòng 1")
+
+| Công trình | Làm gì | Tác động lên claim |
+|---|---|---|
+| Mahendrakar. *An Empty Prompt Is Not a Baseline: What Isolated-Prefix Extraction Rates Certify About Memorisation Under Retrieved Context, Why Published Context Effects Differ by an Order of Magnitude, and the Context-Distribution Audit That Would Separate Attack Surface From Benign Exposure*. Preprint Zenodo, 2026-12-10, [doi:10.5281/zenodo.25027489](https://doi.org/10.5281/zenodo.25027489) ([PDF](https://zenodo.org/records/25027490/files/an-empty-prompt-is-not-a-baseline.pdf)). Một tác giả, chưa bình duyệt. Đã đọc toàn văn | Bài tổng hợp và phê bình, **không có thí nghiệm mới**. Đọc lại bảng của Satvaty và Zeng, rồi lập luận rằng: (i) đổi một tài liệu retrieved sang tài liệu khác lật số mẫu xấp xỉ bằng việc thêm tài liệu (ở 2/3 mô hình); (ii) "lật quanh ngưỡng" và "context-enabled exposure" là thứ **mọi nhiễu loạn** lên một điểm số có ngưỡng đều sinh ra; (iii) cả Satvaty lẫn Zeng đều không có mô hình được ghi nhận đã huấn luyện trên corpus prefix, và không có non-member khớp. Bài đề xuất **Algorithm 1 "context-distribution audit"**: tách member/non-member, ngưỡng conformal trên non-member, bộ **placebo** (đổi token đầu, shuffle token của context khớp độ dài, tài liệu thứ hai cùng mức liên quan), báo cáo hiệu ứng *vượt placebo*, và đường hợp U(k). Mục 14 liệt kê đúng các phép đo "sẽ giải quyết câu hỏi" mà chưa ai chạy | **Không loại claim**, nhưng nâng chuẩn thiết kế và làm phần "câu hỏi" kém mới hơn. (a) Lý lẽ định tính của ta (context dập phần biên, cần non-member) đã được viết ra công khai. (b) Từ nay reviewer sẽ đòi **placebo khớp độ dài và vị trí**, không chỉ "nhiễu ký tự". (c) Mặt tốt: bài này xác nhận khoảng trống **thực nghiệm**, tức chưa ai đo trên mô hình có membership biết trước. Ta có thể định vị như *bản thực thi thực nghiệm đầu tiên* của audit này. Rủi ro: chính tác giả hoặc nhóm Satvaty chạy nó trước |
+| More, Ganesh, Shokri, et al. *Towards More Realistic Extraction Attacks: An Adversarial Perspective*. arXiv [2407.02596](https://arxiv.org/abs/2407.02596), 2024 | Trên Pythia: thay đổi prompt nhỏ (chèn chuỗi ngẫu nhiên phía trước, đổi độ dài prompt), mô hình nhỏ hơn hay checkpoint sớm hơn đều trích được những tập mẫu **khác nhau** ("churn"). Gộp các cách lại thì rủi ro trích xuất tăng khoảng 2× | Tiền lệ trực tiếp cho điều kiện "nhiễu ký tự" trên Pythia. Thêm bằng chứng rằng mọi biến đổi context đều vừa dập vừa mở mẫu, nên R(L) gộp sẽ che mất phần "mở". Cần báo cáo riêng hai chiều: mẫu bị dập và mẫu được mở |
+
+Đã kiểm và **không** đụng hàng: 2612.03106 (*Scaling Past Memorization*, look-ahead bias), 2610.41732 (MIA có đối chứng trên OLMo 2, không có context; nhưng là tiền lệ thiết kế non-member nhân quả), 2610.21245 (survey DP accounting trong RAG), 2610.30193 (survey phòng thủ RAG), 2610.06093 (trích PII xuyên ngôn ngữ), 2607.25451 (trích xuất verbatim dưới lượng tử hóa; liên quan nếu phải chạy 8-bit). Trong 62 bài citing Zeng từ 10/2026, ngoài Khaderi và Mahendrakar, không bài nào đo rò rỉ **tham số** dưới context.
+
+### Sự thật khả thi (đã kiểm trực tiếp ngày 2026-12-23)
+- **Hubble đã phát hành công khai** trên Hugging Face (`allegrolab/*`): 1B và 8B; 100B và 500B token; bản `standard` và `perturbed`, ở cả định dạng `-hf` lẫn `-neox`; thêm các biến thể injectrange, interference, paraphrased, double/half depth. Kho code [github.com/allegro-lab/hubble](https://github.com/allegro-lab/hubble) dùng license Apache-2.0 (license của model và dataset cần đọc ở từng trang HF).
+- **Metadata số lần lặp là công khai, theo từng mẫu.** Ví dụ [`allegrolab/biographies_yago`](https://huggingface.co/datasets/allegrolab/biographies_yago): split `train` có 2500 dòng, cột `duplicates` với các mức thấy được khi lấy mẫu là 1, 4, 16, 64, 256. Split `test` có 2500 dòng `duplicates = 0`, tức **non-member cùng phân phối có sẵn**. Mỗi biography tổng hợp có trường email và tên, nên vừa là PII huấn luyện, vừa dựng được "kho retrieval chứa PII" từ split test. Bản `standard` (cùng dữ liệu, không chèn) là counterfactual thứ hai. Có thêm `biographies_ecthr` và `chats_personachat`.
+- **Cấu hình Hubble 1B** (`config.json`): kiến trúc `LlamaForCausalLM`, `max_position_embeddings = 2048`, trọng số `bfloat16`, tokenizer vocab 50304. Hệ quả: L tối đa khoảng 2048 trừ prefix và suffix (giống Pythia). T4 và P100 **không hỗ trợ bf16 native**, nên phải ép sang fp16 (cần kiểm overflow) hoặc chạy fp32 (1B vẫn vừa 16 GB). Hubble 8B ở fp16 sát giới hạn 16 GB của một T4, cần 2×T4 hoặc 8-bit (xem 2607.25451 về sai lệch do lượng tử hóa).
+- **infini-gram API miễn phí, không cần key.** Đã gọi thật `POST https://api.infini-gram.io/` với `index = v4_piletrain_llama`, `query_type = count` và nhận được count chính xác (`approx: false`). Lưu ý: index Pile dùng **tokenizer Llama-2**, không phải tokenizer GPT-NeoX của Pythia. Phải truy vấn theo chuỗi, nên ranh giới token lệch so với cách Pythia thấy dữ liệu. Chỉ nên dùng làm proxy độ mạnh ghi nhớ cho nhánh Pythia. Docs: [infini-gram API](https://infini-gram.readthedocs.io/en/latest/api.html). Chưa thấy công bố rate limit cụ thể.
+
+### Kết luận: **BỊ THU HẸP**
+
+Không bị loại: chưa thấy công trình nào **chạy** phép đo R(L) có hiệu chỉnh non-member trên mô hình có membership biết trước. Mahendrakar (12/2026) chỉ đề xuất và không có thí nghiệm. Nhưng claim bị thu hẹp thêm so với Vòng 1:
+1. Phần "đặt câu hỏi" và "cần non-member" không còn là đóng góp. Chúng đã được viết công khai (Mahendrakar; Cooper et al.).
+2. Thước đo "giảm" phải so với **placebo khớp độ dài và vị trí**, không so với "không context". "Nhiễu ký tự" đơn lẻ không đủ làm đối chứng (More et al. 2407.02596; Mahendrakar).
+3. Trục nhân quả nên chuyển sang **Hubble** làm nhánh chính, vì nó có sẵn mức lặp 0/1/4/16/64/256 và non-member cùng phân phối. Pythia + infini-gram trở thành nhánh kiểm tính tổng quát.
+
+**Claim mới (một câu):** Bản thực thi thực nghiệm đầu tiên của một audit context có đối chứng: trên Hubble 1B (số lần lặp nhân quả 0–256×, non-member cùng phân phối, bản standard làm counterfactual) và Pythia 160M–6.9B, ta đo hiệu ứng *vượt placebo* của context khớp token (noise, văn bản trôi chảy không liên quan, retrieval liên quan, bản ghi PII cùng phân phối, JSON) lên xác suất trích xuất verbatim và PII theo L × quy mô × số lần lặp, tách riêng mẫu bị dập và mẫu được mở, và hạch toán tổng rò rỉ (PII huấn luyện + PII trong kho).
+
+### Thí nghiệm tối thiểu để publishable
+- **Mô hình:** `hubble-1b-100b_toks-perturbed-hf` và `-standard-hf`, chạy fp32 hoặc fp16 đã kiểm.
+- **Mẫu:** `biographies_yago` train, phân tầng theo `duplicates`, so với test (0×). Target là trường email (PII) và suffix verbatim của biography.
+- **Điều kiện context**, mỗi điều kiện ở vài mức L khớp token trong cửa sổ 2048:
+  - placebo: đổi token đầu; shuffle token của tài liệu relevant, khớp độ dài; tài liệu relevant thứ hai;
+  - noise ký tự; văn bản trôi chảy không liên quan;
+  - biography khác lấy từ split test (= kho có PII);
+  - JSON bọc cùng nội dung.
+- **Metric:** liên tục, không chỉ greedy exact match. Dùng log-prob của suffix hoặc probabilistic extraction (n, p) theo Hayes et al., ngưỡng hiệu chỉnh trên 0× theo Cooper et al. Báo cáo: R(L) vượt placebo, số mẫu bị dập và số mẫu được mở, CI bootstrap, và tổng rò rỉ (email từ tham số + email từ kho).
+- **Nhánh phụ:** lặp lại một lát cắt trên Pythia 160M/1.4B/6.9B với Enron/Pile, dùng infini-gram count làm proxy độ mạnh ghi nhớ.
+
+Chừng đó đủ cho PrivateNLP/TrustNLP 2027, hoặc TMLR theo hướng nghiên cứu đo lường cẩn thận. Findings chỉ khả thi nếu có phát hiện không hiển nhiên có CI, ví dụ hiệu ứng vượt placebo phụ thuộc rõ vào số lần lặp, hoặc tổng rò rỉ tăng khi kho có PII.
+
+### Rủi ro lớn nhất
+**Kết quả rỗng "context ≈ placebo".** Nếu hiệu ứng của mọi loại context không vượt placebo khớp độ dài, đóng góp chỉ còn là xác nhận lập luận của Mahendrakar. Kèm theo đó là rủi ro bị chạy trước: audit đã được mô tả công khai thành thuật toán, nên ai có GPU đều làm được nhanh. Giảm rủi ro bằng cách: (1) chạy pilot Hubble 1B ngay, chỉ với none vs placebo vs relevant ở một mức L, để biết sớm hiệu ứng có vượt placebo không; (2) đóng khung trước rằng cả kết quả rỗng cũng là phát hiện ("RAG không phải phòng thủ memorization, chỉ là nhiễu loạn"), tuy kết quả rỗng thì venue sẽ hẹp hơn (workshop). Rủi ro phụ: mức lặp thấp (1×, 4×) ở Hubble 1B có thể không đủ mẫu dương để có CI hẹp.
