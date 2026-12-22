@@ -43,10 +43,10 @@ Một idea dính tới nhiều lĩnh vực thì đặt ở lĩnh vực chính, v
 
 | Lĩnh vực | Chủ đề | Seed paper | Số idea | Ghi chú |
 |---|---|---|---|---|
-| llm-security-privacy | [rag-privacy](topics/llm-security-privacy/rag-privacy/README.md) | [Zeng et al., Findings ACL 2024](topics/llm-security-privacy/rag-privacy/papers/zeng-2024-rag-privacy.md) | 6 | Có cả hướng mở rộng sang MCP và agent |
+| llm-security-privacy | [rag-privacy](topics/llm-security-privacy/rag-privacy/README.md) | [Zeng et al., Findings ACL 2024](topics/llm-security-privacy/rag-privacy/papers/zeng-2024-rag-privacy.md) | 6 → 4 paper | Sau 3 vòng kiểm chứng: **P-B tiếng Việt: GO** (ổn định); P-C, P-D, P-A: GO có điều kiện ([gaps.md](topics/llm-security-privacy/rag-privacy/gaps.md)) |
 | llm-security-privacy | [prompt-injection-agents](topics/llm-security-privacy/prompt-injection-agents/README.md) | Chưa có (bản đồ tài liệu từ lần tra nhanh) | 0 | Toàn vẹn hành động agent; tách khỏi rag-privacy (bí mật) |
 | llm-security-privacy | [machine-unlearning](topics/llm-security-privacy/machine-unlearning/README.md) | Chưa có (bản đồ tài liệu từ lần tra nhanh) | 0 | Relearning, unlearning đa ngôn ngữ, kiểm toán tuân thủ pháp lý |
-| llm-agents | [context-harness-engineering](topics/llm-agents/context-harness-engineering/README.md) | Chưa có (bản đồ tài liệu từ lần tra nhanh) | 5 | Compaction, file hướng dẫn, harness, tool budget; nối với rag-privacy |
+| llm-agents | [context-harness-engineering](topics/llm-agents/context-harness-engineering/README.md) | Chưa có (bản đồ tài liệu từ lần tra nhanh) | 5 → 3 | Sau 3 vòng kiểm chứng: **02 (+05) file hướng dẫn: ổn định**; 04 và 01: GO có điều kiện; 03 hoãn ([gaps.md](topics/llm-agents/context-harness-engineering/gaps.md)) |
 | llm-agents | [terminal-task-synthesis](topics/llm-agents/terminal-task-synthesis/README.md) | [Li et al., arXiv 2612.10994 (RTE)](topics/llm-agents/terminal-task-synthesis/papers/li-2026-recursive-task-evolution.md) | 8 (7 scoping, 1 dropped) | Đã qua 2 vòng kiểm tra đối kháng; đề xuất gộp thành 2 bài: audit (06+05) và ablation 4–9B (07+03+08) |
 | llm-reasoning | [reasoning-rl-verifiable-rewards](topics/llm-reasoning/reasoning-rl-verifiable-rewards/README.md) | Chưa có (bản đồ tài liệu từ lần tra nhanh) | 0 | GRPO/RLVR, pass@k, overthinking, CoT faithfulness; góc tiếng Việt |
 | llm-evaluation | [llm-as-judge](topics/llm-evaluation/llm-as-judge/README.md) | Chưa có (bản đồ tài liệu từ lần tra nhanh) | 0 | Bias vị trí, độ dài, tự thiên vị; preference leakage; judge đa ngôn ngữ |
