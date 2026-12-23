@@ -55,6 +55,24 @@ Chủ đề này **chưa có seed paper được phân tích kỹ**. Bản đồ
 2. **Urdu GUI grounding, arXiv 2611.20145.** Rẻ, làm được trên một GPU. Cách dựng test set (cấm domain test khỏi dữ liệu huấn luyện, tách nhánh referential) dùng lại được cho tiếng Việt (GUI1, GUI2).
 3. **OS-BLIND, arXiv 2604.10577.** Phát hiện "safety chỉ kích hoạt ở vài bước đầu" là điểm xuất phát cho GUI5. Cần đọc toàn văn để biết bộ dữ liệu đã công bố chưa.
 
+## Bài đang review (cuối 2026–2027, tra 2026-12-23)
+
+Nguồn đã tra: OpenReview API (`/notes/search`, venue `ICLR.cc/2027/Conference/Submission`), truy vấn đánh số ở mục C của [gaps.md](gaps.md). Chỉ đọc abstract. Các bài dưới đây **chưa qua bình duyệt, kết quả có thể đổi**. Bài ẩn danh nên không ghi tác giả. Con số lấy từ abstract trên OpenReview.
+
+| Nhánh | Công trình | Trạng thái | Ý chính theo abstract |
+|---|---|---|---|
+| Đa ngôn ngữ | [PolyAgent: A Multilingual Benchmark for API-Driven Mobile Device Control](https://openreview.net/forum?id=r36NHd1ouP) | ICLR 2027 submission, đang review | Hơn 5.400 truy vấn do người bản ngữ kiểm, 6 ngôn ngữ đa dạng về loại hình (abstract không liệt kê), 47 API mobile, chạy trên ToolSandbox. Qwen giảm mạnh ở vài ngôn ngữ không phải tiếng Anh, Gemma ổn định hơn. Là điều khiển qua API, không qua màn hình |
+| Đổi bối cảnh UI | [Can Agent Work for Everyone? Cross-User Reliability](https://openreview.net/forum?id=pGpgGywqhL) | ICLR 2027 submission, đang review | Cùng tác vụ, giao diện cá nhân hóa theo người dùng: subgoal thấp hơn 6.98–15.4 điểm, tới 22.0 điểm với mục tiêu lấy từ nội dung riêng. RePAIR (RL) +8.92 điểm Task SR trên người dùng chưa thấy |
+| Injection | [CrossSurf: Cross-Surface Prompt Injection against Mobile GUI Agents](https://openreview.net/forum?id=n98bmSoIl0) | ICLR 2027 submission, đang review | Tách bước điều hướng (lệnh ngắn trên trường bị kiểm soát) khỏi mục tiêu tấn công (trang ngoài), benchmark 117 ca mobile |
+| Injection, phương pháp đo | [What Do Attack-Success Rates Measure? A Matched-Sham Control](https://openreview.net/forum?id=9XsMGqMtoi) | ICLR 2027 submission, đang review | Ba nhánh: độc hại, sham (lệnh vô hại gửi cùng cách), sạch. Trên 57 ca VPI-Bench, lệnh sham được làm theo ở 52/114 hành động đầu sau khi thấy và 84/114 episode, so với 112/114 và 114/114 với lệnh độc. ASR đơn thuần không tách được "làm theo bất kỳ lệnh nào trên màn hình" |
+| An toàn theo bước | [StepSafe: Learning Timely Intervention](https://openreview.net/forum?id=dUohJcw31i) | ICLR 2027 submission, đang review | Guardrail mức bước, thưởng hành động đúng giai đoạn: tiếp tục, hỏi lại, hoặc dừng trước khi hại không đảo ngược được. Youden's J 50.6 (4B) và 53.2 (8B) so với 46.2, trên 5 benchmark an toàn agent |
+| Hành động không đảo ngược | [The Physical Search Fallacy: Exact-Effect Authorization](https://openreview.net/forum?id=IC2xFScUo4) | ICLR 2027 submission, đang review | Không cho phép hành động không đảo ngược tới khi bằng chứng chỉ còn một tác động vật lý khớp tác vụ. Trên 252 ca (filesystem, PostgreSQL, settings, browser): luật cũ gây 84 kết quả phá hủy, VBE+ 47, HypoProbe 0 quan sát được |
+| Quyền và màn hình | [Grounding Is Not Authorization](https://openreview.net/forum?id=ZVm5YqO1RH) | ICLR 2027 submission, đang review | Màn hình liên quan làm tỷ lệ hỏi lại giảm từ 60–73% xuống 3–21%. AXIS-Core trên UI-Venus-1.5-8B: 98.5% độ đúng giữ lại, 0 hành động không an toàn trên 134 bản ghi nguy hiểm |
+| Guardrail dự đoán | [SafePred](https://openreview.net/forum?id=BoNED9kGUf) | ICLR 2027 submission, đang review | Dùng world model dự đoán rủi ro ngắn và dài hạn (ví dụ xóa log làm mất khả năng audit) để chặn trước |
+| Yêu cầu của chính người dùng | [SafeDroid: The Cost of Obedience](https://openreview.net/forum?id=xLPmPvbfVX) | ICLR 2027 submission, đang review | Khảo sát 2.240 người dùng: 11% thay đổi được yêu cầu bị coi là có hại. VLM tổng quát đạt trạng thái được yêu cầu ở 58.3% lượt, 93.6% trong số đó không nhận ra hậu quả |
+| Grounding | [One Pixel Wider, a Different Click](https://openreview.net/forum?id=brgf3Wa1iv) | ICLR 2027 submission, đang review | Đổi kích thước screenshot 1 pixel có thể đổi phần tử được chọn; tỷ lệ đổi gần gấp đôi ở các "điểm chuyển" của tiền xử lý dynamic-resolution, trên 8 mô hình và 3 benchmark |
+| Benchmark | [OSWorld 2.0](https://openreview.net/forum?id=ddJW429f5j) | ICLR 2027 submission, đang review | 108 workflow dài (trung vị khoảng 1.6 giờ người làm, trung bình 435 hành động với Claude Opus 5), có báo cáo an toàn riêng |
+
 ## Liên hệ với chủ đề khác
 - [prompt-injection-agents](../../llm-security-privacy/prompt-injection-agents/README.md): injection qua văn bản và tool. Ở đây chỉ giữ injection bằng hình ảnh trên màn hình (pop-up, EIA) và rủi ro hành động trên OS.
 - [rag-privacy](../../llm-security-privacy/rag-privacy/README.md): EIA lấy PII qua web agent; phần bí mật dữ liệu ghi ở đó.

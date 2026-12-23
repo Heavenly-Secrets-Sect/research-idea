@@ -43,3 +43,37 @@ seed_papers: []
 | TOOL1 Benchmark stateful tiếng Việt | Cao | Trung bình: dựng môi trường và cơ sở dữ liệu giả, sinh tác vụ bằng LLM rồi người sửa (vài trăm tác vụ); đánh giá chỉ cần inference | **Hướng chính.** Dùng lại cho TOOL2 và TOOL4; có thể gộp phần đơn lượt với BFCL-VN nếu truy cập được |
 | TOOL2 Hallucination theo ngôn ngữ | Trung bình | Thấp: dịch benchmark nhỏ, chỉ inference | Thí nghiệm phụ của TOOL1; kiểm tra Multilingual-BFCL trước để tránh trùng |
 | TOOL3 Reward cặp act/abstain | Trung bình (nhánh đông) | Trung bình–cao: GRPO nhiều rollout, cần môi trường sandbox | Hoãn đến khi đọc PROVE, ToolRLA, Agent-Trident; nối với reasoning-rl-verifiable-rewards |
+
+## C. Đối chiếu với bài đang review (tra 2026-12-23)
+
+Phạm vi: OpenReview API `/notes/search`, venue `ICLR.cc/2027/Conference/Submission`, 25 kết quả đầu mỗi truy vấn, chỉ đọc abstract. Bài **chưa qua bình duyệt**, kết luận có thể đổi.
+
+Truy vấn đã chạy (ICLR 2027 submissions):
+1. `function calling`
+2. `tool hallucination`
+3. `tool use reinforcement learning`
+4. `multilingual function calling`
+5. `multi-turn tool use benchmark user simulator`
+6. `MCP benchmark`
+7. `abstention tool calling`
+8. `tool calling parameter errors`
+9. `tool description context budget`, `tool retrieval many tools MCP` (chạy cho context-harness-engineering, kết quả dùng chung)
+10. `Vietnamese function calling`, `tool calling low-resource language`
+11. ARR Oct 2026 và ARR Aug 2026 (venue `aclweb.org/ACL/ARR/2026/October/Submission`, `.../August/Submission`, chỉ bài API trả về công khai): `agent memory`, `multi-agent`, `function calling tool`, `GUI agent`, `deep research search agent`, `context compaction`, `Vietnamese`
+
+arXiv API trả lỗi 429 suốt phiên tra, nên chưa quét preprint arXiv 2026-10 → 2026-12. Truy vấn 10 và truy vấn `Vietnamese` trên ARR không ra bài nào về tool calling tiếng Việt.
+
+| Gap | Đánh giá | Bài liên quan | Ghi chú |
+|---|---|---|---|
+| **TOOL1** Benchmark tool calling nhiều lượt, có trạng thái, bản địa hóa tiếng Việt | **Bị đe dọa một phần** (phụ thuộc danh sách ngôn ngữ) | [BhashaBench-Agentic](https://openreview.net/forum?id=f0B8S74VxC); [BabelArena](https://openreview.net/forum?id=FfSqC4oxYz); [PolyAgent](https://openreview.net/forum?id=r36NHd1ouP) | Thiết kế của TOOL1 (nhiều lượt, bản địa hóa văn hóa, kiểm trạng thái, gold trace chung giữa ngôn ngữ) nay đã có cho 19 ngôn ngữ Ấn Độ (BhashaBench), có bản cho lệnh thoại tiếng Hàn ([KoSTA-Bench](https://openreview.net/forum?id=7EbKwUlDlk), ARR Oct 2026) và cho 6 ngôn ngữ trên ToolSandbox (PolyAgent). BabelArena dịch benchmark agent sang 23 ngôn ngữ. **Abstract của BabelArena và PolyAgent không liệt kê ngôn ngữ; nếu có tiếng Việt thì TOOL1 chuyển thành "có thể đã bị lấp" ở phần dịch**. Phần bản địa hóa thực thể Việt (phường/xã sau sáp nhập, VND, âm lịch, không dấu) vẫn chưa thấy. Nên lấy BhashaBench làm khuôn |
+| **TOOL2** Tool hallucination có tăng khi hỏi bằng tiếng Việt | **Vẫn mở** | [ToolHallu](https://openreview.net/forum?id=qcx4q4RksZ); [BhashaBench-Agentic](https://openreview.net/forum?id=f0B8S74VxC) | ToolHallu không nói tới ngôn ngữ. BhashaBench ghi nhận một kiểu bịa (tuyên bố gọi tool rồi trả lời như đã gọi) trong bối cảnh đa ngôn ngữ nhưng là case study 2 mô hình, không phải phân tích theo ngôn ngữ × chế độ reasoning. Kiểu lỗi này nên đưa vào taxonomy của TOOL2 |
+| **TOOL3** Reward GRPO dùng cặp nên làm / nên dừng | **Bị đe dọa một phần** | [HERA](https://openreview.net/forum?id=aqyvExE4ST); [Learning Authorization for Tool Use](https://openreview.net/forum?id=3ovC6hHof7); [ToolHallu](https://openreview.net/forum?id=qcx4q4RksZ) | Cặp đối xứng "giải được / phải dừng" tạo bằng đột biến môi trường đã có (HERA), nhưng dùng để tiến hóa harness, không để RL. Cặp "cùng thao tác, khác quyền" đã dùng cho DPO (Learning Authorization). ToolHallu dùng reward theo loại lỗi trong RL. **Còn lại:** GRPO trên chính các cặp kiểu HERA, đo đồng thời BFCL, When2Call và hallucination; phải so với TAPS (chọn lọc sau huấn luyện) làm baseline |
+| **TOOL4** Sửa parameter value language mismatch bằng huấn luyện rẻ | **Bị đe dọa một phần** | [From Language to Action in Arabic](https://openreview.net/forum?id=I69RgakWvr) (ARR Oct 2026) | Bài ARR này fine-tune mô hình 270M (và 7B) trên corpus function calling tiếng Ả Rập đã sửa (50.751 mẫu, 5 nhóm phương ngữ) để khớp **quy ước tham số** của corpus: 55.5% khớp chặt so với 25.2% của Gemini-2.5-Pro; tự nhận phần lớn lợi thế là do khớp quy ước riêng của corpus, và tổng quát hóa kém khi registry lớn hơn. Tức hướng "huấn luyện rẻ để sửa lỗi quy ước tham số theo ngôn ngữ" đã có cho tiếng Ả Rập. **Còn lại:** tiếng Việt, và mục tiêu là quy ước ngôn ngữ-bất biến (ISO date, mã chuẩn) thay vì quy ước của một corpus; nên đo tổng quát hóa sang registry và benchmark khác ngay từ đầu. BabelArena báo đầu ra có cấu trúc chuyển sang tiếng Anh ở ngôn ngữ ít tài nguyên (chiều ngược lại), nên đo cả hai chiều |
+
+**Gap mới gợi ra từ bài đang review:**
+
+| Mã | Gap | Nguồn gợi ý | Ghi chú |
+|---|---|---|---|
+| **TOOL5** | **Ngôn ngữ của mô tả và schema tool.** ToolForm và bài MCP metadata cho thấy định dạng và schema tham số đổi mạnh việc chọn và gọi tool, nhưng đều giữ mô tả tiếng Anh. Với người dùng Việt, nên viết mô tả tool, tên tham số, giá trị enum bằng tiếng Anh, tiếng Việt hay song ngữ? Thiết kế giai thừa ngôn ngữ mô tả × ngôn ngữ người dùng, đo chọn tool, độ đúng tham số và lỗi TOOL4 | [9GjP6MYQ0Q](https://openreview.net/forum?id=9GjP6MYQ0Q), [XwILZacNxz](https://openreview.net/forum?id=XwILZacNxz) (abstract, truy vấn 9, tra 2026-12-23) | Rẻ, chỉ inference; nối với H2+H5 của context-harness-engineering (ngôn ngữ của file hướng dẫn) |
+
+Chủ đề này chưa có idea, nên không có idea nào bị ảnh hưởng.

@@ -41,3 +41,36 @@ seed_papers: []
 | EMB1 Benchmark reasoning + instruction tiếng Việt | Cao | Trung bình: chủ yếu công gán nhãn (vài trăm query, mỗi query có tập tài liệu); chạy embedder và reranker chỉ cần inference, 1 GPU 24GB đủ cho mô hình tới 8B | **Hướng chính**. Dữ liệu dùng lại cho EMB2 |
 | EMB2 Reranker suy luận nhỏ cho tiếng Việt | Trung bình–cao | Trung bình–cao: sinh vết suy luận bằng API hoặc mô hình mở, LoRA fine-tune 1.5–4B; cần đo độ trễ cẩn thận | Làm sau EMB1; bám code và dữ liệu Rank1 |
 | EMB3 Artifact dịch trong VN-MTEB | Trung bình | Thấp: chỉ inference trên dataset có sẵn | Thí nghiệm nhanh, ra kết quả rõ; đọc toàn văn VN-MTEB và ViRE trước để chắc chưa ai làm |
+
+## C. Đối chiếu với bài đang review (tra 2026-12-23)
+
+Phạm vi: OpenReview API `/notes/search`, ba venue `ICLR.cc/2027/Conference/Submission`, `aclweb.org/ACL/ARR/2026/October/Submission`, `aclweb.org/ACL/ARR/2026/August/Submission` (chỉ bài API trả về công khai), 25 kết quả đầu mỗi truy vấn mỗi venue; arXiv API với `submittedDate` 2026-09-01 → 2026-12-23, có đọc comment. Chỉ đọc abstract. Bài **chưa qua bình duyệt**, kết luận có thể đổi.
+
+Truy vấn đã chạy (OpenReview, cả ba venue):
+1. `text embedding`
+2. `reranker`
+3. `reasoning-intensive retrieval`
+4. `instruction-following retrieval`
+5. `multilingual retrieval`
+6. `embedding benchmark`
+7. `machine-translated benchmark`
+8. `Vietnamese`, `Vietnamese benchmark` (chạy cho vietnamese-llm; không ra bài retrieval tiếng Việt)
+
+Truy vấn arXiv:
+9. `abs:"text embedding" OR abs:reranker`
+10. `abs:"reasoning-intensive retrieval"`
+11. `abs:Vietnamese AND abs:benchmark` (chạy cho vietnamese-llm; ra ViLegalExpert 2609.39189 và ViMELD 2612.32971, bài sau chưa đọc abstract)
+
+| Gap | Đánh giá | Bài liên quan | Ghi chú |
+|---|---|---|---|
+| **EMB1** Benchmark retrieval cần suy luận và làm theo instruction cho tiếng Việt, viết gốc | **Vẫn mở** | [Social-BRIGHT](https://openreview.net/forum?id=oRfHyMtGIn); [Natural Hard-Negative Mining](https://openreview.net/forum?id=Xzyw3rhZSz); [ViLegalExpert 2609.39189](https://arxiv.org/abs/2609.39189) | Các benchmark mới (Social-BRIGHT) và dữ liệu IFIR đều tiếng Anh. ViLegalExpert là query thật tiếng Việt nhưng là retrieval thường (abstract không có instruction hay tầng suy luận); có thể là nguồn query pháp lý cho EMB1. Thiết kế "tài liệu đúng + hard negative cùng chủ đề sai điều kiện" của Social-BRIGHT, và ý dùng passage dương làm negative dưới chỉ dẫn khác, dùng trực tiếp được cho EMB1 |
+| **EMB2** Reranker suy luận nhỏ cho tiếng Việt (distill kiểu Rank1 sang 1.5–4B) | **Bị đe dọa một phần** | [Language-Specific Cross-Encoder Recipe](https://openreview.net/forum?id=6AqYtLYcHL); [Do Reasoning Models Enhance Embedding Models?](https://openreview.net/forum?id=WWhzFRjakH); [Loop2Vec 2612.07682](https://arxiv.org/abs/2612.07682) | Bài công thức cross-encoder chuyên một ngôn ngữ cho thấy encoder 150M được huấn luyện kỹ đã hơn Qwen3-Reranker 596M; nếu đúng cho tiếng Việt thì baseline cross-encoder của EMB2 mạnh hơn dự kiến và câu hỏi "LLM suy luận 1.5–4B có đáng chi phí không" càng phải trả lời bằng số. Bài RLVR-embedding (khác bài toán, embedder chứ không phải reranker) cho thấy năng lực suy luận của backbone không tự chuyển thành chất lượng biểu diễn. Chưa thấy reranker suy luận cho tiếng Việt |
+| **EMB3** Benchmark dịch (VN-MTEB) có xếp hạng embedder giống dataset viết gốc không | **Vẫn mở** | [FineWeb2-HQ-QA](https://openreview.net/forum?id=cAxKoTWgdW) (gián tiếp) | Truy vấn 7 không ra bài so thứ hạng embedder giữa benchmark dịch và gốc. FineWeb2-HQ-QA (bên synthetic-data) so QA sinh gốc với QA dịch cho pretrain và thấy hai nguồn mạnh ở các mặt khác nhau, là bằng chứng gián tiếp rằng dịch thay đổi phân phối |
+
+**Gap mới gợi ra từ bài đang review:**
+
+| Mã | Gap | Nguồn gợi ý | Ghi chú |
+|---|---|---|---|
+| **EMB4** | **Instruction-aware không cần huấn luyện với chỉ dẫn tiếng Việt.** Áp Attention Relay với LLM biết tiếng Việt (Qwen3, mô hình tiếng Việt) lên các embedder đa ngôn ngữ (BGE-M3, Qwen3-Embedding), đo p-MRR trên một tập kiểu FollowIR tiếng Việt nhỏ; so với fine-tune bằng hard negative tự nhiên (2 bài dưới) | [5bCiKjG6tC](https://openreview.net/forum?id=5bCiKjG6tC) (truy vấn 1); [Xzyw3rhZSz](https://openreview.net/forum?id=Xzyw3rhZSz) (truy vấn 4), tra 2026-12-23 | Rẻ: phương pháp không cần huấn luyện. Dùng lại tập query của EMB1. Abstract Attention Relay yêu cầu embedder dạng Transformer, không nói có ràng buộc tokenizer chung với LLM (ghi "khác tokenizer") |
+
+Chủ đề này chưa có idea, nên không có idea nào bị ảnh hưởng.

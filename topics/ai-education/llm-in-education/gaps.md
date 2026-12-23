@@ -49,3 +49,41 @@ Kiểm tra ID, tiêu đề, năm, comment của mọi bài arXiv trong README qu
 | EDU2 Chấm câu trả lời ngắn tiếng Việt | Trung bình–cao | Thấp: gán nhãn vài nghìn câu trả lời, inference và fine-tune mô hình nhỏ trên 1 GPU | **Làm trước**, ra kết quả trong vài tháng; venue BEA hoặc AIED |
 | EDU3 Detector báo nhầm với sinh viên Việt | Trung bình | Thấp: chỉ inference trên bài cũ. Cần xử lý quyền dùng dữ liệu bài nộp | Thí nghiệm nhanh, kết quả có ích cho chính sách trường. Đọc bài EACL 2026 SRW trước |
 | EDU4 Phát hiện dựa dẫm từ hội thoại | Trung bình | Thấp nếu đã có log từ EDU1 | Làm sau EDU1; phụ thuộc dữ liệu |
+
+## C. Đối chiếu với bài đang review (tra 2026-12-23)
+
+Phạm vi: OpenReview API `/notes/search`, ba venue `ICLR.cc/2027/Conference/Submission`, `aclweb.org/ACL/ARR/2026/October/Submission`, `aclweb.org/ACL/ARR/2026/August/Submission` (chỉ bài API trả về công khai), 25 kết quả đầu mỗi truy vấn mỗi venue; arXiv API với `submittedDate` 2026-09-01 → 2026-12-23, có đọc comment. Chỉ đọc abstract. Bài **chưa qua bình duyệt**, kết luận có thể đổi.
+
+Truy vấn đã chạy (OpenReview, cả ba venue):
+1. `tutoring`
+2. `education students`
+3. `automated short answer grading`
+4. `knowledge tracing`
+5. `programming education`
+6. `AI-generated text detection non-native`
+7. `simulated student`
+8. `code tutor`
+9. `Vietnamese` (chạy cho vietnamese-llm; ra một bài sinh đề trắc nghiệm toán lớp 12 tiếng Việt, [jb3lOhEu3b](https://openreview.net/forum?id=jb3lOhEu3b), ARR Aug 2026, chưa đánh giá kỹ)
+
+Truy vấn arXiv:
+10. `abs:tutor AND abs:LLM AND abs:students`
+11. `abs:"short answer" AND abs:grading`
+12. `abs:"AI-generated" AND abs:detector AND abs:students`
+13. `abs:"knowledge tracing" AND abs:LLM` (lỗi 429 sau nhiều lần thử lại, chưa có kết quả)
+
+Ngoài diện đang review: [2612.17477](https://arxiv.org/abs/2612.17477) ("When High Accuracy Misleads", comment ghi "Accepted in NeurIPS") đo false positive của detector trên 44,861 bài học sinh, tỷ lệ báo nhầm tăng từ 0.92% (lớp 1) lên 5.18% (lớp 6); liên quan trực tiếp EDU3 nhưng đã có venue nên không đưa vào bảng README.
+
+| Gap | Đánh giá | Bài liên quan | Ghi chú |
+|---|---|---|---|
+| **EDU1** Thử nghiệm có đối chứng tutor lập trình có guardrail trong CS1 tiếng Việt, đo bằng bài kiểm tra không AI | **Vẫn mở** | [StudentBench](https://openreview.net/forum?id=K0vjGy1BoS); [Assistance Dilemma](https://openreview.net/forum?id=hm7W3n4jGZ); [MUSE 2610.36367](https://arxiv.org/abs/2610.36367) | StudentBench thêm một bằng chứng dương quy mô lớn nhưng ở GRE, người tham gia trực tuyến, không phải lớp lập trình và không có điều kiện guardrail. Assistance Dilemma đưa ý "post-test che lời tutor" vào reward RL, cùng tinh thần với thiết kế post-test không AI của EDU1. MUSE (mô phỏng, lập trình) cho thấy tutor hay áp lời giải của mình, là một chỉ số quy trình nên ghi trong log EDU1. Chưa thấy RCT nào trong lớp lập trình tiếng Việt |
+| **EDU2** Dataset và đánh giá LLM chấm câu trả lời ngắn tiếng Việt theo rubric có điểm từng phần | **Vẫn mở** (có công cụ mới) | [RITE](https://openreview.net/forum?id=zLrqJ7xbMS); [ReMarkBench](https://openreview.net/forum?id=sXAswPbHc9); [Judged in Company 2610.40241](https://arxiv.org/abs/2610.40241) | Không thấy dataset chấm câu trả lời ngắn tiếng Việt. RITE cho chỉ số rubric drift (CFR) không cần nhãn, nên đo trong EDU2 cùng QWK. Judged in Company cảnh báo: chấm theo lô làm đổi 11–22% quyết định ở mô hình 4–9B, đúng cỡ mô hình EDU2 định dùng, nên phải chấm từng mục hoặc báo độ lệch theo lô. ReMarkBench là tiền lệ cho chấm có lý do trích bài làm |
+| **EDU3** Tỷ lệ báo nhầm của detector AI trên bài sinh viên Việt Nam (luận tiếng Anh và code, bài trước 11/2022) | **Bị đe dọa một phần** (phần văn bản) | [PISA 2025 detection](https://openreview.net/forum?id=7iB4txRw3r); [2612.17477](https://arxiv.org/abs/2612.17477) (đã accepted) | Bài PISA đo detector trên bài luận tiếng Anh của học sinh không bản ngữ (Đức) với nhãn nguồn gốc thật, và thấy detector không phụ thuộc lỗi chính tả, tức phần nào trái với giả thuyết thiên lệch người viết không bản ngữ; nhưng bài này đo nhận diện, không tập trung vào false positive trên bài chắc chắn do người viết, và không có người Việt. 2612.17477 đo false positive theo trình độ, không theo nhóm ngôn ngữ. Phần **code của sinh viên** và **sinh viên Việt Nam** vẫn mở |
+| **EDU4** Phát hiện dựa dẫm từ log hội thoại tutor lập trình để dự đoán điểm khi không có AI | **Bị đe dọa một phần** | [Next-Intention Prediction corpus](https://openreview.net/forum?id=OJmuQPVpCo); [LLMs Represent Latent Student Mastery](https://openreview.net/forum?id=BEtdofWXDq) | Corpus 8,166 tương tác thật đã gán nhãn ý định học của học sinh, gần với bước gán nhãn lượt hội thoại của EDU4; nhưng bài toán là dự đoán ý định kế tiếp, không nối với kết quả kiểm tra không có AI, và abstract không nói có phải hội thoại lập trình. Bài mastery cho thấy LLM fine-tune trên câu trả lời học sinh mã hóa được mức thành thạo, một cách khác để làm phần KT. Phần nối nhãn dựa dẫm với post-test vẫn chưa thấy |
+
+**Gap mới gợi ra từ bài đang review:**
+
+| Mã | Gap | Nguồn gợi ý | Ghi chú |
+|---|---|---|---|
+| **EDU5** | **Học sinh mô phỏng có xếp hạng tutor giống học sinh thật không.** Trong thử nghiệm EDU1, chạy song song các cấu hình tutor trên học sinh mô phỏng (LLM nhập vai, KT fitted, StudentSim nếu có code) và so thứ hạng với kết quả post-test của sinh viên thật | [yNT768JVku](https://openreview.net/forum?id=yNT768JVku) (scorer tự thiên vị, truy vấn 1, 7); [stiCNDXE9C](https://openreview.net/forum?id=stiCNDXE9C) (kết quả ước lượng khác kết quả đo độc lập, truy vấn 1, 8); [4xD7zNm38e](https://openreview.net/forum?id=4xD7zNm38e) (truy vấn 7), tra 2026-12-23 | Gần như miễn phí nếu EDU1 chạy: chỉ thêm inference. Các bài trên chỉ so học sinh mô phỏng với nhau hoặc với nhãn đo độc lập, chưa thấy bài so với kết quả học của sinh viên thật trong lớp |
+
+Chủ đề này chưa có idea, nên không có idea nào bị ảnh hưởng.

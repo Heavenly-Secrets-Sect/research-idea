@@ -64,6 +64,25 @@ Chủ đề này **chưa có seed paper được phân tích kỹ**. Bản đồ
 2. **MAST, arXiv 2503.13657 (NeurIPS 2025).** Taxonomy và dữ liệu trace công khai, có LLM annotator. Dùng làm thước đo lỗi cho MAS2 và MAS3.
 3. **TAMAS, arXiv 2511.05269 (ACL 2026 Main).** Benchmark an toàn MAS có code (Microsoft), chạy trên AutoGen và CrewAI. Nền cho MAS3 (kiểm tra robustness của các topology optimizer).
 
+## Bài đang review (cuối 2026–2027, tra 2026-12-23)
+
+Nguồn đã tra: OpenReview API (`/notes/search`, venue `ICLR.cc/2027/Conference/Submission`; ARR 2026 October/August được tra nhưng bài ARR chỉ ghi ở gaps.md), truy vấn đánh số ở mục C của [gaps.md](gaps.md). Chỉ đọc abstract. Các bài dưới đây **chưa qua bình duyệt, kết quả có thể đổi**. Bài ẩn danh nên không ghi tác giả. Con số lấy từ abstract trên OpenReview.
+
+| Nhánh | Công trình | Trạng thái | Ý chính theo abstract |
+|---|---|---|---|
+| Debate, cơ chế | [Not All Flips Are Conformity](https://openreview.net/forum?id=t3GhDuPdl5) | ICLR 2027 submission, đang review | So ba điều kiện cùng câu trả lời ban đầu: tự suy ngẫm không có peer, chỉ thấy đáp án peer, thấy cả lập luận. 37% cặp agent–câu hỏi đổi đáp án dù không có peer; thấy đáp án peer tăng tỷ lệ chuyển sang đáp án peer từ 27% lên 41%. Majority vote không hơn self-consistency cùng ngân sách token |
+| Debate, cơ chế | [Multi-Agent Debate Amplifies but Rarely Creates](https://openreview.net/forum?id=cbrxK6YSH9) | ICLR 2027 submission, đang review | Chỉ giữ câu agent thật sự bất đồng (đăng ký trước). Đồng thuận hình thành từ vòng 2, tới 42.5% câu tranh chấp kết thúc bằng đồng thuận sai; có replication cùng ngân sách cho 3 thiết kế |
+| Voting và debate | [No One Wins Forever: Rethinking Voting, Self-refinement, and Debate](https://openreview.net/forum?id=Gdok4VM4N1) | ICLR 2027 submission, đang review | Mô hình toán học xếp hạng majority voting, self-refinement và debate dưới cùng số lần gọi; 6 LLM × 6 benchmark, thứ hạng đổi theo bối cảnh, mô hình dự đoán sát |
+| Failure attribution | [Localization is not Attribution](https://openreview.net/forum?id=JRjH4Qyz7W) | ICLR 2027 submission, đang review | Trên Who&When, mọi phương pháp (kể cả leave-one-out evidence attribution) định vị bước lỗi tốt hơn nhiều so với chỉ đúng agent; tỷ lệ rsw 0.19–0.24. Đề xuất ROA |
+| Failure attribution | [GCCA: Finding Root Causes, Not Symptoms](https://openreview.net/forum?id=Qpz5YrZl5k) | ICLR 2027 submission, đang review | Lỗi chính trên quỹ đạo dài là bỏ sót hành động; suy điều kiện cần từ mục tiêu. Zero-shot trên tập con dài của Who&When: 67.8% đúng agent, 27.0% đúng bước |
+| Failure attribution, rẻ | [Failure Attribution with Stepwise Uncertainty](https://openreview.net/forum?id=3zqAD2LKr0) | ICLR 2027 submission, đang review | Không huấn luyện, dùng độ bất định liên tục của một observer nhẹ; hơn LLM-as-a-Judge đóng tới 10.3 điểm trên Who&When, tránh 2.11–14.44 USD API mỗi corpus |
+| Failure attribution | [DeFA](https://openreview.net/forum?id=cPr98BKtKq); [CSD](https://openreview.net/forum?id=oH5zBCEKDa); [MP-Bench](https://openreview.net/forum?id=HK9hofILCA) | ICLR 2027 submission, đang review | Đồ thị phụ thuộc sự kiện (DeFA, tốt nhất trên Who&When và Who&When Pro); giải mã trạng thái có điều kiện (CSD: 54.0% đúng bước trên 126 trace Algorithm-Generated); MP-Bench cho rằng lỗi MAS có nhiều cách quy hợp lý |
+| An toàn debate | [MADBench](https://openreview.net/forum?id=u7O2Hyonmw) | ICLR 2027 submission, đang review | 6 họ tấn công, 2.874 ca. MAD giảm tác động lên độ đúng ở QA nhưng khuếch đại đọc/ghi trái phép. Khi 3/5 agent thông đồng, chỉ 28.30% câu đúng bị lật |
+| Tấn công theo tỷ lệ | [How does Adversarial Influence Scale in MAS?](https://openreview.net/forum?id=v0ntzSNixA) | ICLR 2027 submission, đang review | Tỷ lệ agent đúng đổi sang sai tăng tuyến tính theo **tỷ lệ** kẻ lừa, không theo số agent; LLM bị lung lay cả khi kẻ lừa là thiểu số |
+| Red-teaming MAS | [MAStrike](https://openreview.net/forum?id=wkTsyrayxJ) | ICLR 2027 submission, đang review | Shapley value mức agent cho độ bền của MAS phân cấp, dùng để chọn agent bị chiếm và phối hợp thông đồng |
+| Topology | [How Communication Topology Density Shapes Performance](https://openreview.net/forum?id=Sc17cskeQl) | ICLR 2027 submission, đang review | Tách mỗi vòng thành "sửa đúng" và "dẫn sai", có điều kiện tối ưu cho mật độ kết nối; với ngân sách cạnh cố định, đồ thị gần đều là tốt nhất (dưới giả định đồng nhất) |
+| MAS so với SAS | [Rethinking Multi-Agent Collaboration: When More Is Less](https://openreview.net/forum?id=kmlyjCJy3I) | ICLR 2027 submission, đang review | MAS chỉ có lợi ở tác vụ dài, phụ thuộc thưa; single-agent harness hơn ở workflow tuần tự chặt |
+
 ## Liên hệ với chủ đề khác
 - [context-harness-engineering](../context-harness-engineering/README.md): SAS mạnh với harness tốt là baseline bắt buộc khi so MAS. "Handoff tax" (2610.06069) là bài toán nén context khi chuyển giữa agent.
 - [tool-learning-function-calling](../tool-learning-function-calling/README.md): 2512.08296 thấy tác vụ nặng tool chịu overhead của MAS; mỗi agent vẫn cần gọi tool đúng.

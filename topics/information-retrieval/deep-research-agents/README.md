@@ -46,6 +46,21 @@ Chủ đề này **chưa có seed paper được phân tích kỹ**. Bản đồ
 2. **BrowseComp-Plus, arXiv 2508.06600.** Khuôn benchmark có corpus cố định, tái lập được. XBCP đã mở rộng sang 12 ngôn ngữ nhưng không có tiếng Việt. Nền cho DR1.
 3. **Cited but Not Verified, arXiv 2605.06635.** Parser trích dẫn và khung chấm ba chiều dùng lại được cho DR3. Cần đọc toàn văn để biết parser có công khai không.
 
+## Bài đang review (cuối 2026–2027, tra 2026-12-23)
+
+Nguồn đã tra: OpenReview API (`/notes/search`, venue `ICLR.cc/2027/Conference/Submission` và ARR 2026 October/August), truy vấn đánh số ở mục C của [gaps.md](gaps.md). Chỉ đọc abstract. Các bài dưới đây **chưa qua bình duyệt, kết quả có thể đổi**. Bài ẩn danh nên không ghi tác giả. Con số lấy từ abstract trên OpenReview. HyperBrowseComp (đã có trong bản đồ) cũng có submission ICLR 2027 trùng tên ([GFA2b8VHgo](https://openreview.net/forum?id=GFA2b8VHgo), 423 câu, 13 ngôn ngữ). XBCP và LiveBrowseComp (đã có trong bản đồ) có bản ARR 2026 công khai trên OpenReview ([xDwltYSBq4](https://openreview.net/forum?id=xDwltYSBq4), ARR Oct 2026; [ab82zdAlly](https://openreview.net/forum?id=ab82zdAlly), ARR Aug 2026).
+
+| Nhánh | Công trình | Trạng thái | Ý chính theo abstract |
+|---|---|---|---|
+| Audit "có thật sự tìm không" | [Search-Agent Scaling Gains Survive Answer-Witness Deletion](https://openreview.net/forum?id=By7lvMLvhv) | ICLR 2027 submission, đang review | Ở mỗi lần retrieval, xóa đoạn chứa đáp án, thay bằng đoạn hạng thấp hơn, chạy lại toàn bộ policy. Search-R1 14B hơn 3B 10.3 điểm, trong đó 9.5 điểm vẫn đúng sau khi xóa; với trọng số khớp, 7.9 trong 9.5 điểm trùng với đúng khi closed-book. Đề xuất "self-ablation" không cần nhãn |
+| Chéo ngôn ngữ | [CocoonBench: Language Information Cocoons](https://openreview.net/forum?id=qjyAEMqZeK) | ICLR 2027 submission, đang review | Đường quan hệ từ đồ thị Wikidata đóng băng, ghi "độ phủ ngôn ngữ tối thiểu" của mỗi tác vụ, prompt khớp nhau ở 3 ngôn ngữ (abstract không nói ngôn ngữ nào). 10 mô hình: 33.8% đến 69.7% |
+| Trích dẫn, mức claim | [ClaimProbe / ClaimWriter: Auditing Deep-Research Report-Writing](https://openreview.net/forum?id=K4mofqmtWv) | ICLR 2027 submission, đang review | Audit mức claim cho 3 hệ DR mở: rubric giống nhau nhưng faithfulness khác nhau. ClaimWriter giảm hallucination 7–21 điểm, tăng recall fact cần thiết 7–30 điểm |
+| Bằng chứng bị rơi khi viết | [Found but Not Written: Evidence Attrition](https://openreview.net/forum?id=pQUETXUCYx) | ICLR 2027 submission, đang review | 132 tác vụ song ngữ DeepResearch-Bench II: khoảng 80% báo cáo thiếu hoặc diễn đạt không đủ phát hiện đã tìm được. EGRC +18.5 điểm recovery trên DRB1 |
+| Trích dẫn, quy mô lớn | [Verified Misguidance / CiteTrace](https://openreview.net/forum?id=2jcj1hIlL7) | ICLR 2027 submission, đang review | 11.200 truy vấn thật, 112.000 câu trả lời của 10 mô hình, 761.495 bộ ba trích dẫn. Trích nguồn thật, truy cập được nhưng vẫn sai ở mục đích, độ phù hợp hoặc độ trung thành; có đánh đổi trung thành–phù hợp |
+| Thiên lệch chọn bằng chứng | [Search Shapes Conclusions (CESS)](https://openreview.net/forum?id=cnb7XeypgW) | ICLR 2027 submission, đang review | Tìm kiếm thích nghi tạo mẫu chọn lọc; hiệu chỉnh bằng xác suất chọn đã log. Trên MS2, giảm 9.2% MAE so với trung bình pool ứng viên |
+| Benchmark dài | [LoHoSearch](https://openreview.net/forum?id=PawuLS3p2L) | ICLR 2027 submission, đang review | 544 câu sinh từ đồ thị tri thức 7.62M thực thể (Wikipedia), có kiểm tính duy nhất; mô hình tốt nhất 52.02%; quỹ đạo thành công dùng 1.7 lần số tool call so với BrowseComp |
+| Benchmark đa ngôn ngữ agent | [BabelArena](https://openreview.net/forum?id=FfSqC4oxYz) | ICLR 2027 submission, đang review | 23 ngôn ngữ, 4 họ benchmark agent (abstract không nói có họ tìm kiếm không, không liệt kê ngôn ngữ) |
+
 ## Liên hệ với chủ đề khác
 - [reasoning-rl-verifiable-rewards](../../llm-reasoning/reasoning-rl-verifiable-rewards/README.md): Search-R1, ReSearch là RLVR có công cụ. Retrieval collapse tương tự reward hacking.
 - [long-context](../../llm-evaluation/long-context/README.md): trajectory hàng trăm lần gọi công cụ tích lũy context rất dài. Kết quả fact-check giảm theo số lần gọi (2605.06635) có thể là context rot.

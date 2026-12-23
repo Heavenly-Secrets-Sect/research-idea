@@ -58,3 +58,48 @@ Chi tiết (truy vấn, bảng kiểm số liệu, nguồn đã đọc) nằm �
 - Tính trên mỗi task dựng *thành công*, input token khoảng 304k cho RTE và khoảng 19k cho Nemotron. Đây là phép chia của nhóm (222.0k/0.730 và 10.6k/0.549), không có trong paper.
 - §3.2 và App. C (Eq. 2) định nghĩa p̂ khác nhau: một bên là tỷ lệ lần thử pass, bên kia là xác suất có ít nhất một lần pass trong k lần.
 - Đến 2026-12-23 chưa thấy bản tái hiện, bài phê bình hay trang OpenReview nào của RTE.
+
+## D. Đối chiếu với bài đang review (tra 2026-12-23)
+
+Mục này là phần "đối chiếu với bài đang review" của vòng 5; đánh chữ D vì chữ C đã dùng ở trên. Phạm vi: OpenReview API `/notes/search`, venue `ICLR.cc/2027/Conference/Submission`, 25 kết quả đầu mỗi truy vấn, chỉ đọc abstract. Bài **chưa qua bình duyệt**, kết luận có thể đổi. Không sửa các bảng A, B, C và kết luận 2 vòng ở trên.
+
+Truy vấn đã chạy (ICLR 2027 submissions):
+1. `terminal agent task synthesis`
+2. `Terminal-Bench`
+3. `environment synthesis agentic reinforcement learning`
+4. `verifier reward hacking environment`
+5. `benchmark contamination agent tasks`
+6. `curriculum task selection learnability agent`
+7. `self-play task generation agent`
+8. `agentic SFT data selection trajectories`
+9. `terminal agent small model supervised fine-tuning`
+10. `task difficulty frontier selection agent training`
+11. `skill grafting state grafting task evolution` (để tìm submission của seed paper RTE)
+
+**Seed paper RTE (arXiv 2612.10994):** truy vấn 11 trả 25 kết quả, không bài nào là RTE (chủ yếu là skill evolution). Đến 2026-12-23 vẫn chưa thấy RTE trên OpenReview trong phạm vi đã tra. arXiv API trả lỗi 429 suốt phiên, nên chưa quét được preprint arXiv 2026-10 → 2026-12 cho chủ đề này.
+
+| Gap | Đánh giá | Bài liên quan | Ghi chú |
+|---|---|---|---|
+| **T1** Ablation cân bằng token ở SFT 4–9B, ba cách chọn parent | **Bị đe dọa một phần** | [TerminalEvo](https://openreview.net/forum?id=1q3Qd2E7zC); [OpenTerminal](https://openreview.net/forum?id=7hncu1uD29) | TerminalEvo hỏi đúng câu "môi trường ở frontier của learner có học hiệu quả hơn dưới cùng ngân sách không" và so tín hiệu hành vi với tín hiệu chỉ outcome; abstract không nói cỡ mô hình, không nói có so với solver ngoài hay ngẫu nhiên. OpenTerminal SFT ở đúng 4B và 9B nhưng không chọn task theo learner. **Vẫn chưa thấy** so ba luật chọn parent cân bằng token và ma trận hoán đổi learner × student |
+| **T2** Ô "không guided + cùng teacher" và "learner tự giải" | **Vẫn mở** | [Environment Evolution](https://openreview.net/forum?id=UPUhCOlwcr) | Environment Evolution tăng độ khó off-policy, không phụ thuộc rollout on-policy, nhưng dùng RL và mô hình 27B/35B; không có hai ô so sánh của T2 |
+| **T3** SFT so với GRPO trên cùng start-state, phân rã Reach/Solve | **Bị đe dọa một phần** | [SCOPE](https://openreview.net/forum?id=1dYqONTHJM); [Depth Before Breadth](https://openreview.net/forum?id=5gA4AaEUiN); [ReTerm](https://openreview.net/forum?id=W8mQp16leK) | SCOPE giao mỗi môi trường từ gốc và từ frontier sau prefix, trên terminal, nhưng chỉ RL. [Frontier-RSI](https://openreview.net/forum?id=kk6kQRpwGm) biến tác vụ chưa giải được thành "prefix task" có tiến độ trung gian đã kiểm (tức start-state), trên coding. Depth Before Breadth đã tách "tới được state" và "giải từ state" bằng cặp advantage, nhưng trên ALFWorld/WebShop. **Vẫn chưa thấy** so SFT với GRPO trên cùng tập start-state terminal, tách theo loại state |
+| **T4** Luật chọn parent có làm tăng biến thể TB 2.1 | **Vẫn mở** | [Benchmarks as Software](https://openreview.net/forum?id=waLyaPFdwc) (đã có trong bản đồ) | Truy vấn 5 chủ yếu ra contamination cho QA/MCQ; không thấy bài đo contamination theo phả hệ task tổng hợp |
+| **T5** Sổ chi phí, chi phí trên mỗi điểm (đã `dropped`) | **Vẫn mở** | — | Không thấy bài mới; vẫn chỉ là một mục của 07 |
+| **T6** Task có thật sự cần skill; precision/recall của auditor tĩnh | **Bị đe dọa một phần** (phía verifier) | [RewardProof](https://openreview.net/forum?id=VXFTF9Je8S); [Weak-to-Strong Verifier Hardening](https://openreview.net/forum?id=0ad4aBnjoQ); [CATCH](https://openreview.net/forum?id=xggDEhWFpH) | RewardProof kiểm tấn công bằng chạy có/không có can thiệp trên 567 môi trường và có giao thức phân loại bằng chứng; đây là kiểu can thiệp mức thực thi gần với 06, nhưng nhắm hack verifier, không nhắm "task có cần target skill không". Hardening loop đã chạy trên Terminal Bench và SETA. CATCH có nhãn vàng mức thực thi cho coding RL. **Vẫn chưa thấy** can thiệp gỡ binary / chặn import để kiểm tính cần thiết của skill, và đo precision/recall của auditor LLM tĩnh bằng nhãn đó |
+| **T7** Sweep 6 luật chọn task dưới SFT và GRPO | **Vẫn mở** (rủi ro tăng) | [TrajVal](https://openreview.net/forum?id=tw9ZH6HHxO); [TerminalEvo](https://openreview.net/forum?id=1q3Qd2E7zC) | TrajVal cho thấy learnability khác solvability và tái lập được, nhưng làm trên toán/logic. Là baseline nên thêm vào sweep |
+| **T8** Mô hình nhỏ trên dữ liệu kiểu RTE; scaffold thứ hai | **Vẫn mở** (yêu cầu báo cáo chặt hơn) | [When Coding Skills Bind to Their Harness](https://openreview.net/forum?id=l8aeyLANkN); [OpenTerminal](https://openreview.net/forum?id=7hncu1uD29) | Bài harness entanglement cho thấy SFT 9B có thể giảm 9.8 điểm trên harness khác; củng cố quyết định "đổi scaffold thành yêu cầu báo cáo" |
+| **T9** Seed independence của RST, vòng hở so với vòng kín, quên | **Bị đe dọa một phần** | [Environment Evolution](https://openreview.net/forum?id=UPUhCOlwcr); [RST](https://openreview.net/forum?id=lheeFMkxHV) | Environment Evolution đặt rõ đối lập off-policy (vòng hở) với co-evolution on-policy (vòng kín). [Frontier-RSI](https://openreview.net/forum?id=kk6kQRpwGm) làm vòng kín có phân loại tác vụ unsolved / frontier / saturated sau mỗi vòng, duy trì cải thiện qua nhiều vòng. Abstract của cả hai không đo dấu ấn seed hay quên ngoài terminal |
+
+**Gap mới gợi ra từ bài đang review:**
+
+| Mã | Gap | Nguồn gợi ý | Ghi chú |
+|---|---|---|---|
+| **T10** | **Dữ liệu chọn theo lỗi của learner có làm harness entanglement nặng hơn không.** Task kiểu RTE sinh từ lỗi của learner trên một harness cụ thể; nếu lỗi đó gắn với cách harness trình bày tool, SFT trên dữ liệu này có thể tăng điểm native nhưng giảm trên harness khác nhiều hơn dữ liệu chọn ngẫu nhiên. Đo chênh native − held-out cho từng luật chọn parent | [l8aeyLANkN](https://openreview.net/forum?id=l8aeyLANkN) (abstract, truy vấn 8, tra 2026-12-23) | Thêm được vào 07 như một trục đo, gần như không tốn thêm huấn luyện. [One Task, Many Interfaces (CIPR)](https://openreview.net/forum?id=gD64I8FOzS) cho thấy nhiễu giao diện giữ ngữ nghĩa làm agent function calling giảm gần 25%; là cách đo và cách sửa tham khảo |
+
+**Idea bị ảnh hưởng:**
+- [07](ideas/07-controlled-ablation-learner-guided-evolution.md): phải trích TerminalEvo và OpenTerminal; nên thêm T10 làm trục đo. Claim cân bằng token + ma trận hoán đổi vẫn chưa thấy.
+- [06](ideas/06-verifier-skill-necessity-audit.md) (+[05](ideas/05-structural-lineage-contamination-audit.md)): RewardProof và hardening loop làm phần "verifier có lỗ hổng" kém mới; nên dồn claim vào tính cần thiết của skill và hiệu chỉnh auditor tĩnh.
+- [01](ideas/01-start-state-rl-transfer.md): phải trích SCOPE và Depth Before Breadth (phân rã Reach/Solve đã có ở môi trường khác).
+- [04](ideas/04-long-horizon-task-evolution-dynamics.md): trích Environment Evolution (vòng hở off-policy).
+- [02](ideas/02-learning-progress-parent-selection.md): thêm TrajVal làm baseline.
+- [03](ideas/03-teacher-free-task-evolution.md), [08](ideas/08-cost-per-point-construction-transfer.md): không đổi.

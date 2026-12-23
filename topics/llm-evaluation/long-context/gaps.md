@@ -42,3 +42,29 @@ seed_papers: []
 | LC2 Tách cơ chế context rot | Trung bình | Thấp: chỉ inference trên 2–3 mô hình mở 7–32B, dữ liệu GSM8K, ARC có sẵn | **Làm trước**, ít phụ thuộc dữ liệu mới, ra kết quả nhanh |
 | LC3 RoPE scaling cho mô hình tiếng Việt | Trung bình–cao | Trung bình–cao: fine-tune ở 32–64K cần vài GPU 80GB; nên giới hạn ở 1–3B trước | Làm sau LC1 vì cần bộ đo tiếng Việt dài |
 | LC4 LC vs RAG tiếng Việt | Trung bình | Thấp–trung bình: inference và một retriever tiếng Việt | Gộp được với LC1 nếu dùng chung văn bản pháp luật |
+
+## C. Đối chiếu với bài đang review (tra 2026-12-23)
+
+**Nguồn và truy vấn (2026-12-23).** OpenReview API `/notes/search`, 25 kết quả đầu mỗi truy vấn, đọc tiêu đề rồi abstract của bài liên quan:
+- ICLR 2027 (venueid `ICLR.cc/2027/Conference/Submission`): (1) "long-context benchmark"; (2) "context rot"; (3) "long context degradation reasoning"; (4) "lost in the middle"; (5) "multilingual long context"; (6) "RoPE context extension"; (7) "long context vs RAG"; (8) "effective context length"; (9) "needle in a haystack"; (10) "tokenizer long context multilingual"; (11) "Vietnamese".
+- ARR 2026 tháng 10 và tháng 8 (chỉ bài công khai): (12) "long context"; (13) "Vietnamese".
+- arXiv API (2026-10-01 đến 2026-12-23): (14) `abs:"long-context" AND abs:multilingual AND abs:benchmark`; (15) `abs:"long context" AND abs:degradation AND abs:reasoning`.
+
+Chỉ đọc abstract, chưa đọc toàn văn. Truy vấn (5) và (10) không ra benchmark long-context đa ngôn ngữ nào trong ICLR 2027; kết quả chủ yếu là bài long-context tiếng Anh và bài tokenizer không về long context.
+
+| Gap | Đánh giá | Bài liên quan | Ghi chú |
+|---|---|---|---|
+| LC1 Benchmark long-context tiếng Việt, kiểm soát tokenizer | **Vẫn mở** | [FPNRyuXJC0](https://openreview.net/forum?id=FPNRyuXJC0); [o6bYKnJkMp](https://openreview.net/forum?id=o6bYKnJkMp) (ARR Oct); WildTrace ([c5LeDcgzxP](https://openreview.net/forum?id=c5LeDcgzxP)) | Không thấy benchmark long-context đa ngôn ngữ hay tiếng Việt mới. FPNRyuXJC0 cho công cụ tách chi phí token do chữ viết và do tokenizer, dùng được trực tiếp cho phần "kiểm soát tokenizer" của LC1. WildTrace cho cách dựng câu hỏi từ bằng chứng tự nhiên của văn bản, có thể mượn cho phần QA văn bản pháp luật |
+| LC2 Tách cơ chế context rot ở reasoning model mở | **Bị đe dọa một phần** | Context Trade-Off ([31TRCWkvTu](https://openreview.net/forum?id=31TRCWkvTu)); LURCH ([GRVjmvpTSi](https://openreview.net/forum?id=GRVjmvpTSi)); Distractor-Aware Truncation ([v4QQQezqC4](https://openreview.net/forum?id=v4QQQezqC4), ARR Aug); Reasoning Shift ([wbpqNWBcjs](https://openreview.net/forum?id=wbpqNWBcjs)) | 31TRCWkvTu tách "thiếu bằng chứng" khỏi "bằng chứng khó dùng" bằng ideal solver; LURCH tách độ dài khỏi độ rải của bằng chứng; v4QQQezqC4 tách độ dài khỏi mất tín hiệu. Ba bài phủ một phần ý "thay đổi riêng từng yếu tố". Phần còn trống: yếu tố ngân sách thinking và vai trò trung gian của độ dài trace (2604.01161), chưa thấy bài nào gộp |
+| LC3 RoPE scaling cho mô hình nhỏ đã thích ứng tiếng Việt | **Vẫn mở** | [fJsMVerp1f](https://openreview.net/forum?id=fJsMVerp1f) (ARR Oct); [SwGtiMX805](https://openreview.net/forum?id=SwGtiMX805); [aNe0zxFALu](https://openreview.net/forum?id=aNe0zxFALu) | Không bài nào đo trên ngôn ngữ ít tài nguyên. fJsMVerp1f củng cố lý do LC3 phải đo cả tiếng Việt ngắn (VMLU): rescaling hại input ngắn tới 85.0 điểm. SwGtiMX805 gợi cách chọn văn bản dài tiếng Việt (mật độ token LongPPL) thay cho ghép văn bản ngắn. aNe0zxFALu gợi một phép đo rẻ: effective context từ frequency band, so trước và sau CPT tiếng Việt |
+| LC4 LC hay RAG cho văn bản dài tiếng Việt | **Vẫn mở** | [wVrlxpMQPl](https://openreview.net/forum?id=wVrlxpMQPl) | Bài so memory có cấu trúc với RAG cùng ngân sách và với full context trên LongMemEval tiếng Anh (78.8% so với 72.4% và 61.6%). Không thấy bài so LC với RAG ngoài tiếng Anh trong truy vấn (7), (12) |
+
+**Kết quả arXiv (2026-12-23).** Tìm kiếm arXiv có lọc `submittedDate` bị lỗi 429 liên tục, nên chạy lại cùng truy vấn không lọc ngày, sắp theo ngày nộp giảm dần (40 kết quả), rồi tự lọc bài nộp từ 2026-10-01. (14) ra VAI-1.3 (2612.05507, đã có trong README) và báo cáo kỹ thuật mô hình, không ra benchmark long-context đa ngôn ngữ mới. (15) ra bản arXiv của LURCH ([arXiv 2610.22067](https://arxiv.org/abs/2610.22067), cùng nội dung GRVjmvpTSi) và các bài KV cache, serving. Đánh giá ở bảng trên không đổi.
+
+### Gap mới gợi ra từ bài đang review
+
+| Mã | Gap | Vì sao còn mở | Nguồn |
+|---|---|---|---|
+| **LC5** | **Độ đa dạng từ vựng và truy xuất long-context ở tiếng Việt, đo theo âm tiết hay theo từ.** o6bYKnJkMp cho thấy độ đa dạng từ vựng là yếu tố thứ ba sau độ dài và vị trí. Tiếng Việt viết theo âm tiết, nên "số từ khác nhau" đổi hẳn tùy tách theo âm tiết, theo từ (sau word segmentation) hay theo token. Đo xem đơn vị nào dự báo tốt nhất mức giảm truy xuất, trên văn bản tiếng Việt và bản dịch tiếng Anh cùng nội dung. Gộp được vào LC1 như một trục kiểm soát | o6bYKnJkMp chỉ báo trên ba benchmark tìm kim (abstract không nêu ngôn ngữ). Chưa thấy bài đo yếu tố này ngoài tiếng Anh trong các truy vấn (5), (9), (12), (13) ngày 2026-12-23 | [o6bYKnJkMp](https://openreview.net/forum?id=o6bYKnJkMp) (ARR Oct 2026 submission, chưa qua bình duyệt) |
+
+Chưa có idea trong `ideas/` nên không có idea nào bị ảnh hưởng.

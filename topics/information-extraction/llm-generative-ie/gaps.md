@@ -39,3 +39,39 @@ seed_papers: []
 | IE1 IE tiếng Việt theo guideline | Cao (ở mảng tiếng Việt) | Thấp–trung bình (LoRA trên 7–8B, dataset NER công khai như PhoNER_COVID19) | **Hướng chính**, nối với low-resource-nlp/vietnamese-llm. Cần kiểm tra giấy phép dataset |
 | IE3 RLVR với nhãn bạc | Trung bình | Trung bình (GRPO trên 7B cần vài GPU, có thể dùng LoRA) | Làm sau IE1, dùng chính dữ liệu bạc của IE1 |
 | IE4 Document-level trên mô hình mở | Trung bình | Trung bình–cao (input rất dài) | Thu nhỏ: chọn vài tác vụ của AOE có input ngắn nhất |
+
+## C. Đối chiếu với bài đang review (tra 2026-12-23)
+
+Phạm vi: OpenReview API `/notes/search`, ba venue `ICLR.cc/2027/Conference/Submission`, `aclweb.org/ACL/ARR/2026/October/Submission`, `aclweb.org/ACL/ARR/2026/August/Submission` (chỉ bài API trả về công khai), 25 kết quả đầu mỗi truy vấn mỗi venue; arXiv API với `submittedDate` 2026-09-01 → 2026-12-23, có đọc comment. Chỉ đọc abstract. Bài **chưa qua bình duyệt**, kết luận có thể đổi.
+
+Truy vấn đã chạy (OpenReview, cả ba venue):
+1. `information extraction`
+2. `named entity recognition`
+3. `relation extraction`
+4. `annotation guidelines`
+5. `document-level extraction`
+6. `event extraction`
+7. `silver labels distillation extraction`
+8. `LLM-as-annotator` (gần như không có kết quả)
+9. `sentiment LLM annotation` (chạy cho llm-absa, ra thêm SDA và bài audit định nghĩa nhãn)
+10. `Vietnamese`, `Vietnamese LLM` (chạy cho vietnamese-llm; không ra bài IE tiếng Việt)
+
+Truy vấn arXiv:
+11. `abs:"information extraction" AND abs:LLM`
+12. `abs:"named entity" AND abs:LLM AND abs:"low-resource"`
+13. `abs:Vietnamese AND abs:benchmark` (chạy cho vietnamese-llm)
+
+| Gap | Đánh giá | Bài liên quan | Ghi chú |
+|---|---|---|---|
+| **IE1** IE tiếng Việt theo guideline với LLM mở 7–32B, so với PhoBERT | **Vẫn mở** | [GenDisKD](https://openreview.net/forum?id=bgiQLDBHp9); [Nepali NER, arXiv 2611.08967](https://arxiv.org/abs/2611.08967) | Truy vấn 10, 12, 13 không ra bài IE tiếng Việt với LLM. GenDisKD (ICLR 2027 submission) distill cả thầy sinh và thầy phân biệt cho NER xuyên ngôn ngữ trên 3 benchmark, abstract không nêu ngôn ngữ. Bài Nepali (arXiv 2026-11, chưa thấy venue) cho thấy LLM thua PLM trên toàn tập nhưng thắng ở phần "khó", gợi ý thêm một thiết lập cho IE1: ghép PhoBERT với LLM theo độ khó. GoiBERT ([arXiv 2610.30067](https://arxiv.org/abs/2610.30067), xem llm-absa) báo nén encoder tiếng Việt tốn kém nhất ở NER |
+| **IE2** Độ nhạy với guideline: mô hình có đọc guideline không | **Bị đe dọa một phần** | [Definitions, Label Names, or Demonstrations?](https://openreview.net/forum?id=xpyfRJbP56); [SoLD](https://openreview.net/forum?id=63s5TSmibn); [Context Engineering for RE](https://openreview.net/forum?id=AlHkTZmajy); [SDA](https://openreview.net/forum?id=Ecj0Ld3ioi) | Bài audit định nghĩa làm gần đúng thí nghiệm cốt lõi của IE2 (hoán đổi định nghĩa giữa nhãn, mô hình hiếm khi theo; fine-tune không giúp) nhưng trên phân loại văn bản chính trị, không trên NER/RE/EE và không với mô hình kiểu GoLLIE. SoLD cho thấy mô hình nhạy với cách viết mô tả nhãn trong zero-shot NER. Bài context engineering đo độ dài và độ liên quan của schema RE, không nhiễu loạn nội dung guideline. Phần còn lại: hoán đổi, rút gọn, chèn mâu thuẫn vào guideline dạng code của GoLLIE/KnowCoder trên tác vụ IE. Nên trích bài audit làm tiền lệ phương pháp |
+| **IE3** RLVR cho IE ở ngôn ngữ ít tài nguyên, với nhãn bạc | **Bị đe dọa một phần** | [WPO](https://openreview.net/forum?id=ULGEl8FE0o); [Same-Family Halo](https://openreview.net/forum?id=7a5Il6NjMv); [VALAA 2612.05780](https://arxiv.org/abs/2612.05780) | WPO dùng GRPO cho generative IE trên Qwen3-8B với dữ liệu tổng hợp xoay quanh lỗi, tức đã trộn nhãn do LLM sinh vào RL; abstract không nói ngôn ngữ ít tài nguyên, và nhãn gốc vẫn là nhãn vàng. Same-Family Halo cảnh báo trực tiếp cho thiết kế IE3: nếu nhãn bạc và mô hình được huấn luyện cùng họ, độ đồng thuận bị thổi 3.7–3.9 điểm. VALAA lọc nhãn LLM nhiễu cho NER và Event Detection nhưng bằng active learning, không bằng RL. Phần còn mở: reward F1 tính trên nhãn bạc tiếng Việt, so với nhãn người |
+| **IE4** Chiến lược chia nhỏ cho document-level IE trên mô hình mở | **Vẫn mở** | [ROEC](https://openreview.net/forum?id=l4GCumtakk); [Doc2DB-Bench](https://openreview.net/forum?id=XOELT3GRtB); [Protagonist Bias](https://openreview.net/forum?id=KWim28wajX) | ROEC so trích một bước với hai bước trên một miền (bài báo nông nghiệp), không so long-context với chunk-and-merge và agent ở cùng ngân sách token. Doc2DB-Bench là testbed mới phù hợp. Bài protagonist bias cho thấy đọc từng câu rồi chọn theo bằng chứng giảm thiên lệch, tức một dạng chunk-and-merge, nên là baseline cần có |
+
+**Gap mới gợi ra từ bài đang review:**
+
+| Mã | Gap | Nguồn gợi ý | Ghi chú |
+|---|---|---|---|
+| **IE5** | **Protagonist bias có đổi theo chiến lược chia nhỏ không.** Đo khoảng cách F1 giữa quan hệ có và không có thực thể protagonist khi đọc thẳng long-context, chunk-and-merge, và agent nhiều bước, trên mô hình mở 7–32B | [KWim28wajX](https://openreview.net/forum?id=KWim28wajX) (truy vấn 3, tra 2026-12-23) | Gộp được vào IE4: cùng hạ tầng, thêm một chỉ số. Có thể làm trên văn bản tiếng Việt sau khi có dữ liệu IE1 |
+
+Chủ đề này chưa có idea, nên không có idea nào bị ảnh hưởng.

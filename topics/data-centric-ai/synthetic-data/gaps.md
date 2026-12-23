@@ -41,3 +41,38 @@ seed_papers: []
 | SD1 Classifier giáo dục tiếng Việt | Cao | Trung bình (gán nhãn bằng LLM rẻ; pretrain mô hình khoảng 100M tham số vài tỷ token là phần tốn nhất) | **Hướng chính**, có giá trị cộng đồng (phát hành classifier và tập lọc) |
 | SD3 Contamination qua dữ liệu tổng hợp | Cao nếu chưa ai làm | Thấp | Tra kỹ trước ở `scoping`; nếu còn mở thì là bài ngắn tốt |
 | SD4 Rephrasing tiếng Việt | Trung bình | Trung bình–cao | Có thể gộp vào SD1 làm một nhánh ablation |
+
+## C. Đối chiếu với bài đang review (tra 2026-12-23)
+
+Phạm vi: OpenReview API `/notes/search`, ba venue `ICLR.cc/2027/Conference/Submission`, `aclweb.org/ACL/ARR/2026/October/Submission`, `aclweb.org/ACL/ARR/2026/August/Submission` (chỉ bài API trả về công khai), 25 kết quả đầu mỗi truy vấn mỗi venue; arXiv API với `submittedDate` 2026-09-01 → 2026-12-23, có đọc comment. Chỉ đọc abstract. Bài **chưa qua bình duyệt**, kết luận có thể đổi.
+
+Truy vấn đã chạy (OpenReview, cả ba venue):
+1. `synthetic data`
+2. `model collapse`
+3. `pretraining data filtering`
+4. `rephrasing web data`
+5. `synthetic data contamination`
+6. `data selection quality classifier`
+7. `benchmark contamination`, `multilingual contamination` (chạy cho vietnamese-llm)
+8. `machine-translated benchmark` (ra FineWeb2-HQ-QA)
+9. `Vietnamese LLM`, `Southeast Asian` (chạy cho vietnamese-llm; ra EDU-Scoring và bài chọn dữ liệu Đông Nam Á)
+
+Truy vấn arXiv:
+10. `abs:"synthetic data" AND abs:"model collapse"`
+11. `abs:"pretraining data" AND abs:filtering AND abs:multilingual` (1 kết quả, không liên quan)
+12. `abs:contamination AND abs:"synthetic data"` (không có bài liên quan)
+
+| Gap | Đánh giá | Bài liên quan | Ghi chú |
+|---|---|---|---|
+| **SD1** Classifier "giá trị giáo dục" kiểu FineWeb-Edu cho tiếng Việt, đánh giá bằng pretrain | **Bị đe dọa một phần** (rủi ro cao) | [Multi-Dimensional Data Selection](https://openreview.net/forum?id=9TZ0lY5lLg); [EDU-Scoring](https://openreview.net/forum?id=FD9SUFHhmX); [Quality Is Not One Thing](https://openreview.net/forum?id=yMFKqSlAEI) | Bài chọn dữ liệu Đông Nam Á gần như đúng SD1: nhãn người bản ngữ có chiều educational value, rater chấm 2.1 triệu tài liệu, đánh giá bằng CPT 1B. Nếu tiếng Việt nằm trong 7 ngôn ngữ thì SD1 **có thể đã bị lấp** ở quy mô CPT 1B; abstract không nêu tên ngôn ngữ, phải mở PDF trước khi làm tiếp. EDU-Scoring áp classifier giáo dục cho 38 ngôn ngữ HPLT 4.0 nhưng chỉ kiểm judge trên 3 ngôn ngữ Iberia và pretrain trên 3 ngôn ngữ Rôman. Phần còn có thể mở: pretrain từ đầu (không phải CPT LoRA) và so nhãn LLM chấm trực tiếp tiếng Việt với classifier chuyển ngữ |
+| **SD2** Model collapse khi fine-tune lặp dữ liệu tổng hợp tiếng Việt (đa dạng từ vựng, phương ngữ, dấu thanh) | **Vẫn mở** | [ACP](https://openreview.net/forum?id=7HbSMLj58b); [What LMs Forget 2612.31826](https://arxiv.org/abs/2612.31826); [One Generation](https://openreview.net/forum?id=syDKY4t8SW) | Các bài mới đều không xét ngôn ngữ ít tài nguyên hay chính tả. ACP và residual verifier weights là baseline chống collapse nên đưa vào SD2; bài "một thế hệ" (MNIST, không gian rời rạc) gợi ý đo ngay từ vòng 1. "Mất phản hồi hiếm" (2612.31826) khớp với giả thuyết từ địa phương và dấu thanh hiếm mất trước |
+| **SD3** Contamination đi qua dữ liệu tổng hợp | **Bị đe dọa một phần** | [Policy Distillation Evades Detection](https://openreview.net/forum?id=0OvaPZe7o8); [Ancestral Membership Auditing](https://openreview.net/forum?id=BAGMWyIj3J) | Bài distillation cho thấy học trò có thể "nhiễm" dữ liệu đánh giá qua thầy mà detector thông thường không thấy, và đề xuất detector mới; bài ancestral cho thấy dấu vết nguồn còn lại sau khi biến đổi thành dữ liệu tổng hợp. Phần chưa thấy: generator **nhả lại** câu hỏi benchmark trong dữ liệu sinh ra (SFT trên dữ liệu tổng hợp, không phải distill logit), và mức thổi điểm đo trên benchmark thật. SD3 nên dùng Distillation-MIA và PD-Div làm baseline |
+| **SD4** Rephrasing cho pretrain tiếng Việt với generator 7–8B | **Bị đe dọa một phần** | [FineWeb2-HQ-QA](https://openreview.net/forum?id=cAxKoTWgdW); [IRASER](https://openreview.net/forum?id=uP3SsyVhJC); [Know Your Sources](https://openreview.net/forum?id=QsfP1phPim) | FineWeb2-HQ-QA sinh QA trực tiếp ở 20 ngôn ngữ từ tài liệu gốc và pretrain 3B/8B (abstract không nêu tiếng Việt có trong 20 không). Hai bài viết lại chọn lọc làm ở tiếng Anh, cho thấy viết lại mặc định không tối ưu và chọn nguồn quan trọng. Phần còn mở: định dạng nào (QA, bài giảng, tóm tắt) tốt nhất khi generator mở 7–8B viết tiếng Việt, và tỷ lệ bản viết lại làm hỏng dấu hay đổi nội dung |
+
+**Gap mới gợi ra từ bài đang review:**
+
+| Mã | Gap | Nguồn gợi ý | Ghi chú |
+|---|---|---|---|
+| **SD5** | **LLM judge có đồng thuận với người Việt về chất lượng văn bản web không.** Thu nhãn người bản ngữ cho vài trăm tài liệu FineWeb2 tiếng Việt trên các chiều của bài Đông Nam Á và EDU-Scoring, đo đồng thuận của 5–10 LLM judge mở theo từng chiều | [9TZ0lY5lLg](https://openreview.net/forum?id=9TZ0lY5lLg) (judge lệch nhất ở chiều văn hóa); [FD9SUFHhmX](https://openreview.net/forum?id=FD9SUFHhmX) (21 judge, chỉ 3 ngôn ngữ), truy vấn 3, 9, tra 2026-12-23 | Rẻ và là bước tiền đề cho SD1. Nếu bài Đông Nam Á đã có tiếng Việt và công bố nhãn, SD5 chỉ còn phần so judge |
+
+Chủ đề này chưa có idea, nên không có idea nào bị ảnh hưởng.

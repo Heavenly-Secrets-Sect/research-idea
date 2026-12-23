@@ -44,3 +44,20 @@ seed_papers: []
 | SSM3 Head retrieval theo ngôn ngữ | Cao | Thấp–trung bình: ablation head trên teacher cỡ 1–4B, distill nhỏ như 2602.11374 | **Hướng chính**. Ghép hai bài có sẵn, câu hỏi hẹp và kiểm chứng được |
 | SSM2 Distill làm mất tiếng Việt | Trung bình–cao | Trung bình: distill vài tỷ token trên 1–4 GPU, theo HALO hoặc 2408.15237 | Dùng giao thức đánh giá sinh của GenDistill để tránh kết luận sai từ log-likelihood |
 | SSM4 So sánh kiến trúc tiếng Việt | Trung bình | Thấp–trung bình: mô hình khoảng 25M, 1B token, 5 seed mỗi kiến trúc. Phần tốn công là dựng minimal pair có người kiểm | Hợp luận văn thạc sĩ. Đóng góp chính là tính tái lập, không phải SoTA |
+
+## C. Đối chiếu với bài đang review (tra 2026-12-23)
+
+**Truy vấn đã chạy (2026-12-23).** OpenReview `/notes/search`, venue `ICLR.cc/2027/Conference/Submission`, 25 kết quả mỗi truy vấn: (1) "linear attention hybrid"; (2) "state space model multilingual"; (3) "distillation linear attention"; (4) "retrieval heads hybrid"; (5) "Mamba recall"; (6) "hybrid model multilingual"; (7) "linearization distillation Transformer to RNN"; (8) "retrieval heads multilingual"; (9) "recurrent model seed variance small scale". Venue ARR October 2026: (10) "linear attention hybrid". arXiv API, bài nộp 2026-10-01 → 2026-12-23: (11) `abs:"linear attention" AND (abs:hybrid OR abs:recall)`; (12) `(abs:Mamba OR abs:"state space") AND abs:language AND abs:multilingual`. Chỉ đọc abstract. Bài đang review chưa qua bình duyệt.
+
+| Gap | Đánh giá | Bài liên quan | Ghi chú |
+|---|---|---|---|
+| SSM1 Recall đa ngôn ngữ và xuyên ngôn ngữ của hybrid | **Bị đe dọa một phần** | Multilinguality in Hybrid Attention LLMs ([xT5agIyCVG](https://openreview.net/forum?id=xT5agIyCVG)) | Bài này mở đúng câu hỏi "hybrid ảnh hưởng đa ngôn ngữ ra sao", nêu cả động cơ chuỗi dài ở ngôn ngữ tokenize kém. Theo abstract, phân tích là interpretability về căn chỉnh biểu diễn xuyên ngôn ngữ, không phải phép đo needle hay MQAR theo ngôn ngữ. Phần còn mở: recall đo theo token và theo ký tự, needle xuyên ngôn ngữ, tiếng Việt. Phải trích bài này như công trình gần nhất |
+| SSM2 Distill sang hybrid có làm mất ngôn ngữ ít tài nguyên nhanh hơn | **Bị đe dọa một phần** | xT5agIyCVG; On-Policy Attention Linearization ([YMhs6LEDZH](https://openreview.net/forum?id=YMhs6LEDZH)); ReCompose ([mWDFFC44IO](https://openreview.net/forum?id=mWDFFC44IO)) | xT5agIyCVG đã chạy distill trên dữ liệu đa ngôn ngữ và so cách xếp lớp. YMhs6LEDZH và ReCompose cho thấy năng lực mất không đều theo tác vụ (retrieval, thinking). Chưa abstract nào báo độ giữ lại tách theo ngôn ngữ ít tài nguyên. Phần còn mở: so từng ngôn ngữ, đánh giá sinh, và trộn dữ liệu tiếng Việt vào tập distill |
+| SSM3 Head retrieval theo ngôn ngữ trong retrieval-aware distillation | **Vẫn mở** | IGAL ([KSvQCjYfyJ](https://openreview.net/forum?id=KSvQCjYfyJ)) | IGAL là một cách chọn head khác (theo điểm quan trọng dùng cho ngân sách KV), không xét ngôn ngữ. Truy vấn (4), (8) không ra bài nào về head retrieval theo ngôn ngữ trên hybrid. IGAL nên là baseline thứ hai bên cạnh 2602.11374 |
+| SSM4 So sánh kiến trúc có kiểm soát cho tiếng Việt, nhiều seed | **Vẫn mở** | Không có | Truy vấn (9) và (12) không ra bài so kiến trúc nhiều seed cho ngôn ngữ ít tài nguyên. Competing Learning ([aNcHQ9zdZM](https://openreview.net/forum?id=aNcHQ9zdZM)) gợi ý thêm một biến cần kiểm soát: lịch huấn luyện theo giai đoạn của hybrid |
+
+**Gap mới gợi ra từ bài đang review:**
+
+| Mã | Gap | Vì sao còn mở | Nguồn gợi ý |
+|---|---|---|---|
+| SSM5 | **Lớp full attention đầu tiên có quyết định recall xuyên ngôn ngữ Anh–Việt không.** xT5agIyCVG đề xuất mô hình đa ngôn ngữ nên bắt đầu bằng lớp full attention; The Key Handoff cho thấy lớp attention là chỗ "khóa" thành đáp án. Kiểm tra bằng patching hoặc đổi thứ tự lớp ở hybrid nhỏ huấn luyện Anh–Việt: needle tiếng Việt trong haystack tiếng Anh có phụ thuộc vào vị trí lớp attention đầu tiên không | Hai bài trên chỉ xét căn chỉnh biểu diễn hoặc retrieval tiếng Anh. Chưa thấy bài nối thứ tự lớp với recall xuyên ngôn ngữ trong truy vấn (1)–(12) | xT5agIyCVG, TkiAbEpo95 (ICLR 2027 submission) |

@@ -43,3 +43,35 @@ seed_papers: []
 | DR2 RL tìm kiếm tiếng Việt cho mô hình nhỏ | Trung bình–cao | Trung bình: DAVID-GRPO báo chạy được trên 4 RTX 3090 với 1.5B | Làm sau khi có DR1 hoặc tạm dùng bộ multi-hop dịch |
 | DR3 Trích dẫn sai theo độ dài trajectory | Trung bình–cao | Thấp–trung bình: inference trên mô hình mở, chấm bằng judge có kiểm tra người một phần | **Làm trước**. Nối với LC2 của long-context |
 | DR4 Audit agent có thật sự tìm | Trung bình | Thấp: chỉ inference trên checkpoint công khai | Làm nhanh, cho kết quả phụ cho DR2 |
+
+## C. Đối chiếu với bài đang review (tra 2026-12-23)
+
+Phạm vi: OpenReview API `/notes/search`, venue `ICLR.cc/2027/Conference/Submission`, 25 kết quả đầu mỗi truy vấn, chỉ đọc abstract. Bài **chưa qua bình duyệt**, kết luận có thể đổi.
+
+Truy vấn đã chạy (ICLR 2027 submissions):
+1. `deep research agent`
+2. `search agent reinforcement learning`
+3. `BrowseComp`
+4. `citation accuracy deep research report`
+5. `multilingual search agent`
+6. `search agent contamination memorization`
+7. `small search agent retrieval`
+8. `deep research benchmark multilingual`, `search agent closed-book shortcut`
+9. ARR Oct 2026 và ARR Aug 2026 (venue `aclweb.org/ACL/ARR/2026/October/Submission`, `.../August/Submission`, chỉ bài API trả về công khai): `agent memory`, `multi-agent`, `function calling tool`, `GUI agent`, `deep research search agent`, `context compaction`, `Vietnamese`
+
+arXiv API trả lỗi 429 suốt phiên tra, nên chưa quét preprint arXiv 2026-10 → 2026-12. Hai bài đã có trong bản đồ nay thấy bản ARR công khai: XBCP ([xDwltYSBq4](https://openreview.net/forum?id=xDwltYSBq4), ARR Oct 2026, 12 ngôn ngữ) và LiveBrowseComp ([ab82zdAlly](https://openreview.net/forum?id=ab82zdAlly), ARR Aug 2026). Chưa đối chiếu nội dung với bản arXiv.
+
+| Gap | Đánh giá | Bài liên quan | Ghi chú |
+|---|---|---|---|
+| **DR1** Benchmark tìm kiếm nhiều bước tiếng Việt, corpus cố định, hai chế độ chéo ngôn ngữ | **Bị đe dọa một phần** (phần chéo ngôn ngữ) | [CocoonBench](https://openreview.net/forum?id=qjyAEMqZeK); [HyperBrowseComp](https://openreview.net/forum?id=GFA2b8VHgo); [LoHoSearch](https://openreview.net/forum?id=PawuLS3p2L) | CocoonBench làm đúng ý "câu hỏi một ngôn ngữ, bằng chứng ngôn ngữ khác" trên đồ thị đóng băng, có prompt khớp 3 ngôn ngữ; abstract không nói ngôn ngữ nào, cần mở PDF. LoHoSearch cho cách sinh câu tự động từ đồ thị tri thức có kiểm tính duy nhất, dùng được để giảm chi phí người viết. XBCP (ARR Oct 2026) giữ câu hỏi tiếng Anh, đổi ngôn ngữ tài liệu sang 12 ngôn ngữ; theo ghi chú cũ trong bảng B là không có tiếng Việt. **Vẫn chưa thấy** benchmark viết từ nguồn tiếng Việt (báo, văn bản pháp luật) với corpus đóng băng |
+| **DR2** RL tìm kiếm ngân sách thấp cho mô hình nhỏ trên corpus tiếng Việt | **Vẫn mở** | — | Truy vấn 2 và 7 không ra bài RL search cho tiếng Việt hay đa ngôn ngữ ngân sách thấp |
+| **DR3** Vì sao trích dẫn sai nhiều hơn khi tìm lâu hơn | **Vẫn mở** (có công cụ đo mới) | [ClaimProbe](https://openreview.net/forum?id=K4mofqmtWv); [Found but Not Written](https://openreview.net/forum?id=pQUETXUCYx); [Verified Misguidance](https://openreview.net/forum?id=2jcj1hIlL7); [CESS](https://openreview.net/forum?id=cnb7XeypgW) | Các bài đo faithfulness mức claim, bằng chứng bị rơi khi viết, và thiên lệch chọn bằng chứng, nhưng không thấy bài nào giữ cố định tập tài liệu rồi chỉ đổi độ dài trajectory. ClaimProbe là bộ đo phù hợp cho DR3; "attrition" (Found but Not Written) là nguyên nhân thứ tư cần thêm vào thiết kế |
+| **DR4** Agent tìm kiếm mở có thật sự tìm không | **Có thể đã bị lấp** | [Answer-Witness Deletion](https://openreview.net/forum?id=By7lvMLvhv) | Bài này xóa đoạn chứa đáp án ở mỗi lần retrieval và chạy lại policy, trên checkpoint Search-R1 công khai 3B và 14B, so với closed-book; gần như đúng thiết kế DR4. Phần còn lại hẹp: áp cho các agent nhỏ khác (ReSearch, DAVID-GRPO) và cho corpus tiếng Việt (gộp vào DR2) |
+
+**Gap mới gợi ra từ bài đang review:**
+
+| Mã | Gap | Nguồn gợi ý | Ghi chú |
+|---|---|---|---|
+| **DR5** | **Bằng chứng bị rơi khi ngôn ngữ báo cáo khác ngôn ngữ nguồn.** Found but Not Written đo attrition trên bộ song ngữ nhưng abstract không tách theo cặp ngôn ngữ nguồn–báo cáo. Đo attrition và faithfulness mức claim (ClaimProbe) khi agent viết báo cáo tiếng Việt từ nguồn tiếng Anh, so với nguồn và báo cáo cùng ngôn ngữ | [pQUETXUCYx](https://openreview.net/forum?id=pQUETXUCYx), [K4mofqmtWv](https://openreview.net/forum?id=K4mofqmtWv) (abstract, truy vấn 4, tra 2026-12-23) | Rẻ: chỉ inference và chấm; dùng lại corpus của DR1 |
+
+Chủ đề này chưa có idea, nên không có idea nào bị ảnh hưởng.

@@ -42,3 +42,29 @@ seed_papers: []
 | PO2 Over-optimization theo ngôn ngữ | Trung bình–cao | Thấp–trung bình: best-of-n chỉ cần inference, DPO cỡ 1–3B | **Làm trước**: có giao thức sẵn từ 2210.10760 và 2406.02900, kết quả rõ ràng (một đường cong) |
 | PO3 Language drift | Trung bình–cao | Thấp: đo trên checkpoint của PO1 hoặc PO2 | Gộp vào PO2 như một chỉ số phụ |
 | PO4 On-policy với judge tiếng Việt | Trung bình | Trung bình: nhiều vòng sinh và chấm | Cần JG1 (judge tiếng Việt có nhãn người) bên llm-as-judge để biết judge lệch bao nhiêu |
+
+## C. Đối chiếu với bài đang review (tra 2026-12-23)
+
+**Nguồn và truy vấn (2026-12-23).** OpenReview API `/notes/search`, 25 kết quả đầu mỗi truy vấn, đọc tiêu đề rồi abstract của bài liên quan:
+- ICLR 2027 (venueid `ICLR.cc/2027/Conference/Submission`): (1) "direct preference optimization"; (2) "reward overoptimization"; (3) "reward hacking"; (4) "multilingual preference optimization"; (5) "multilingual reward model"; (6) "language confusion"; (7) "length bias DPO"; (8) "on-policy preference data"; (9) "RLAIF AI feedback bias"; (10) "iterative DPO judge"; (11) "translated preference data"; (12) "low-resource language alignment"; (13) "cross-lingual alignment transfer"; (14) "Vietnamese".
+- ARR 2026 tháng 10 và tháng 8 (chỉ bài công khai): (15) "preference optimization multilingual"; (16) "reward model"; (17) "Vietnamese".
+- arXiv API (2026-10-01 đến 2026-12-23): (18) `abs:"preference optimization" AND abs:multilingual`; (19) `abs:"reward model" AND abs:overoptimization`.
+
+Chỉ đọc abstract, chưa đọc toàn văn. Không thấy bài nào về dữ liệu preference tiếng Việt trong (14) và (17).
+
+| Gap | Đánh giá | Bài liên quan | Ghi chú |
+|---|---|---|---|
+| PO1 Preference tiếng Việt gốc so với preference dịch | **Vẫn mở** | LARA ([nWR1D0oORk](https://openreview.net/forum?id=nWR1D0oORk)), Multilingual Alignment Paradox ([69slXQ9OtF](https://openreview.net/forum?id=69slXQ9OtF)) | Cả hai làm preference đa ngôn ngữ nhưng trên dữ liệu có sẵn hoặc dữ liệu ý kiến có kiểm soát; abstract không nói tới so sánh dữ liệu viết gốc với dữ liệu dịch, cũng không nhắc tiếng Việt. Nên đưa LARA vào danh sách phương pháp so sánh của PO1 (cạnh DPO, KTO, SimPO, ORPO) |
+| PO2 Over-optimization nhanh hơn ở tiếng Việt | **Vẫn mở** | Overoptimisation in Iterated RLHF ([0n5Xb3mMZA](https://openreview.net/forum?id=0n5Xb3mMZA)) | Bài dựng lại thiết lập proxy/gold, nhưng trên AlpacaFarm tiếng Anh, policy 410M và 1.4B, và hỏi về nhiều vòng RLHF chứ không về ngôn ngữ. Giao thức gộp dữ liệu và reset policy của bài dùng lại được cho PO2 |
+| PO3 Language drift như reward hacking | **Bị đe dọa một phần** | Multilingual Alignment Paradox ([69slXQ9OtF](https://openreview.net/forum?id=69slXQ9OtF)); LARA ([nWR1D0oORk](https://openreview.net/forum?id=nWR1D0oORk)); LEAD ([s2yS6VAWIP](https://openreview.net/forum?id=s2yS6VAWIP)) | 69slXQ9OtF cho thấy chính DPO đẩy policy trả lời bằng tiếng Anh cho câu hỏi ngôn ngữ thiểu số khi dữ liệu lệch, và giải thích rằng so sánh trong cùng ngôn ngữ không ràng buộc xác suất ngôn ngữ đầu ra. Đây là nửa đầu của PO3. LARA phủ ý "chuẩn hóa theo độ dài token thiên vị theo cách tách token" (abstract nêu tokenizer fertility). Phần còn trống: đo drift theo KL budget như 2406.02900, và kiểm RM hoặc judge có phạt drift không |
+| PO4 On-policy với judge tiếng Việt làm labeler | **Vẫn mở** | Iterative DPO cycles ([2QmmJhO7ze](https://openreview.net/forum?id=2QmmJhO7ze)); Capability drift ([ofa4B8yD31](https://openreview.net/forum?id=ofa4B8yD31), ARR Oct) | 2QmmJhO7ze là phân tích lý thuyết về chu kỳ khi lặp DPO; ofa4B8yD31 cho thấy RL dùng judge làm trôi năng lực ngoài phạm vi reward ở mô hình đa ngôn ngữ (ngôn ngữ Ấn Độ). Chưa thấy bài cho tiếng Việt hay đo bias của judge truyền qua từng vòng. Hai bài này gợi thêm chỉ số cần theo dõi: năng lực ngoài reward (dịch, trích xuất) qua các vòng |
+
+**Kết quả arXiv (2026-12-23).** Tìm kiếm arXiv có lọc `submittedDate` bị lỗi 429 liên tục, nên chạy lại cùng truy vấn không lọc ngày, sắp theo ngày nộp giảm dần (40 kết quả), rồi tự lọc bài nộp từ 2026-10-01. (18) ra bản arXiv của Multilingual Alignment Paradox ([arXiv 2612.36379](https://arxiv.org/abs/2612.36379), nộp 2026-12-22, cùng nội dung bản ICLR) và các bài không liên quan trực tiếp (TTS, LVLM, dịch máy). (19) không ra bài đo over-optimization theo ngôn ngữ. Đánh giá ở bảng trên không đổi.
+
+### Gap mới gợi ra từ bài đang review
+
+| Mã | Gap | Vì sao còn mở | Nguồn |
+|---|---|---|---|
+| **PO5** | **Kiểm toán confound độ dài cho preference tiếng Việt khi "độ dài" có nhiều đơn vị.** Hai bài ICLR 2027 cho thấy lợi ích của chọn dữ liệu và phạt độ dài dễ là ảo do độ dài lẫn với cú pháp. Ở tiếng Việt, độ dài theo token, theo âm tiết và theo từ (sau tách từ) lệch nhau đáng kể. Lặp audit của YsS9undoI7 và cách tách thành phần của CQYixubl4w trên cặp preference tiếng Việt (từ PO1), so kết luận khi kiểm soát độ dài theo từng đơn vị | Hai bài chỉ dùng dữ liệu tiếng Anh (UltraFeedback, RewardBench) theo abstract. Chưa thấy bài về confound độ dài trong preference ngoài tiếng Anh trong các truy vấn (4), (7), (15) ngày 2026-12-23 | [YsS9undoI7](https://openreview.net/forum?id=YsS9undoI7), [CQYixubl4w](https://openreview.net/forum?id=CQYixubl4w) (ICLR 2027 submission, chưa qua bình duyệt) |
+
+Chưa có idea trong `ideas/` nên không có idea nào bị ảnh hưởng.

@@ -39,3 +39,39 @@ seed_papers: []
 | AB1 Dataset ASQP tiếng Việt | Cao | Trung bình (cần người kiểm nhãn) | **Hướng chính**, gộp được với AB3 (LLM gán nhãn trước, người sửa). Cần kiểm tra giấy phép UIT-ViSFD và VLSP |
 | AB2 Độ bền tiếng Việt | Trung bình–cao | Thấp | Làm sau khi có AB1, hợp workshop |
 | AB4 RLVR cho ASQP | Trung bình | Trung bình (GRPO trên 7B) | Tra kỹ lại novelty trước, vì RLVR đang lan nhanh sang mọi tác vụ có cấu trúc |
+
+## C. Đối chiếu với bài đang review (tra 2026-12-23)
+
+Phạm vi: OpenReview API `/notes/search`, ba venue `ICLR.cc/2027/Conference/Submission`, `aclweb.org/ACL/ARR/2026/October/Submission`, `aclweb.org/ACL/ARR/2026/August/Submission` (chỉ bài API trả về công khai), 25 kết quả đầu mỗi truy vấn mỗi venue; arXiv API với `submittedDate` 2026-09-01 → 2026-12-23, có đọc comment. Chỉ đọc abstract. Bài **chưa qua bình duyệt**, kết luận có thể đổi.
+
+Truy vấn đã chạy (OpenReview, cả ba venue):
+1. `aspect-based sentiment`
+2. `sentiment analysis`
+3. `opinion quadruple`
+4. `opinion mining`
+5. `aspect sentiment quad`
+6. `sentiment LLM annotation`
+7. `teencode`
+8. `human label variation` (chạy cho llm-nli, ra DisABSA)
+9. `Vietnamese` (chạy cho vietnamese-llm, ra ViTeenNorm)
+
+Truy vấn arXiv:
+10. `abs:"aspect-based sentiment"`
+11. `abs:sentiment AND abs:Vietnamese` (lỗi 429 sau nhiều lần thử lại, chưa có kết quả)
+
+Ngoài diện đang review: [2611.27807](https://arxiv.org/abs/2611.27807) (zero-shot TASD đa ngôn ngữ, 12 ngôn ngữ, 7 mô hình mở 8–35B, prompt một bước tốt nhất) có comment "Accepted to ICAART 2027", nên không đưa vào bảng README; abstract không nêu danh sách ngôn ngữ.
+
+| Gap | Đánh giá | Bài liên quan | Ghi chú |
+|---|---|---|---|
+| **AB1** Dataset ASQP/ACOS tiếng Việt dựng nhờ LLM, người kiểm lại | **Vẫn mở** | — | Truy vấn 3, 5, 9, 10 không ra dataset bộ bốn tiếng Việt. GoiBERT đánh giá ABSA tiếng Việt nhưng trên benchmark có sẵn (abstract không nêu tên) |
+| **AB2** Độ bền của LLM với ABSA tiếng Việt (không dấu, teencode, trộn Anh–Việt) | **Bị đe dọa một phần** | [ViTeenNorm](https://openreview.net/forum?id=1BSXku8G6n) | ViTeenNorm phủ phần teencode: corpus chuẩn hóa và đánh giá ngoại tại trên ba tác vụ phân loại tiếng Việt (có review TMĐT), cho thấy chuẩn hóa thường giúp nhưng không phải luôn luôn. Không làm ABSA có cấu trúc, không có tập đối kháng kiểu Bi-SADA, không xét viết không dấu hay trộn mã. Nên dùng ViTeenNorm làm nguồn biến đổi teencode khi dựng tập test AB2, và thêm điều kiện "chuẩn hóa trước rồi chạy ABSA" làm baseline |
+| **AB3** LLM-as-annotator cho ABSA tiếng Việt rồi chưng cất | **Vẫn mở** (có phương pháp mới cần so) | [Same-Family Halo](https://openreview.net/forum?id=7a5Il6NjMv); [Chorus](https://openreview.net/forum?id=1iqj05FMjO); [GoiBERT 2610.30067](https://arxiv.org/abs/2610.30067) | Không bài nào làm LLM gán nhãn ABSA tiếng Việt. GoiBERT chưng cất bằng soft label từ encoder thầy (không phải LLM) và cho thấy soft label out-of-fold là điều kiện để distill có lợi; nên áp cùng nguyên tắc khi LLM gán nhãn tập huấn luyện. Same-Family Halo: không chấm nhãn LLM bằng một LLM cùng họ. Chorus là baseline gộp nhiều annotator LLM |
+| **AB4** RLVR cho structured sentiment (F1 bộ bốn làm reward) | **Vẫn mở** | [Intensity-R1](https://openreview.net/forum?id=IQGEQhKtSq) | Intensity-R1 là RL cho sentiment nhưng multimodal và hồi quy cường độ. Ý "reward suy ra từ metric" dùng được cho AB4: F1 bộ bốn có thể tách thành kiểm tra từng phần tử (aspect, category, opinion, polarity). Không thấy bài RL cho ASQP trong truy vấn 1–6 |
+
+**Gap mới gợi ra từ bài đang review:**
+
+| Mã | Gap | Nguồn gợi ý | Ghi chú |
+|---|---|---|---|
+| **AB5** | **Bất đồng nhãn người trong ABSA tiếng Việt.** Lấy vài trăm cặp bình luận–aspect của UIT-ViSFD, mỗi cặp 5–10 người gán; đo tỷ lệ bất đồng như DisABSA và kiểm tra phân phối verbalised của LLM có gần người không, kèm các kiểm tra độ tin cậy của bài audit verbalised distribution | [d5k23e5Swp](https://openreview.net/forum?id=d5k23e5Swp) (truy vấn 1, 8); [zvcXTo9sC0](https://openreview.net/forum?id=zvcXTo9sC0) (truy vấn 8), tra 2026-12-23 | Gộp được với NL4 bên llm-nli (cùng quy trình thu nhiều nhãn). Chi phí chủ yếu là công gán nhãn |
+
+Chủ đề này chưa có idea, nên không có idea nào bị ảnh hưởng.

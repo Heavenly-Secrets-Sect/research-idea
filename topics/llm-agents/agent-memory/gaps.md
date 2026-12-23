@@ -42,3 +42,35 @@ seed_papers: []
 | MEM2 Reward biết quên | Cao | Trung bình: RL trên mô hình 3–8B; Memory-R1 cho thấy vài trăm mẫu là đủ khởi đầu | **Làm trước** nếu có GPU cho RL; bám code Memory-R1 và Memora |
 | MEM3 Xóa dựa trên provenance | Trung bình | Thấp: không huấn luyện, chủ yếu sửa pipeline memory mở | Đọc DellM và Agentic Unlearning trước; gộp được với machine-unlearning |
 | MEM4 Đánh đổi poisoning và cập nhật | Trung bình–cao | Thấp: chỉ inference và chạy lại tấn công có sẵn | Thí nghiệm nhanh, ra kết quả rõ; liên kết với prompt-injection-agents |
+
+## C. Đối chiếu với bài đang review (tra 2026-12-23)
+
+Phạm vi: OpenReview API `/notes/search`, venue `ICLR.cc/2027/Conference/Submission`, 25 kết quả đầu mỗi truy vấn, chỉ đọc abstract. Bài **chưa qua bình duyệt**, kết luận có thể đổi.
+
+Truy vấn đã chạy (ICLR 2027 submissions):
+1. `agent memory`
+2. `long-term memory LLM agent`
+3. `memory update outdated knowledge agent`
+4. `memory poisoning agent`
+5. `LongMemEval`
+6. `multilingual memory benchmark`
+7. `memory deletion forgetting agent`
+8. `memory manager reinforcement learning`
+9. ARR Oct 2026 và ARR Aug 2026 (venue `aclweb.org/ACL/ARR/2026/October/Submission`, `.../August/Submission`, chỉ bài API trả về công khai): `agent memory`, `multi-agent`, `function calling tool`, `GUI agent`, `deep research search agent`, `context compaction`, `Vietnamese`
+
+arXiv API trả lỗi 429 suốt phiên tra, nên chưa quét preprint arXiv 2026-10 → 2026-12. Truy vấn `Vietnamese` trên ARR không ra bài memory nào.
+
+| Gap | Đánh giá | Bài liên quan | Ghi chú |
+|---|---|---|---|
+| **MEM1** Benchmark memory dài hạn tiếng Việt | **Vẫn mở** | — | Truy vấn 6 chỉ ra benchmark đa ngôn ngữ cho agent nói chung (BabelArena, OmnilingualGAIA2) hoặc cho tác vụ khác; không thấy benchmark memory nhiều phiên đa ngôn ngữ hay tiếng Việt. Xem thêm MEM5 về cách chấm |
+| **MEM2** Reward biết quên cho memory manager | **Bị đe dọa một phần** | [JanusMem](https://openreview.net/forum?id=StyFh5LLqV); [Sorted by Date](https://openreview.net/forum?id=OYQBr0EB84) | JanusMem đổi reward từ "độ đúng QA sau khi sửa" sang "thay đổi utility do bản sửa", phạt bản sửa làm hỏng truy vấn quá khứ, cũng dùng 152 cặp QA như Memory-R1. Abstract không nhắm riêng vào sự thật lỗi thời (FAMA) nhưng là baseline bắt buộc và gần về cơ chế. Sorted by Date cho thấy điểm knowledge update của LongMemEval lẫn thứ tự với ngày, nên MEM2 phải báo cáo cả thứ tự gốc và thứ tự ngẫu nhiên. [StaleBench](https://openreview.net/forum?id=1zCrxCUNtW) (ARR Aug 2026) cô lập lỗi retrieval bản cũ trên 892 fact cập nhật thật (TempLAMA) và cho thấy metric retrieval có thể xếp hạng ngược các policy giữ memory; nên dùng metric contamination@k của bài này làm một phần reward hoặc thước đo |
+| **MEM3** Xóa theo yêu cầu dựa trên provenance | **Có thể đã bị lấp** | [Memory Receipts](https://openreview.net/forum?id=LeWrK9dkR6); [Deletion Path](https://openreview.net/forum?id=SojB69xNn4); [AfterDeleteBench](https://openreview.net/forum?id=n836u2pjGl); [MEMFORGET](https://openreview.net/forum?id=wkMzfEABmr) | Memory Receipts làm gần đúng ý tưởng MEM3: gắn lineage nguồn cho memory dẫn xuất, dựng lại phần bị ảnh hưởng, so với thế giới "chưa từng thấy". Bài Deletion Path đo lỗi "viết lại thay vì xóa" và sửa bằng vị trí bước xóa. Phần còn có thể làm: chạy Memory Receipts trên BEMULA và AfterDeleteBench (abstract không nói đã chạy), hoặc so hai cách sửa trên cùng bộ |
+| **MEM4** Phòng thủ poisoning có làm hỏng khả năng cập nhật | **Bị đe dọa một phần** | [CAPTURE](https://openreview.net/forum?id=BdkTCk70gP); [Preserving the Task](https://openreview.net/forum?id=VUChBeQ6QT) | CAPTURE đặt đúng bài toán (cập nhật thật so với poisoning là đánh đổi) và báo cả hai trục trên 480 episode, kèm cận dưới lý thuyết cho luật chỉ dùng recency và provenance. Preserving the Task đo utility giữ lại khi phòng thủ. [Stability and Adaptation in Continually Updated Agent Memory](https://openreview.net/forum?id=MAZKRgcdKc) (ARR Oct 2026) đo giữ luật gốc khi có ngoại lệ tạm thời và thay luật khi có cập nhật lâu dài: consolidation làm giảm 19.6 điểm so với lịch sử nguyên văn. **Còn lại:** đánh giá các phòng thủ đã có (lọc theo trust, MemSurgeon, GhostWriter defense) trên điểm knowledge update chuẩn (LongMemEval KU có đổi thứ tự, Memora FAMA), vì CAPTURE dùng episode riêng |
+
+**Gap mới gợi ra từ bài đang review:**
+
+| Mã | Gap | Nguồn gợi ý | Ghi chú |
+|---|---|---|---|
+| **MEM5** | **Điểm cập nhật kiến thức khi mốc thời gian là biểu thức tương đối hoặc âm lịch.** Sorted by Date cho thấy mô hình có thể ăn điểm bằng vị trí thay vì so ngày. Với tiếng Việt, mốc thời gian thường là "hôm kia", "rằm tháng Giêng", "sau Tết", nên so ngày khó hơn và dựa vào vị trí càng hấp dẫn. Lặp lại hai phép hoán đổi (đổi nhãn thời gian, đổi vị trí) với nhãn thời gian dạng tuyệt đối, tương đối và âm lịch | [OYQBr0EB84](https://openreview.net/forum?id=OYQBr0EB84) (abstract, truy vấn 5, tra 2026-12-23) | Là một trục đo của MEM1, rẻ: chỉ inference |
+
+Chủ đề này chưa có idea, nên không có idea nào bị ảnh hưởng. Nếu viết idea cho MEM3, cần đọc toàn văn Memory Receipts trước.

@@ -41,6 +41,8 @@ Một idea dính tới nhiều lĩnh vực thì đặt ở lĩnh vực chính, v
 
 ## Chỉ mục
 
+Vòng 5 (tra 2026-12-23): mọi chủ đề có thêm mục "Bài đang review" trong README và mục C (hoặc D) "Đối chiếu với bài đang review" trong gaps.md, dựa trên ICLR 2027 submission, ARR 2026 công khai và preprint arXiv 2026-10 → 12. Các bài này chưa qua bình duyệt.
+
 | Lĩnh vực | Chủ đề | Seed paper | Số idea | Ghi chú |
 |---|---|---|---|---|
 | llm-security-privacy | [rag-privacy](topics/llm-security-privacy/rag-privacy/README.md) | [Zeng et al., Findings ACL 2024](topics/llm-security-privacy/rag-privacy/papers/zeng-2024-rag-privacy.md) | 6 → 4 paper | Sau 3 vòng kiểm chứng: **P-B tiếng Việt: GO** (ổn định); P-C, P-D, P-A: GO có điều kiện ([gaps.md](topics/llm-security-privacy/rag-privacy/gaps.md)) |
@@ -54,7 +56,9 @@ Một idea dính tới nhiều lĩnh vực thì đặt ở lĩnh vực chính, v
 | llm-agents | [agent-memory](topics/llm-agents/agent-memory/README.md) | Chưa có (bản đồ tài liệu từ lần tra nhanh) | 0 | MemGPT, A-MEM, Mem0; LoCoMo, LongMemEval; cập nhật, quên, memory poisoning |
 | llm-agents | [multi-agent-systems](topics/llm-agents/multi-agent-systems/README.md) | Chưa có (bản đồ tài liệu từ lần tra nhanh) | 0 | CAMEL/AutoGen/MetaGPT, debate, MAS so với single agent khi cân compute, MAST; chi phí ép trao đổi bằng tiếng Anh, debate tiếng Việt |
 | llm-agents | [tool-learning-function-calling](topics/llm-agents/tool-learning-function-calling/README.md) | Chưa có (bản đồ tài liệu từ lần tra nhanh) | 0 | ToolLLM, BFCL, τ-bench, benchmark MCP, RL cho tool, tool hallucination; tool calling tiếng Việt nhiều lượt |
+| llm-agents | [agent-harness-evolution](topics/llm-agents/agent-harness-evolution/README.md) | Chưa có (chủ yếu ICLR 2027 submission đang review) | 0 | Harness tự tiến hóa, overfit, thành công giả, an toàn khi tiến hóa; chuyển giao sang tiếng Việt |
 | llm-reasoning | [reasoning-rl-verifiable-rewards](topics/llm-reasoning/reasoning-rl-verifiable-rewards/README.md) | Chưa có (bản đồ tài liệu từ lần tra nhanh) | 0 | GRPO/RLVR, pass@k, overthinking, CoT faithfulness; góc tiếng Việt |
+| llm-reasoning | [cot-monitorability](topics/llm-reasoning/cot-monitorability/README.md) | Chưa có (chủ yếu bài đang review ICLR 2027/ARR 2026) | 0 | Monitor CoT, implicit influence, length penalty và reward sai đặc tả làm giảm monitorability; CoT tiếng Việt |
 | llm-alignment | [preference-optimization](topics/llm-alignment/preference-optimization/README.md) | Chưa có (bản đồ tài liệu từ lần tra nhanh) | 0 | DPO và biến thể, online/offline, RM over-optimization, RLAIF; preference tiếng Việt |
 | llm-evaluation | [llm-as-judge](topics/llm-evaluation/llm-as-judge/README.md) | Chưa có (bản đồ tài liệu từ lần tra nhanh) | 0 | Bias vị trí, độ dài, tự thiên vị; preference leakage; judge đa ngôn ngữ |
 | llm-evaluation | [long-context](topics/llm-evaluation/long-context/README.md) | Chưa có (bản đồ tài liệu từ lần tra nhanh) | 0 | RoPE scaling, RULER/NoLiMa/HELMET, context rot, LC vs RAG; thiếu benchmark tiếng Việt |
@@ -90,6 +94,7 @@ Một idea dính tới nhiều lĩnh vực thì đặt ở lĩnh vực chính, v
 | llm-architecture | [ssm-linear-attention](topics/llm-architecture/ssm-linear-attention/README.md) | Chưa có (bản đồ tài liệu từ lần tra nhanh) | 0 | Mamba, Gated DeltaNet, hybrid; giới hạn recall; distill Transformer sang hybrid |
 | llm-architecture | [mixture-of-experts](topics/llm-architecture/mixture-of-experts/README.md) | Chưa có (bản đồ tài liệu từ lần tra nhanh) | 0 | Fine-grained/shared expert, cân bằng tải không loss phụ; routing đa ngôn ngữ; pruning |
 | llm-architecture | [diffusion-language-models](topics/llm-architecture/diffusion-language-models/README.md) | Chưa có (bản đồ tài liệu từ lần tra nhanh) | 0 | Masked diffusion LM, KV cache, parallel decoding, RL cho dLLM; dLLM tiếng Việt |
+| llm-architecture | [looped-language-models](topics/llm-architecture/looped-language-models/README.md) | Chưa có (chủ yếu bài đang review ICLR 2027) | 0 | LoopLM, recurrent depth, luật dừng, batching độ sâu; lặp thêm có thể hại kiến thức |
 | ai4math | [formal-theorem-proving](topics/ai4math/formal-theorem-proving/README.md) | Chưa có (bản đồ tài liệu từ lần tra nhanh) | 0 | LeanDojo, DeepSeek/Goedel/Kimina-Prover, PutnamBench, metric ngữ nghĩa cho autoformalization; đề toán tiếng Việt |
 | databases | [text-to-sql](topics/databases/text-to-sql/README.md) | Chưa có (bản đồ tài liệu từ lần tra nhanh) | 0 | BIRD, Spider 2.0, CHASE-SQL, RL cho SQL; lỗi chú thích benchmark, EX so với metric ngữ nghĩa; rà ViText2SQL |
 | trustworthy-ml | [federated-learning](topics/trustworthy-ml/federated-learning/README.md) | Chưa có (bản đồ tài liệu từ lần tra nhanh) | 0 | FedIT, OpenFedLLM, LoRA khác rank, gradient inversion trên LoRA; tấn công trên văn bản tiếng Việt |

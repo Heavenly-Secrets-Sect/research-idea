@@ -42,3 +42,37 @@ seed_papers: []
 | NL3 Checker trước premise dài | Trung bình–cao | Thấp (chỉ inference, mô hình và dữ liệu có sẵn nếu FactNLI công bố data) | **Làm trước**: nhanh, cần kiểm FactNLI có công bố data không |
 | NL2 GRPO cho NLI tiếng Việt | Trung bình | Trung bình (GRPO 7B với LoRA; bài gốc cho thấy 32B AWQ vừa 22GB) | Làm khi đã có hạ tầng GRPO dùng chung với IE3 và AB4 |
 | NL4 HLV tiếng Việt | Trung bình | Thấp về GPU, tốn công gán nhãn người | Hợp workshop, cần quy trình đạo đức khi thu nhãn |
+
+## C. Đối chiếu với bài đang review (tra 2026-12-23)
+
+Phạm vi: OpenReview API `/notes/search`, ba venue `ICLR.cc/2027/Conference/Submission`, `aclweb.org/ACL/ARR/2026/October/Submission`, `aclweb.org/ACL/ARR/2026/August/Submission` (chỉ bài API trả về công khai), 25 kết quả đầu mỗi truy vấn mỗi venue; arXiv API với `submittedDate` 2026-09-01 → 2026-12-23, có đọc comment. Chỉ đọc abstract. Bài **chưa qua bình duyệt**, kết luận có thể đổi.
+
+Truy vấn đã chạy (OpenReview, cả ba venue):
+1. `natural language inference`
+2. `factual consistency`
+3. `entailment`
+4. `grounding hallucination detection`
+5. `human label variation`
+6. `claim verification long context`
+7. `fact-checking small model`
+8. `Vietnamese` (chạy cho vietnamese-llm)
+
+Truy vấn arXiv:
+9. `abs:"natural language inference" AND abs:LLM`
+10. `abs:"factual consistency"`
+11. `abs:Vietnamese AND abs:benchmark` (chạy cho vietnamese-llm; ra ViOMuRe, ViFinFactCheck, OpenViVE)
+
+| Gap | Đánh giá | Bài liên quan | Ghi chú |
+|---|---|---|---|
+| **NL1** Checker factual consistency tiếng Việt kiểu MiniCheck và bộ test grounding có nhãn người | **Bị đe dọa một phần** (phần benchmark) | [ViOMuRe 2612.27085](https://arxiv.org/abs/2612.27085); [ViFinFactCheck 2612.09879](https://arxiv.org/abs/2612.09879); [Korean news hallucination](https://openreview.net/forum?id=ApQpS43NW0) | Phần "bộ test grounding tiếng Việt có nhãn người" đã có hai bài: ViOMuRe (QA có trích dẫn, tập vàng 188 mục, cho thấy LLM verifier chưa đủ) và ViFinFactCheck (claim tài chính, có tập claim tự nhiên 286 mục). Bài tiếng Hàn là khuôn tương tự cho tóm tắt. Phần **checker nhỏ huấn luyện bằng dữ liệu lỗi tổng hợp** vẫn chưa thấy: ViFinFactCheck chỉ fine-tune encoder trên chính benchmark. NL1 nên đổi trọng tâm: huấn luyện checker, rồi chấm trên ViOMuRe (khi công bố) và ViFinFactCheck thay vì tự dựng test từ đầu. Lưu ý ViFinFactCheck cho thấy điểm trên claim do LLM sinh không chuyển sang claim thật, nên dữ liệu tổng hợp cho NL1 cần tập kiểm tra tự nhiên |
+| **NL2** GRPO cho NLI tiếng Việt và chuyển sang ViANLI | **Vẫn mở** | [FactCheckRL](https://openreview.net/forum?id=omauAGDEnW); [Shortcuts or Memorisation? 2611.16843](https://arxiv.org/abs/2611.16843) | Không thấy bài RL cho NLI tiếng Việt. FactCheckRL là RL cho fact-checking tiếng Anh có tìm kiếm. Bài shortcut cho thấy mô hình suy luận trước khi trả lời là ngoại lệ duy nhất trên ANLI, gợi ý đo xem GRPO trên ViNLI có giảm phụ thuộc shortcut khi chuyển sang ViANLI không |
+| **NL3** Checker nhỏ trước premise dài nhiều sự kiện | **Vẫn mở** | [JSFactCheckBench](https://openreview.net/forum?id=7ymjWOpX8E); [Palimpsest](https://openreview.net/forum?id=fPksGO5qgo) | JSFactCheckBench thấy điểm LLM giảm khi nguồn dài hơn hoặc nhiều nguồn (tiếng Nhật), nhưng không đánh giá AlignScore, MiniCheck. Palimpsest so scorer trên LLM-AggreFact, không xét độ dài premise. Chưa thấy bài đo checker nhỏ trên dữ liệu kiểu FactNLI |
+| **NL4** Human label variation cho NLI tiếng Việt | **Vẫn mở** (phương pháp so sánh cần đổi) | [Auditing Verbalized Distributions](https://openreview.net/forum?id=zvcXTo9sC0); [DisABSA](https://openreview.net/forum?id=d5k23e5Swp) | Không thấy tập NLI tiếng Việt nhiều nhãn mỗi mẫu. Bài audit cho thấy phân phối do LLM nói ra không ổn định, nhất là ở mẫu người bất đồng; nên NL4 cần báo cả ba tiêu chí của bài này thay vì chỉ đo khoảng cách phân phối. DisABSA (ABSA tiếng Trung) cho quy trình thu 10 nhãn mỗi mẫu dùng lại được |
+
+**Gap mới gợi ra từ bài đang review:**
+
+| Mã | Gap | Nguồn gợi ý | Ghi chú |
+|---|---|---|---|
+| **NL5** | **Audit shortcut trên ViNLI và ViANLI.** Lặp giao thức "bỏ danh từ / bỏ hư từ / chỉ đọc giả thuyết" của 2611.16843 trên ViNLI và ViANLI với LLM mở và PhoBERT, đo phần hiệu năng giữ lại; viết thêm 200–300 mục mới không theo phong cách của ViNLI để tách shortcut khỏi ghi nhớ | [2611.16843](https://arxiv.org/abs/2611.16843) (truy vấn 9); [OpenViVE 2611.30161](https://arxiv.org/abs/2611.30161) (truy vấn 11, shortcut chỉ-đọc-giả-thuyết 96% → 66%), tra 2026-12-23 | Rẻ: chỉ inference, cộng công viết vài trăm mục. Kết quả làm nền cho NL2 (chọn tập đánh giá sạch shortcut) |
+
+Chủ đề này chưa có idea, nên không có idea nào bị ảnh hưởng.

@@ -41,6 +41,21 @@ Ghi chú về rò rỉ trong chính các bài mô hình: một snippet search n�
 2. **Are Language Models Actually Useful for Time Series Forecasting? (2406.16964)**: bài phản biện chuẩn mực, thiết kế ablation đơn giản, dễ tái lập trên GPU nhỏ.
 3. **UseCast (2612.07139)**: mới nhất (12/2026), dùng cửa sổ đánh giá sau ngày phát hành mô hình. Khuôn mẫu cho benchmark dữ liệu Việt Nam (TS1).
 
+## Bài đang review (cuối 2026–2027, tra 2026-12-23)
+
+Nguồn đã tra ngày 2026-12-23: OpenReview API `/notes/search` với `venueid=ICLR.cc/2027/Conference/Submission` (truy vấn ở [gaps.md](gaps.md), mục C). Có thử arXiv API nhưng bị lỗi HTTP 429 suốt phiên tra, nên bảng chưa có preprint arXiv. Forum id lấy từ kết quả API; venue của mọi note là "ICLR 2027 Conference Submission". Bài ẩn danh, không ghi tác giả. Chỉ đọc title và abstract. **Chưa qua bình duyệt: nội dung, số liệu và kết quả review đều có thể đổi.** Số liệu là số tác giả tự báo cáo trong abstract.
+
+| Nhánh | Công trình | Trạng thái | Ý chính theo abstract |
+|---|---|---|---|
+| Kiểm toán contamination | [TSFMAudit](https://openreview.net/forum?id=XXW67VWVM2) | ICLR 2027 submission, đang review | Kiểm toán "nguồn đã thấy lúc pretrain" bằng động học của một lần fine-tune ngắn (loss giảm nhanh hơn, backbone dịch ít hơn nếu đã thấy). 6 TSFM, 137 dataset có tài liệu nguồn huấn luyện, thêm 50 dataset TIME: MCC trung bình 0.317 so với 0.050 của baseline vô hướng mạnh nhất. Pretrain lại Chronos-T5-mini và Moirai-1.0-R-Small trên manifest có kiểm soát: MCC 0.356 và 0.618 |
+| Lịch và covariate | [On the Encoding of Calendar Features in Covariate-Informed TSFMs](https://openreview.net/forum?id=vKDtqDGsCa) | ICLR 2027 submission, đang review | So 7 cách mã hóa lịch (ordinal, one-hot, cyclic, 4 target encoding) trên 6 TSFM (Chronos-2, TabPFN-TS-3, TiRex-2, TimesFM-3, t0-gamma, Timestral), 9 dataset chịu ảnh hưởng cuối tuần và ngày lễ, zero-shot rolling. Cách mã hóa làm MASE chênh tới 49.2% ngày thường và 101.7% ngày lễ trong cùng một mô hình |
+| Văn bản ngữ cảnh | [The Calendar Shortcut in Text-Assisted Forecasting](https://openreview.net/forum?id=XKFGWcNoFF) | ICLR 2027 submission, đang review | Đảo nghĩa sự kiện trong văn bản đổi MAE dưới 1%, còn chỉ che ngày tháng đã tái tạo ít nhất 74% mức phạt của việc bỏ hẳn văn bản (5/6 thiết lập): mô hình đọc pha chu kỳ từ ngày tháng chứ không đọc sự kiện. Phương pháp SPRA đứng đầu 79/90 so sánh |
+| Văn bản ngữ cảnh | [LEAF](https://openreview.net/forum?id=16kWGHuWpr) | ICLR 2027 submission, đang review | Benchmark sống cho dự báo có sự kiện; 47 chuyên gia kiểm 500 tác vụ, pipeline giảm rò rỉ thông tin tương lai từ 8.6% xuống 1.6%; 16 mô hình |
+| Văn bản ngữ cảnh | [Dr-CiK](https://openreview.net/forum?id=kaov8fd1BB) | ICLR 2027 submission, đang review | Context-aided forecasting khi agent phải tự tìm ngữ cảnh trong kho tài liệu có nhiễu; deep research hiện tại tìm được ít bằng chứng đúng và có thể làm dự báo tệ hơn không có ngữ cảnh |
+| Benchmark làm mới | [CaFE](https://openreview.net/forum?id=OysPk6d3FI) | ICLR 2027 submission, đang review | Cùng tên với CaFE arXiv 2610.26251 trong bảng trên. Lấy mẫu lại dữ liệu benchmark gốc theo 8 đặc trưng cấu trúc, cho hồ sơ năng lực theo từng đặc trưng |
+| Benchmark miền | [AirQualityBench](https://openreview.net/forum?id=RijFSHYLw9) | ICLR 2027 submission, đang review | 3.720 trạm toàn cầu, 2021–2025, 6 chất ô nhiễm, giữ nguyên mặt nạ thiếu dữ liệu của nhà cung cấp; mô hình mạnh trên dữ liệu đã làm sạch không chắc chuyển sang luồng quan trắc thật. Abstract không nêu quốc gia nào |
+| Agent dự báo | [FABENCH (Yesterday's Tomorrows)](https://openreview.net/forum?id=x37bHgTVH6) | ICLR 2027 submission, đang review | Môi trường backtest cho agent dự báo sự kiện, làm mới được theo mốc cắt dữ liệu huấn luyện; 287 câu hỏi, 9 miền; tìm kiếm cải thiện Brier score của cả 8 mô hình |
+
 ## Liên hệ với chủ đề khác
 - [tabular-foundation-models](../../tabular-ml/tabular-foundation-models/README.md): cùng tư duy ICL và pretrain trên dữ liệu tổng hợp; cùng vấn đề rò rỉ pretrain ↔ benchmark.
 - [synthetic-data](../../data-centric-ai/synthetic-data/README.md): Chronos và Chronos-2 dựa vào dữ liệu tổng hợp; data contamination ở LLM là bài toán anh em của leakage ở TSFM.
